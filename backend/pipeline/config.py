@@ -59,6 +59,10 @@ GFS = {
 # untuk tiga hari penuh.
 FORECAST_STEPS = list(range(0, 25, 3))
 
+# Dua tanggal UTC penuh: tanggal kedua berakhir pada f048/f066/f060/f054
+# untuk run 00/06/12/18Z. APCP tidak punya interval akumulasi pada f000.
+FORECAST_STEPS_HARIAN = list(range(3, 67, 3))
+
 # ---------------------------------------------------------------------------
 # Daftar parameter yang dimasak pipeline ini.
 #
@@ -85,21 +89,17 @@ LAYERS = {
     },
     "rain_surface": {
         "kind": "scalar",
-        "var": "PRATE",                   # laju hujan permukaan, kg m-2 s-1
+        "var": "APCP",
         "grib_level": "surface",
         "level_label": "surface",
-        "to_unit": 3600.0,                # kg m-2 s-1 ke mm per jam
-        "units": "mm/jam",
-        # PRATE punya dua versi sejak f003, sesaat dan rata rata. Ambil yang sesaat.
-        "filter_keys": {"stepType": "instant"},
+        "units": "mm",
     },
     "rain_accum_surface": {
         "kind": "scalar",                 # akumulasi 24 jam, satu bingkai per tanggal
-        "var": "PRATE",
+        "var": "APCP",
         "grib_level": "surface",
         "level_label": "surface",
         "units": "mm/hari",
-        "filter_keys": {"stepType": "instant"},
     },
     "temp_surface": {
         "kind": "scalar",
@@ -145,5 +145,13 @@ LAYERS = {
         "grib_level": "surface",
         "level_label": "surface",
         "units": "J/kg",
+    },
+    "wind_power": {
+        "kind": "wind_power",             # turunan UGRD & VGRD 10m (Turbin DIMON DM-1500), daratan saja
+        "u_var": "UGRD",
+        "v_var": "VGRD",
+        "grib_level": "10_m_above_ground",
+        "level_label": "surface",
+        "units": "W",
     },
 }

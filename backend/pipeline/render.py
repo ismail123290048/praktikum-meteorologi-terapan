@@ -28,9 +28,10 @@ import datetime as dt
 import json
 from pathlib import Path
 
+import eccodes as ec
 import numpy as np
 import xarray as xr
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from .config import LAYERS, OUTPUT_DIR
 
@@ -188,6 +189,16 @@ PALET = {
     "pressure_surface": PALET_TEKANAN,
     "storm_potential": PALET_CAPE,
     "cin_surface": PALET_CIN,
+    "wind_power": [
+        (0,    (0x14, 0x37, 0x8F,   0)),
+        (12,   (0x2B, 0x83, 0xBA, 160)),
+        (50,   (0x23, 0xD3, 0xC0, 195)),
+        (150,  (0x5A, 0xC8, 0x6A, 210)),
+        (350,  (0xEA, 0xD8, 0x21, 225)),
+        (700,  (0xF5, 0xA9, 0x1E, 235)),
+        (1100, (0xE4, 0x23, 0x20, 245)),
+        (1500, (0x8A, 0x29, 0xC8, 255)),
+    ],
 }
 
 
@@ -244,17 +255,17 @@ def baca_angin(berkas: Path) -> tuple[np.ndarray, np.ndarray, dict]:
 # ===========================================================================
 
 def ke_warna(nilai: np.ndarray, palet: list) -> np.ndarray:
-    """Terjemahkan angka menjadi warna dengan interpolasi lurus antar titik henti.
-
-    Jumlah kanalnya ikut paletnya, tiga untuk RGB dan empat untuk RGBA.
-    """
+    """Terjemahkan angka menjadi warna dengan interpolasi lurus antar titik henti."""
     henti = np.array([p[0] for p in palet], dtype="float32")
     warna = np.array([p[1] for p in palet], dtype="float32")
     kanal = warna.shape[1]
-    v = np.nan_to_num(nilai)
+    mask_nan = ~np.isfinite(nilai)
+    v = np.nan_to_num(nilai, nan=float(henti[0]))
     keluar = np.empty(v.shape + (kanal,), dtype="float32")
     for c in range(kanal):
         keluar[..., c] = np.interp(v, henti, warna[:, c])
+    if kanal == 4:
+        keluar[mask_nan, 3] = 0.0
     return keluar.round().astype("uint8")
 
 
@@ -373,6 +384,76 @@ def olah_angin(berkas_grib: Path, kunci: str, run: dt.datetime, fstep: int,
     })
     (folder / f"{nama}.json").write_text(json.dumps(keterangan, indent=2))
     return keterangan
+
+
+_LAND_MASK_CACHE: dict[tuple, np.ndarray] = {}
+
+
+def _masker_daratan(kisi: dict) -> np.ndarray:
+    """Buat array boolean (True = daratan, False = lautan) dari world_countries.geojson."""
+    kunci = (kisi["west"], kisi["south"], kisi["east"], kisi["north"], kisi["width"], kisi["height"])
+    if kunci in _LAND_MASK_CACHE:
+        return _LAND_MASK_CACHE[kunci]
+
+    geojson_path = Path(__file__).resolve().parents[2] / "frontend" / "data" / "world_countries.geojson"
+    data = json.loads(geojson_path.read_text(encoding="utf-8"))
+
+    # Rasterisasi pada resolusi 4x lebih rapat agar garis pantai & pulau kecil tetap akurat
+    skala = 4
+    w, h = kisi["width"] * skala, kisi["height"] * skala
+    img = Image.new("L", (w, h), 0)
+    draw = ImageDraw.Draw(img)
+
+    west, east = kisi["west"], kisi["east"]
+    south, north = kisi["south"], kisi["north"]
+
+    def ke_piksel(ring):
+        pts = []
+        for lon, lat in ring:
+            if lon < 0:
+                lon += 360.0
+            x = (lon - west) / (east - west) * (w - 1)
+            y = (north - lat) / (north - south) * (h - 1)
+            pts.append((x, y))
+        return pts
+
+    for feat in data.get("features", []):
+        geom = feat.get("geometry") or {}
+        gtype = geom.get("type")
+        coords = geom.get("coordinates") or []
+        polys = [coords] if gtype == "Polygon" else (coords if gtype == "MultiPolygon" else [])
+        for poly in polys:
+            if not poly:
+                continue
+            pts_luar = ke_piksel(poly[0])
+            if len(pts_luar) >= 3:
+                draw.polygon(pts_luar, fill=1)
+            for hole in poly[1:]:
+                pts_lubang = ke_piksel(hole)
+                if len(pts_lubang) >= 3:
+                    draw.polygon(pts_lubang, fill=0)
+
+    arr_hi = np.array(img, dtype=bool).reshape(kisi["height"], skala, kisi["width"], skala)
+    mask = arr_hi.any(axis=(1, 3))
+    _LAND_MASK_CACHE[kunci] = mask
+    return mask
+
+
+def olah_potensi_angin(berkas_grib: Path, kunci: str, run: dt.datetime, fstep: int,
+                       folder: Path = OUTPUT_DIR) -> dict:
+    """Hitung daya keluaran turbin DIMON DM-1500 khusus wilayah daratan."""
+    u, v, kisi = baca_angin(berkas_grib)
+    v10 = np.sqrt(u ** 2 + v ** 2)
+    p_t = 0.768075 * (v10 ** 3)
+    p_out = np.where(v10 < 2.5, 0.0, np.minimum(p_t, 1500.0)).astype("float32")
+    p_out = np.where(np.isfinite(v10), p_out, np.nan)
+
+    mask_darat = _masker_daratan(kisi)
+    p_out = np.where(mask_darat, p_out, np.nan)
+
+    return tulis_bingkai_skalar(
+        p_out, kisi, kunci, run, run + dt.timedelta(hours=fstep), f"f{fstep:03d}", folder
+    )
 
 
 def olah_skalar(berkas_grib: Path, kunci: str, run: dt.datetime, fstep: int,

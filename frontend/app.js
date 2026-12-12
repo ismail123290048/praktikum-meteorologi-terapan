@@ -330,25 +330,18 @@ const LEGENDS = {
     cells: [["0", "#2450b4", 1], ["8", "#4a97dc", 1], ["16", "#cfe4f2", 0], ["22", "#ffe08a", 0],
             ["28", "#fbaa4a", 0], ["32", "#ee7233", 0], ["36", "#d43325", 1], ["42", "#7d0d1a", 1]],
   },
-  /* KELEMBAPAN, tabelnya DISAMAKAN dengan suite WRF Python milik Will
-     Hatheway, 20 Okt 2026. Divergen cokelat ke hijau, sisi kering dari BrBG
-     ColorBrewer dan sisi basah dari PiYG, netral #f5f5f5 di tengah.
+  /* KELEMBAPAN. Warna dan ambangnya WAJIB sama dengan PALET_KELEMBAPAN di
+     backend/pipeline/render.py, yang mengwarnai gambarnya. Kalau legenda
+     berbeda, legendanya berbohong soal petanya.
 
-     Dari sebelas paletnya yang diadu dengan data domain kita, cuma yang ini
-     yang rentangnya memang pas, 9 dari 10 sel terpakai. Yang lain ujungnya
-     di luar jangkauan tropis.
-
-     Angkanya WAJIB sama dengan _HUM_SCALE di backend/pipeline/process.py,
-     DAN dengan yang dipakai backend di server. Lihat catatan di dokumen
-     untuk backend, sebab merekalah yang merender gambarnya. */
+     Coklat kering di kiri sampai biru lembap di kanan, enam titik henti:
+     0, 25, 50, 70, 85, dan 100 persen. */
   humidity_surface: {
     head: "%",
-    cells: [["0", "#8c510a", 1], ["10", "#bf812d", 1], ["20", "#dfc27d", 0],
-            ["30", "#f6e8c3", 0], ["40", "#f5f5f5", 0], ["50", "#e6f5d0", 0],
-            ["60", "#b8e186", 0], ["70", "#7fbc41", 0], ["80", "#4d9221", 1],
-            ["90", "#3d741a", 1]],
+    cells: [["0", "#7a450a", 1], ["25", "#b9843a", 1], ["50", "#88b055", 0],
+            ["70", "#359a86", 1], ["85", "#216bb0", 1], ["100", "#123f86", 1]],
   },
-  // Inferno dibalik. Angkanya WAJIB sama dengan _CLOUD_SCALE di process.py.
+  // Inferno dibalik. Angkanya WAJIB sama dengan PALET_AWAN di render.py.
   // Sel 0% sengaja "transparent": dirender jadi kotak-kotak catur, bukan warna,
   // supaya jelas artinya TIDAK ADA awan dan peta di bawahnya tembus.
   cloud_surface: {
@@ -363,8 +356,8 @@ const LEGENDS = {
     cells: [["980", "#5e3c99", 1], ["995", "#356bc4", 1], ["1005", "#7dc8d8", 0], ["1013", "#f0f0e0", 0],
             ["1020", "#f4c060", 0], ["1030", "#e05a3a", 1]],
   },
-  // CAPE & CIN pakai ANGKA MENTAH J/kg. Ambangnya persis _CAPE_SCALE / _CIN_SCALE
-  // di process.py, jadi warna di legenda selalu sama dengan warna di peta.
+  // CAPE & CIN memakai ANGKA MENTAH J/kg. Ambangnya persis PALET_CAPE /
+  // PALET_CIN di render.py, jadi warna di legenda selalu sama dengan warna di peta.
   storm_potential: {
     head: "CAPE, J/kg",
     cells: [["500", "#2f9e7a", 0], ["1000", "#5ac86a", 0], ["1800", "#ead821", 0],
@@ -377,6 +370,12 @@ const LEGENDS = {
     cells: [["-10", "#5ac86a", 0], ["-25", "#ead821", 0], ["-50", "#f5a91e", 0],
             ["-100", "#e42320", 1], ["-200", "#8a29c8", 1], ["-400", "#4a0d67", 1]],
   },
+  wind_power: {
+    head: "Daya Turbin, W",
+    cells: [["12", "#2b83ba", 0], ["50", "#23d3c0", 0], ["150", "#5ac86a", 0],
+            ["350", "#ead821", 0], ["700", "#f5a91e", 0], ["1100", "#e42320", 1],
+            ["1500", "#8a29c8", 1]],
+  },
   // --- Level stratosfer 70 hPa ---
 };
 
@@ -386,7 +385,7 @@ const LEGENDS = {
 const LAYER_THEME = {
   wind_surface: "dark", rain_surface: "dark", rain_accum_surface: "dark",
   temp_surface: "dark", humidity_surface: "dark", cloud_surface: "dark", pressure_surface: "dark",
-  storm_potential: "dark", cin_surface: "dark",
+  storm_potential: "dark", cin_surface: "dark", wind_power: "dark",
 };
 
 // Override warna border batas administrasi per-layer (selain default tema).
@@ -2741,6 +2740,7 @@ const CITY_UNIT = {
   pressure_surface: { u: "hPa", d: 0 },
   storm_potential: { u: "J/kg", d: 0 },
   cin_surface: { u: "J/kg", d: 0 },
+  wind_power: { u: "W", d: 0 },
 };
 const CITY_VAR = { wind_surface: "wind", rain_surface: "rain", temp_surface: "temp",
                    humidity_surface: "humidity", cloud_surface: "cloud",

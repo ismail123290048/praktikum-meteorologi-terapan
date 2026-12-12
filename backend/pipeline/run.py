@@ -15,14 +15,14 @@ import json
 
 import numpy as np
 
-from .config import FORECAST_STEPS, LAYERS, OUTPUT_DIR, RAW_DIR
-from .render import baca_skalar, olah_angin, olah_skalar, tulis_bingkai_skalar
+from .config import FORECAST_STEPS, FORECAST_STEPS_HARIAN, LAYERS, OUTPUT_DIR, RAW_DIR
+from .render import baca_skalar, olah_angin, olah_potensi_angin, olah_skalar, tulis_bingkai_skalar
 from .unduh import run_terbaru, unduh_grib
 
 
 def nama_variabel(lapisan: dict) -> list[str]:
     """Variabel GRIB yang perlu diminta untuk satu lapisan."""
-    if lapisan["kind"] == "vector":
+    if lapisan["kind"] in ("vector", "wind_power"):
         return [lapisan["u_var"], lapisan["v_var"]]
     return [lapisan["var"]]
 
@@ -47,6 +47,9 @@ def olah_lapisan_biasa(kunci: str, run: dt.datetime, langkah: list[int]) -> list
             if lapisan["kind"] == "vector":
                 ket = olah_angin(grib, kunci, run, fstep)
                 angka = f"maksimum {ket['speed_knots_max']} knot"
+            elif lapisan["kind"] == "wind_power":
+                ket = olah_potensi_angin(grib, kunci, run, fstep)
+                angka = f"maksimum {ket['value_max']} {ket['units']}"
             else:
                 ket = olah_skalar(grib, kunci, run, fstep)
                 angka = f"maksimum {ket['value_max']} {ket['units']}"
@@ -126,7 +129,7 @@ def susun_katalog(run: dt.datetime, per_lapisan: dict[str, list[dict]]) -> dict:
             # tepat di tempatnya walau NOMADS membulatkan tepi potongan.
             katalog["region"] = {"bounds": bingkai[0]["bounds"]}
         entri = {
-            "kind": bingkai[0]["kind"],
+            "kind": "scalar" if bingkai[0]["kind"] == "wind_power" else bingkai[0]["kind"],
             "level": bingkai[0]["level"],
             "units": bingkai[0]["units"],
             "frames": [],
@@ -160,7 +163,7 @@ def main() -> None:
         print(f"\nLapisan {kunci}")
         bersihkan(kunci)
         if kunci == "rain_accum_surface":
-            per_lapisan[kunci] = olah_hujan_harian(kunci, run, FORECAST_STEPS)
+            per_lapisan[kunci] = olah_hujan_harian(kunci, run, FORECAST_STEPS_HARIAN)
         else:
             per_lapisan[kunci] = olah_lapisan_biasa(kunci, run, FORECAST_STEPS)
 

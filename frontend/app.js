@@ -1880,6 +1880,273 @@ let sktTitik = null;        // titik yang sedang diplot, dipakai saat waktu beru
 
 
 
+// ================= KARTU PREDIKSI CUACA TITIK & KABUPATEN/KOTA =================
+let clickedMarker = null;
+let lastClickedPoint = null;
+
+function pointInRing(lon, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    const intersect = ((yi > lat) !== (yj > lat)) &&
+      (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function findKabupatenAt(lat, lon) {
+  if (!adminGeo?.kab?.features) return null;
+  for (const feat of adminGeo.kab.features) {
+    const geom = feat.geometry;
+    if (!geom) continue;
+    if (geom.type === "Polygon") {
+      if (geom.coordinates.length && pointInRing(lon, lat, geom.coordinates[0])) {
+        let inHole = false;
+        for (let h = 1; h < geom.coordinates.length; h++) {
+          if (pointInRing(lon, lat, geom.coordinates[h])) { inHole = true; break; }
+        }
+        if (!inHole) return feat;
+      }
+    } else if (geom.type === "MultiPolygon") {
+      for (const poly of geom.coordinates) {
+        if (poly.length && pointInRing(lon, lat, poly[0])) return feat;
+      }
+    }
+  }
+  return null;
+}
+
+function sampleVelocityAt(velData, lat, lon) {
+  if (!Array.isArray(velData) || velData.length < 2) return null;
+  const uComp = velData.find((d) => d?.header?.parameterNumber === 2) || velData[0];
+  const vComp = velData.find((d) => d?.header?.parameterNumber === 3) || velData[1];
+  const h = uComp?.header;
+  if (!h || !uComp.data || !vComp.data) return null;
+
+  const { lo1, la1, dx, dy, nx, ny } = h;
+  const fi = (lon - lo1) / dx;
+  const fj = (la1 - lat) / dy;
+  if (fi < 0 || fj < 0 || fi >= nx - 1 || fj >= ny - 1) return null;
+
+  const i0 = Math.floor(fi), j0 = Math.floor(fj);
+  const tx = fi - i0, ty = fj - j0;
+  const idx00 = j0 * nx + i0;
+  const idx10 = j0 * nx + (i0 + 1);
+  const idx01 = (j0 + 1) * nx + i0;
+  const idx11 = (j0 + 1) * nx + (i0 + 1);
+
+  const u = (1 - tx) * (1 - ty) * uComp.data[idx00] + tx * (1 - ty) * uComp.data[idx10]
+          + (1 - tx) * ty * uComp.data[idx01] + tx * ty * uComp.data[idx11];
+  const v = (1 - tx) * (1 - ty) * vComp.data[idx00] + tx * (1 - ty) * vComp.data[idx10]
+          + (1 - tx) * ty * vComp.data[idx01] + tx * ty * vComp.data[idx11];
+
+  const speedMs = Math.hypot(u, v);
+  const speedKt = speedMs * 1.94384;
+  const dirFrom = (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360;
+  const arah = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"][Math.round(dirFrom / 45) % 8];
+  const wpd = 0.5 * 1.225 * Math.pow(speedMs, 3); // Rapat daya angin (W/m²)
+  return { u, v, speedMs, speedKt, dirFrom, arah, wpd };
+}
+
+function hexToRgb(hex) {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || "");
+  return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+}
+
+async function sampleLayerValueAt(layerKey, frameIdx, lat, lon) {
+  const layer = catalog?.layers?.[layerKey];
+  const fr = layer?.frames?.[frameIdx];
+  const bounds = catalog?.region?.image_bounds || catalog?.region?.bounds;
+  const leg = (typeof LEGENDS !== "undefined") ? LEGENDS[layerKey] : null;
+  if (!fr || !bounds || !leg?.cells?.length) return null;
+
+  const imgRel = fr.preview || fr.image;
+  if (!imgRel) return null;
+  const [w, s, e, n] = bounds;
+  if (lon < w || lon > e || lat < s || lat > n) return null;
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const cvs = document.createElement("canvas");
+        cvs.width = img.naturalWidth;
+        cvs.height = img.naturalHeight;
+        const ctx = cvs.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        const px = Math.min(cvs.width - 1, Math.max(0, Math.floor(((lon - w) / (e - w)) * cvs.width)));
+        const py = Math.min(cvs.height - 1, Math.max(0, Math.floor(((n - lat) / (n - s)) * cvs.height)));
+        const [r, g, b, a] = ctx.getImageData(px, py, 1, 1).data;
+        if (a < 25) {
+          resolve({ label: "0 / Tidak terdeteksi", unit: leg.head || "" });
+          return;
+        }
+        let bestCell = leg.cells[0], bestDist = Infinity;
+        for (const cell of leg.cells) {
+          const rgb = hexToRgb(cell[1]);
+          if (!rgb) continue;
+          const d = (r - rgb[0]) ** 2 + (g - rgb[1]) ** 2 + (b - rgb[2]) ** 2;
+          if (d < bestDist) { bestDist = d; bestCell = cell; }
+        }
+        resolve({ label: "≤ " + bestCell[0], unit: leg.head || "" });
+      } catch (_) {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = DATA_BASE + imgRel;
+  });
+}
+
+function ensureForecastCard() {
+  let card = document.getElementById("cc-point-card");
+  if (card) return card;
+  card = document.createElement("div");
+  card.id = "cc-point-card";
+  card.style.cssText = [
+    "position:fixed",
+    "right:16px",
+    "bottom:92px",
+    "width:330px",
+    "max-width:calc(100vw - 32px)",
+    "background:rgba(13,22,38,0.94)",
+    "backdrop-filter:blur(10px)",
+    "color:#f8fafc",
+    "border:1px solid rgba(56,189,248,0.45)",
+    "border-radius:12px",
+    "box-shadow:0 12px 32px rgba(0,0,0,0.45)",
+    "padding:14px 16px",
+    "z-index:1200",
+    "font-family:inherit",
+    "font-size:13px",
+    "line-height:1.45",
+    "display:none"
+  ].join(";");
+  document.body.appendChild(card);
+  return card;
+}
+
+async function openPointForecast(lat, lon, customName = null) {
+  lastClickedPoint = { lat, lon, customName };
+  const token = ++pointToken;
+
+  if (clickedMarker) map.removeLayer(clickedMarker);
+  clickedMarker = L.circleMarker([lat, lon], {
+    radius: 6,
+    color: "#ffffff",
+    weight: 2,
+    fillColor: "#ff2e2e",
+    fillOpacity: 1,
+  }).addTo(map);
+
+  // Deteksi Kabupaten/Kota dari poligon Dukcapil & sorot batasnya merah
+  let daerahNama = customName;
+  const kabFeat = findKabupatenAt(lat, lon);
+  if (kabFeat) {
+    const namaPoligon = kabFeat.properties?.nama || "Wilayah Terpilih";
+    if (!daerahNama) daerahNama = namaPoligon;
+    if (selectedKabLayer) map.removeLayer(selectedKabLayer);
+    selectedKabLayer = L.geoJSON(kabFeat, {
+      pane: "admin",
+      style: {
+        color: "#ff2e2e",
+        weight: 2.8,
+        opacity: 1.0,
+        fillColor: "#ff2e2e",
+        fillOpacity: 0.12,
+        lineJoin: "round",
+        interactive: false,
+      },
+    }).addTo(map);
+  }
+  if (!daerahNama) daerahNama = "Titik Koordinat";
+
+  const card = ensureForecastCard();
+  card.style.display = "block";
+  const waktuText = $("valid-time")?.textContent || "Prakiraan Aktif";
+  card.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+      <div>
+        <div style="font-size:10px;letter-spacing:0.1em;color:#38bdf8;font-weight:700;text-transform:uppercase;">Prediksi Cuaca &amp; Energi</div>
+        <div style="font-size:15px;font-weight:700;color:#ffffff;">${escHtml(daerahNama)}</div>
+        <div style="font-size:11px;color:#94a3b8;">${lat.toFixed(4)}°, ${lon.toFixed(4)}° &bull; ${escHtml(waktuText)}</div>
+      </div>
+      <button id="cc-pt-close" title="Tutup" style="background:rgba(255,255,255,0.1);border:none;color:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:15px;">&times;</button>
+    </div>
+    <div style="color:#94a3b8;font-size:12px;">Memuat nilai parameter model GFS...</div>
+  `;
+  $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; });
+
+  // Ambil data kecepatan & arah angin dari velocity.json
+  let windInfo = null;
+  try {
+    const windFrames = catalog?.layers?.wind_surface?.frames || [];
+    const wf = windFrames[Math.min(current, windFrames.length - 1)];
+    if (wf?.velocity) {
+      const vData = await loadVelocity(wf.velocity);
+      windInfo = sampleVelocityAt(vData, lat, lon);
+    }
+  } catch (_) {}
+
+  // Ambil nilai parameter yang sedang aktif & beberapa parameter utama
+  const activeVal = await sampleLayerValueAt(activeLayer, current, lat, lon);
+  const rainVal = activeLayer === "rain_surface" ? activeVal : await sampleLayerValueAt("rain_surface", current, lat, lon);
+  const tempVal = activeLayer === "temp_surface" ? activeVal : await sampleLayerValueAt("temp_surface", current, lat, lon);
+  const rhVal = activeLayer === "humidity_surface" ? activeVal : await sampleLayerValueAt("humidity_surface", current, lat, lon);
+
+  if (token !== pointToken) return;
+
+  const activeLabel = document.querySelector(`.layer-btn[data-layer="${activeLayer}"]`)?.textContent?.trim() || activeLayer;
+
+  card.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:8px;margin-bottom:10px;">
+      <div>
+        <div style="font-size:10px;letter-spacing:0.1em;color:#38bdf8;font-weight:700;text-transform:uppercase;">Prediksi Cuaca Wilayah</div>
+        <div style="font-size:15px;font-weight:700;color:#ffffff;">${escHtml(daerahNama)}</div>
+        <div style="font-size:11px;color:#94a3b8;">Lat: ${lat.toFixed(4)}° | Lon: ${lon.toFixed(4)}°</div>
+        <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Waktu: <strong>${escHtml(waktuText)}</strong></div>
+      </div>
+      <button id="cc-pt-close" title="Tutup" style="background:rgba(255,255,255,0.12);border:none;color:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:16px;line-height:1;">&times;</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #38bdf8;">
+        <div style="font-size:10px;color:#94a3b8;">ANGIN (10 m)</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;">${windInfo ? windInfo.speedMs.toFixed(1) + " m/s" : "—"}</div>
+        <div style="font-size:11px;color:#cbd5e1;">${windInfo ? windInfo.speedKt.toFixed(1) + " kt &bull; " + windInfo.arah + " (" + Math.round(windInfo.dirFrom) + "°)" : ""}</div>
+      </div>
+      <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #f59e0b;">
+        <div style="font-size:10px;color:#94a3b8;">POTENSI ENERGI ANGIN</div>
+        <div style="font-size:14px;font-weight:700;color:#fbbf24;">${windInfo ? windInfo.wpd.toFixed(1) + " W/m²" : "—"}</div>
+        <div style="font-size:11px;color:#cbd5e1;">Rapat Daya (WPD)</div>
+      </div>
+      <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #22c55e;">
+        <div style="font-size:10px;color:#94a3b8;">CURAH HUJAN</div>
+        <div style="font-size:13px;font-weight:700;color:#fff;">${rainVal ? escHtml(rainVal.label + " " + rainVal.unit) : "—"}</div>
+      </div>
+      <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #ef4444;">
+        <div style="font-size:10px;color:#94a3b8;">SUHU &amp; KELEMBAPAN</div>
+        <div style="font-size:13px;font-weight:700;color:#fff;">${tempVal ? escHtml(tempVal.label + " °C") : "—"}</div>
+        <div style="font-size:11px;color:#cbd5e1;">RH: ${rhVal ? escHtml(rhVal.label + " %") : "—"}</div>
+      </div>
+    </div>
+
+    <div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:7px 10px;font-size:12px;">
+      <span style="color:#94a3b8;">Layer Aktif (${escHtml(activeLabel)}):</span>
+      <strong style="color:#38bdf8;margin-left:4px;">${activeVal ? escHtml(activeVal.label + " " + activeVal.unit) : "—"}</strong>
+    </div>
+  `;
+  $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; });
+}
+
+map.on("click", (e) => {
+  openPointForecast(e.latlng.lat, e.latlng.lng, null);
+});
+// ================================================================================
+
 // Judul panel titik: koordinat (klik acak), nama kota (search/ikon), atau
 // alamat hasil reverse-geocoding (tombol "lokasi saya"). Token menjaga agar
 // hasil geocoding yang datang telat tak menimpa titik lain yang keburu dipilih.
@@ -2678,6 +2945,7 @@ function pickPlace(lat, lon, name) {
     map.setView([lat, lon], 8, { animate: true });
   }
   $("search-box")?.classList.remove("open");
+  openPointForecast(lat, lon, name);
 }
 
 // ================= LABEL & IKON KONDISI PER KOTA =================

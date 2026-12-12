@@ -1044,7 +1044,7 @@ let mapLevel = "surface";          // "surface" | "strato" (70 hPa) — dari dro
 let catalog = null;
 let windVelByTime = {};     // PERMUKAAN: valid_time -> velocity_json (partikel angin)
 let windVelStrato = {};     // STRATO 70 hPa: valid_time -> velocity_json
-let worldLayer = null, provLayer = null, kabLayer = null;   // layer batas (warna diatur per-tema)
+let worldLayer = null, provLayer = null, kabLayer = null, selectedKabLayer = null;   // layer batas (warna diatur per-tema)
 const dataCache = new Map();
 // Tombol "Kondisi" HANYA mengatur ikon cuaca (cerah/berawan/hujan). Nama kota +
 // nilai parameter aktif berdiri sendiri, selalu tampil, tak ikut tombol itu.
@@ -2608,8 +2608,75 @@ function renderSearch(q) {
     ? res.map((p) => `<div class="search-item" data-lat="${p.lat}" data-lon="${p.lon}">${p.n}</div>`).join("")
     : '<div class="search-empty">Tak ada hasil</div>';
 }
+function highlightKabupaten(lat, lon, name) {
+  if (selectedKabLayer) {
+    map.removeLayer(selectedKabLayer);
+    selectedKabLayer = null;
+  }
+  if (!adminGeo?.kab?.features || !name) return false;
+
+  const norm = (s) => String(s || "").toLowerCase().replace(/^(kabupaten|kota)(\s+administrasi)?\s+/, "").trim();
+  const fullTarget = String(name).toLowerCase().trim();
+  const baseTarget = norm(name);
+
+  let candidates = adminGeo.kab.features.filter((f) => {
+    const raw = String(f.properties?.nama || "").toLowerCase().trim();
+    return raw === fullTarget || norm(raw) === baseTarget;
+  });
+
+  if (!candidates.length) {
+    candidates = adminGeo.kab.features.filter((f) => {
+      const raw = String(f.properties?.nama || "").toLowerCase().trim();
+      return raw.includes(baseTarget) || baseTarget.includes(norm(raw));
+    });
+  }
+  if (!candidates.length) return false;
+
+  // Pilih poligon yang pusat batasnya paling dekat dengan koordinat hasil search
+  // (membedakan Kota Padang vs Kab. Padang Lawas, atau Kota Serang vs Kab. Serang)
+  let bestFeature = candidates[0];
+  let bestDist = Infinity;
+  for (const feat of candidates) {
+    try {
+      const b = L.geoJSON(feat).getBounds();
+      const c = b.getCenter();
+      const d = (c.lat - lat) ** 2 + (c.lng - lon) ** 2;
+      if (d < bestDist) {
+        bestDist = d;
+        bestFeature = feat;
+      }
+    } catch (_) {}
+  }
+
+  selectedKabLayer = L.geoJSON(bestFeature, {
+    pane: "admin",
+    style: {
+      color: "#ff2e2e",
+      weight: 2.8,
+      opacity: 1.0,
+      fillColor: "#ff2e2e",
+      fillOpacity: 0.12,
+      lineJoin: "round",
+      lineCap: "round",
+      interactive: false,
+    },
+  }).addTo(map);
+
+  try {
+    const b = selectedKabLayer.getBounds();
+    if (b.isValid()) {
+      map.fitBounds(b, { padding: [70, 70], maxZoom: 10, animate: true });
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
 function pickPlace(lat, lon, name) {
-  map.setView([lat, lon], 8, { animate: true });
+  const zoomed = highlightKabupaten(lat, lon, name);
+  if (!zoomed) {
+    map.setView([lat, lon], 8, { animate: true });
+  }
   $("search-box")?.classList.remove("open");
 }
 

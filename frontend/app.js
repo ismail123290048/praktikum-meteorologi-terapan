@@ -3592,10 +3592,16 @@ async function init() {
     $("search-btn")?.addEventListener("click", () => {
       if (sbox.classList.toggle("open")) { loadPlaces(); sin.focus(); }
     });
-    sin?.addEventListener("input", (e) => renderSearch(e.target.value));
-    sin?.addEventListener("keydown", (e) => {
+    sin?.addEventListener("focus", () => loadPlaces());
+    sin?.addEventListener("input", async (e) => {
+      if (!places) await loadPlaces();
+      renderSearch(e.target.value);
+    });
+    sin?.addEventListener("keydown", async (e) => {
       if (e.key === "Escape") sbox.classList.remove("open");
       if (e.key === "Enter") {
+        e.preventDefault();
+        if (!places) { await loadPlaces(); renderSearch(sin.value); }
         const f = $("search-results").querySelector(".search-item");
         if (f) pickPlace(parseFloat(f.dataset.lat), parseFloat(f.dataset.lon), f.textContent);
       }

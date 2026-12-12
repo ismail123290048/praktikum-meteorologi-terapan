@@ -1918,6 +1918,25 @@ function findKabupatenAt(lat, lon) {
   return null;
 }
 
+function findMatchingFrame(layerKey, targetValidTime) {
+  const arr = catalog?.layers?.[layerKey]?.frames || [];
+  if (!arr.length) return null;
+  if (targetValidTime) {
+    const exact = arr.find((f) => f.valid_time === targetValidTime);
+    if (exact) return exact;
+    const targetMs = Date.parse(targetValidTime);
+    if (isFinite(targetMs)) {
+      let best = arr[0], bestDiff = Infinity;
+      for (const f of arr) {
+        const d = Math.abs(Date.parse(f.valid_time) - targetMs);
+        if (d < bestDiff) { bestDiff = d; best = f; }
+      }
+      return best;
+    }
+  }
+  return arr[Math.min(current, arr.length - 1)];
+}
+
 function sampleVelocityAt(velData, lat, lon) {
   if (!Array.isArray(velData) || velData.length < 2) return null;
   const uComp = velData.find((d) => d?.header?.parameterNumber === 2) || velData[0];
@@ -1955,14 +1974,13 @@ function hexToRgb(hex) {
   return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
 }
 
-async function sampleLayerValueAt(layerKey, frameIdx, lat, lon) {
-  const layer = catalog?.layers?.[layerKey];
-  const fr = layer?.frames?.[frameIdx];
+async function sampleLayerValueAt(layerKey, targetValidTime, lat, lon) {
+  const fr = findMatchingFrame(layerKey, targetValidTime);
   const bounds = catalog?.region?.image_bounds || catalog?.region?.bounds;
   const leg = (typeof LEGENDS !== "undefined") ? LEGENDS[layerKey] : null;
   if (!fr || !bounds || !leg?.cells?.length) return null;
 
-  const imgRel = fr.preview || fr.image;
+  const imgRel = fr.preview_image || fr.preview || fr.image;
   if (!imgRel) return null;
   const [w, s, e, n] = bounds;
   if (lon < w || lon > e || lat < s || lat > n) return null;
@@ -1981,17 +1999,20 @@ async function sampleLayerValueAt(layerKey, frameIdx, lat, lon) {
         const py = Math.min(cvs.height - 1, Math.max(0, Math.floor(((n - lat) / (n - s)) * cvs.height)));
         const [r, g, b, a] = ctx.getImageData(px, py, 1, 1).data;
         if (a < 25) {
-          resolve({ label: "0 / Tidak terdeteksi", unit: leg.head || "" });
+          resolve({ label: "0 (Cerah)", unit: leg.head || "" });
           return;
         }
-        let bestCell = leg.cells[0], bestDist = Infinity;
-        for (const cell of leg.cells) {
-          const rgb = hexToRgb(cell[1]);
+        let bestIdx = 0, bestDist = Infinity;
+        for (let idx = 0; idx < leg.cells.length; idx++) {
+          const rgb = hexToRgb(leg.cells[idx][1]);
           if (!rgb) continue;
           const d = (r - rgb[0]) ** 2 + (g - rgb[1]) ** 2 + (b - rgb[2]) ** 2;
-          if (d < bestDist) { bestDist = d; bestCell = cell; }
+          if (d < bestDist) { bestDist = d; bestIdx = idx; }
         }
-        resolve({ label: "≤ " + bestCell[0], unit: leg.head || "" });
+        const upper = leg.cells[bestIdx][0];
+        const lower = bestIdx > 0 ? leg.cells[bestIdx - 1][0] : "0";
+        const rangeText = String(upper).endsWith("+") ? upper : `${lower}–${upper}`;
+        resolve({ label: rangeText, unit: leg.head || "" });
       } catch (_) {
         resolve(null);
       }
@@ -2010,9 +2031,9 @@ function ensureForecastCard() {
     "position:fixed",
     "right:16px",
     "bottom:92px",
-    "width:330px",
+    "width:340px",
     "max-width:calc(100vw - 32px)",
-    "background:rgba(13,22,38,0.94)",
+    "background:rgba(13,22,38,0.95)",
     "backdrop-filter:blur(10px)",
     "color:#f8fafc",
     "border:1px solid rgba(56,189,248,0.45)",
@@ -2067,39 +2088,47 @@ async function openPointForecast(lat, lon, customName = null) {
   const card = ensureForecastCard();
   card.style.display = "block";
   const waktuText = $("valid-time")?.textContent || "Prakiraan Aktif";
+  const targetValidTime = frames?.[current]?.valid_time || null;
+
   card.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
       <div>
-        <div style="font-size:10px;letter-spacing:0.1em;color:#38bdf8;font-weight:700;text-transform:uppercase;">Prediksi Cuaca &amp; Energi</div>
+        <div style="font-size:10px;letter-spacing:0.1em;color:#38bdf8;font-weight:700;text-transform:uppercase;">Prediksi Cuaca Wilayah</div>
         <div style="font-size:15px;font-weight:700;color:#ffffff;">${escHtml(daerahNama)}</div>
-        <div style="font-size:11px;color:#94a3b8;">${lat.toFixed(4)}°, ${lon.toFixed(4)}° &bull; ${escHtml(waktuText)}</div>
+        <div style="font-size:11px;color:#94a3b8;">Lat: ${lat.toFixed(4)}° | Lon: ${lon.toFixed(4)}°</div>
       </div>
       <button id="cc-pt-close" title="Tutup" style="background:rgba(255,255,255,0.1);border:none;color:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:15px;">&times;</button>
     </div>
-    <div style="color:#94a3b8;font-size:12px;">Memuat nilai parameter model GFS...</div>
+    <div style="color:#94a3b8;font-size:12px;">Menghitung nilai parameter model GFS...</div>
   `;
   $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; });
 
-  // Ambil data kecepatan & arah angin dari velocity.json
+  // 1. Ambil data kecepatan & arah angin dari velocity_json
   let windInfo = null;
   try {
-    const windFrames = catalog?.layers?.wind_surface?.frames || [];
-    const wf = windFrames[Math.min(current, windFrames.length - 1)];
-    if (wf?.velocity) {
-      const vData = await loadVelocity(wf.velocity);
+    const wf = findMatchingFrame("wind_surface", targetValidTime);
+    const velFile = wf?.velocity_json || wf?.velocity;
+    if (velFile) {
+      const vData = await loadVelocity(velFile);
       windInfo = sampleVelocityAt(vData, lat, lon);
     }
   } catch (_) {}
 
-  // Ambil nilai parameter yang sedang aktif & beberapa parameter utama
-  const activeVal = await sampleLayerValueAt(activeLayer, current, lat, lon);
-  const rainVal = activeLayer === "rain_surface" ? activeVal : await sampleLayerValueAt("rain_surface", current, lat, lon);
-  const tempVal = activeLayer === "temp_surface" ? activeVal : await sampleLayerValueAt("temp_surface", current, lat, lon);
-  const rhVal = activeLayer === "humidity_surface" ? activeVal : await sampleLayerValueAt("humidity_surface", current, lat, lon);
+  // 2. Ambil nilai parameter aktif & parameter cuaca utama secara paralel
+  const [activeVal, rainVal, tempVal, rhVal, pressVal] = await Promise.all([
+    sampleLayerValueAt(activeLayer, targetValidTime, lat, lon),
+    sampleLayerValueAt("rain_surface", targetValidTime, lat, lon),
+    sampleLayerValueAt("temp_surface", targetValidTime, lat, lon),
+    sampleLayerValueAt("humidity_surface", targetValidTime, lat, lon),
+    sampleLayerValueAt("pressure_surface", targetValidTime, lat, lon),
+  ]);
 
   if (token !== pointToken) return;
 
-  const activeLabel = document.querySelector(`.layer-btn[data-layer="${activeLayer}"]`)?.textContent?.trim() || activeLayer;
+  const btnEl = document.querySelector(`.layer-btn[data-layer="${activeLayer}"]`);
+  const activeLabel = btnEl
+    ? Array.from(btnEl.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").trim() || activeLayer
+    : activeLayer;
 
   card.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:8px;margin-bottom:10px;">
@@ -2124,8 +2153,9 @@ async function openPointForecast(lat, lon, customName = null) {
         <div style="font-size:11px;color:#cbd5e1;">Rapat Daya (WPD)</div>
       </div>
       <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #22c55e;">
-        <div style="font-size:10px;color:#94a3b8;">CURAH HUJAN</div>
+        <div style="font-size:10px;color:#94a3b8;">CURAH HUJAN (3 JAM)</div>
         <div style="font-size:13px;font-weight:700;color:#fff;">${rainVal ? escHtml(rainVal.label + " " + rainVal.unit) : "—"}</div>
+        <div style="font-size:11px;color:#cbd5e1;">Tekanan: ${pressVal ? escHtml(pressVal.label + " hPa") : "—"}</div>
       </div>
       <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #ef4444;">
         <div style="font-size:10px;color:#94a3b8;">SUHU &amp; KELEMBAPAN</div>

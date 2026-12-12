@@ -1884,6 +1884,18 @@ let sktTitik = null;        // titik yang sedang diplot, dipakai saat waktu beru
 let clickedMarker = null;
 let lastClickedPoint = null;
 
+const CC_LEGENDS = {
+  rain_surface: { unit: "mm", cells: [["2","#1d4ed8"],["4","#0284c7"],["8","#0ea5e9"],["10","#14b8a6"],["15","#22c55e"],["20","#84cc16"],["25","#eab308"],["30","#f59e0b"],["35","#f97316"],["40","#ef4444"],["50","#dc2626"],["60","#991b1b"]] },
+  rain_accum_surface: { unit: "mm", cells: [["5","#1d4ed8"],["10","#0284c7"],["20","#0ea5e9"],["30","#14b8a6"],["40","#22c55e"],["50","#84cc16"],["75","#eab308"],["100","#f59e0b"],["150","#ef4444"]] },
+  temp_surface: { unit: "°C", cells: [["0","#2450b4"],["8","#4a97dc"],["16","#cfe4f2"],["22","#ffe08a"],["28","#fbaa4a"],["32","#ee7233"],["36","#d43325"],["42","#7d0d1a"]] },
+  humidity_surface: { unit: "%", cells: [["30","#a16207"],["45","#ca8a04"],["55","#eab308"],["65","#84cc16"],["75","#22c55e"],["85","#06b6d4"],["95","#0284c7"],["100","#1e3a8a"]] },
+  cloud_surface: { unit: "%", cells: [["10","#1e293b"],["25","#334155"],["40","#475569"],["55","#64748b"],["70","#94a3b8"],["85","#cbd5e1"],["100","#f8fafc"]] },
+  pressure_surface: { unit: "hPa", cells: [["995","#6d28d9"],["1000","#2563eb"],["1004","#0284c7"],["1008","#0d9488"],["1012","#16a34a"],["1016","#ca8a04"],["1020","#ea580c"],["1025","#dc2626"]] },
+  storm_potential: { unit: "J/kg", cells: [["100","#1e3a8a"],["300","#0284c7"],["600","#0d9488"],["1000","#22c55e"],["1500","#eab308"],["2000","#f97316"],["2500","#ef4444"],["3500","#991b1b"]] },
+  cin_surface: { unit: "J/kg", cells: [["10","#fef08a"],["25","#fde047"],["50","#facc15"],["100","#fb923c"],["150","#f97316"],["200","#ef4444"],["300","#991b1b"]] },
+  wind_power: { unit: "W", cells: [["12","#2b83ba"],["50","#23d3c0"],["150","#5ac86a"],["350","#ead821"],["700","#f5a91e"],["1100","#e42320"],["1500","#8a29c8"]] },
+};
+
 function pointInRing(lon, lat, ring) {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -1939,14 +1951,18 @@ function findMatchingFrame(layerKey, targetValidTime) {
 
 function sampleVelocityAt(velData, lat, lon) {
   if (!Array.isArray(velData) || velData.length < 2) return null;
-  const uComp = velData.find((d) => d?.header?.parameterNumber === 2) || velData[0];
-  const vComp = velData.find((d) => d?.header?.parameterNumber === 3) || velData[1];
+  const uComp = velData.find((d) => Number(d?.header?.parameterNumber) === 2) || velData[0];
+  const vComp = velData.find((d) => Number(d?.header?.parameterNumber) === 3) || velData[1];
   const h = uComp?.header;
-  if (!h || !uComp.data || !vComp.data) return null;
+  if (!h || !Array.isArray(uComp.data) || !Array.isArray(vComp.data)) return null;
 
-  const { lo1, la1, dx, dy, nx, ny } = h;
+  const lo1 = Number(h.lo1), la1 = Number(h.la1);
+  const dx = Math.abs(Number(h.dx)), dy = Math.abs(Number(h.dy));
+  const nx = Number(h.nx), ny = Number(h.ny);
+  const la2 = Number(h.la2 ?? (la1 - (ny - 1) * dy));
+
   const fi = (lon - lo1) / dx;
-  const fj = (la1 - lat) / dy;
+  const fj = la1 >= la2 ? (la1 - lat) / dy : (lat - la1) / dy;
   if (fi < 0 || fj < 0 || fi >= nx - 1 || fj >= ny - 1) return null;
 
   const i0 = Math.floor(fi), j0 = Math.floor(fj);
@@ -1961,11 +1977,12 @@ function sampleVelocityAt(velData, lat, lon) {
   const v = (1 - tx) * (1 - ty) * vComp.data[idx00] + tx * (1 - ty) * vComp.data[idx10]
           + (1 - tx) * ty * vComp.data[idx01] + tx * ty * vComp.data[idx11];
 
+  if (!isFinite(u) || !isFinite(v)) return null;
   const speedMs = Math.hypot(u, v);
   const speedKt = speedMs * 1.94384;
   const dirFrom = (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360;
   const arah = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"][Math.round(dirFrom / 45) % 8];
-  const wpd = 0.5 * 1.225 * Math.pow(speedMs, 3); // Rapat daya angin (W/m²)
+  const wpd = 0.5 * 1.225 * Math.pow(speedMs, 3);
   return { u, v, speedMs, speedKt, dirFrom, arah, wpd };
 }
 
@@ -1974,11 +1991,21 @@ function hexToRgb(hex) {
   return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
 }
 
+function getLegendScale(layerKey) {
+  if (typeof LEGENDS !== "undefined" && LEGENDS?.[layerKey]?.cells?.length) {
+    return {
+      unit: LEGENDS[layerKey].head || "",
+      cells: LEGENDS[layerKey].cells.map((c) => [c[0], c[1]]),
+    };
+  }
+  return CC_LEGENDS[layerKey] || null;
+}
+
 async function sampleLayerValueAt(layerKey, targetValidTime, lat, lon) {
   const fr = findMatchingFrame(layerKey, targetValidTime);
   const bounds = catalog?.region?.image_bounds || catalog?.region?.bounds;
-  const leg = (typeof LEGENDS !== "undefined") ? LEGENDS[layerKey] : null;
-  if (!fr || !bounds || !leg?.cells?.length) return null;
+  const scale = getLegendScale(layerKey);
+  if (!fr || !bounds || !scale?.cells?.length) return null;
 
   const imgRel = fr.preview_image || fr.preview || fr.image;
   if (!imgRel) return null;
@@ -1999,20 +2026,20 @@ async function sampleLayerValueAt(layerKey, targetValidTime, lat, lon) {
         const py = Math.min(cvs.height - 1, Math.max(0, Math.floor(((n - lat) / (n - s)) * cvs.height)));
         const [r, g, b, a] = ctx.getImageData(px, py, 1, 1).data;
         if (a < 25) {
-          resolve({ label: "0 (Cerah)", unit: leg.head || "" });
+          resolve({ label: "0 (Cerah)", unit: scale.unit || "" });
           return;
         }
         let bestIdx = 0, bestDist = Infinity;
-        for (let idx = 0; idx < leg.cells.length; idx++) {
-          const rgb = hexToRgb(leg.cells[idx][1]);
+        for (let idx = 0; idx < scale.cells.length; idx++) {
+          const rgb = hexToRgb(scale.cells[idx][1]);
           if (!rgb) continue;
           const d = (r - rgb[0]) ** 2 + (g - rgb[1]) ** 2 + (b - rgb[2]) ** 2;
           if (d < bestDist) { bestDist = d; bestIdx = idx; }
         }
-        const upper = leg.cells[bestIdx][0];
-        const lower = bestIdx > 0 ? leg.cells[bestIdx - 1][0] : "0";
+        const upper = scale.cells[bestIdx][0];
+        const lower = bestIdx > 0 ? scale.cells[bestIdx - 1][0] : "0";
         const rangeText = String(upper).endsWith("+") ? upper : `${lower}–${upper}`;
-        resolve({ label: rangeText, unit: leg.head || "" });
+        resolve({ label: rangeText, unit: scale.unit || "" });
       } catch (_) {
         resolve(null);
       }
@@ -2031,7 +2058,7 @@ function ensureForecastCard() {
     "position:fixed",
     "right:16px",
     "bottom:92px",
-    "width:340px",
+    "width:345px",
     "max-width:calc(100vw - 32px)",
     "background:rgba(13,22,38,0.95)",
     "backdrop-filter:blur(10px)",
@@ -2112,7 +2139,9 @@ async function openPointForecast(lat, lon, customName = null) {
       const vData = await loadVelocity(velFile);
       windInfo = sampleVelocityAt(vData, lat, lon);
     }
-  } catch (_) {}
+  } catch (err) {
+    console.warn("Gagal membaca data angin titik:", err);
+  }
 
   // 2. Ambil nilai parameter aktif & parameter cuaca utama secara paralel
   const [activeVal, rainVal, tempVal, rhVal, pressVal] = await Promise.all([

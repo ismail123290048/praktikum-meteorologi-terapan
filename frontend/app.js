@@ -1044,7 +1044,7 @@ let mapLevel = "surface";          // "surface" | "strato" (70 hPa) — dari dro
 let catalog = null;
 let windVelByTime = {};     // PERMUKAAN: valid_time -> velocity_json (partikel angin)
 let windVelStrato = {};     // STRATO 70 hPa: valid_time -> velocity_json
-let worldLayer = null, provLayer = null;   // layer batas (warna diatur per-tema)
+let worldLayer = null, provLayer = null, kabLayer = null;   // layer batas (warna diatur per-tema)
 const dataCache = new Map();
 // Tombol "Kondisi" HANYA mengatur ikon cuaca (cerah/berawan/hujan). Nama kota +
 // nilai parameter aktif berdiri sendiri, selalu tampil, tak ikut tombol itu.
@@ -1159,6 +1159,7 @@ function applyTheme() {
   const bOpacity = activeLayer === "pressure_surface" ? 0.5 : opacity;
   if (worldLayer) worldLayer.setStyle({ color, opacity: bOpacity });
   if (provLayer) provLayer.setStyle({ color, opacity: bOpacity });
+  if (kabLayer) kabLayer.setStyle({ color, opacity: bOpacity * 0.55 });
 }
 
 // Warna partikel angin sesuai tema: gelap di latar terang, putih di latar gelap.
@@ -1264,9 +1265,11 @@ async function loadAdmin() {
   // muncul lagi saat di-pan/zoom-out. Jauh lebih mulus daripada SVG.
   const renderer = L.canvas({ pane: "admin", padding: 0.5 });
   try {
-    const [world, prov] = await Promise.all([
+    const styleKab = { color: "#ffffff", weight: 0.65, opacity: 0.45, fill: false, lineJoin: "round", interactive: false };
+    const [world, prov, kab] = await Promise.all([
       fetch(ADMIN_BASE + "world_countries.geojson").then((r) => (r.ok ? r.json() : null)),
       fetch(ADMIN_BASE + "idn_provinces.geojson").then((r) => (r.ok ? r.json() : null)),
+      fetch(ADMIN_BASE + "idn_kabkota.geojson").then((r) => (r.ok ? r.json() : null)),
     ]);
     if (world) {
       worldLayer = L.geoJSON(world, {
@@ -1277,12 +1280,17 @@ async function loadAdmin() {
         filter: (f) => !f.properties || f.properties.name !== "Indonesia",
       }).addTo(map);
     }
+    if (kab) {
+      kabLayer = L.geoJSON(kab, { pane: "admin", renderer, style: styleKab });
+      const syncKabZoom = () => {
+        if (map.getZoom() >= 6) { if (!map.hasLayer(kabLayer)) kabLayer.addTo(map); }
+        else { if (map.hasLayer(kabLayer)) map.removeLayer(kabLayer); }
+      };
+      map.on("zoomend", syncKabZoom);
+      syncKabZoom();
+    }
     if (prov) provLayer = L.geoJSON(prov, { pane: "admin", renderer, style: styleProv }).addTo(map);
-    /* GeoJSON MENTAHNYA disimpan, bukan cuma layernya. Satu layer Leaflet
-       tidak bisa dipasang di dua peta, dan peta sisipan di panel titik perlu
-       batas yang sama. Menyimpan datanya jauh lebih murah daripada
-       mengunduhnya dua kali. */
-    adminGeo = { world, prov };
+    adminGeo = { world, prov, kab };
     applyTheme(); // warna batas sesuai layer aktif saat ini
   } catch (e) {
     console.warn("Batas administrasi gagal dimuat:", e);

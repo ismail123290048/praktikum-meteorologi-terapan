@@ -1884,6 +1884,61 @@ let sktTitik = null;        // titik yang sedang diplot, dipakai saat waktu beru
 let clickedMarker = null;
 let lastClickedPoint = null;
 
+// Spesifikasi & Kurva Daya Karakteristik Turbin Angin DIMON DM-1500 (Subbab 3.3.2)
+const DM1500_RHO = 1.225;       // kg/m^3
+const DM1500_AREA = 3.3;        // m^2 (luas sapuan rotor)
+const DM1500_VCUTIN = 2.5;      // m/s
+const DM1500_PPEAK = 1800.0;    // W (daya keluaran puncak)
+// Titik kurva daya karakteristik DIMON DM-1500 [V (m/s), P_kurva (W)]
+const DM1500_CURVE = [
+  [0.0, 0.0],
+  [2.5, 12.0],
+  [3.0, 21.0],
+  [4.0, 49.0],
+  [5.0, 96.0],
+  [6.0, 166.0],
+  [7.0, 263.0],
+  [8.0, 393.0],
+  [9.0, 560.0],
+  [10.0, 768.0],
+  [11.0, 1020.0],
+  [12.0, 1500.0],
+  [13.0, 1650.0],
+  [14.0, 1750.0],
+  [15.0, 1800.0],
+  [25.0, 1800.0],
+];
+
+// Hitung Cp,eff pada tiap titik kurva: Cp,eff(V) = P_kurva(V) / (0.5 * rho * A * V^3) [Pers. 3.3]
+const DM1500_CP_TABLE = DM1500_CURVE.map(([v, pKurva]) => {
+  const pWind = 0.5 * DM1500_RHO * DM1500_AREA * Math.pow(v, 3);
+  const cpEff = v > 0 ? (pKurva / pWind) : 0.0;
+  return { v, pKurva, cpEff };
+});
+
+function hitungTurbinDM1500(vt) {
+  if (!isFinite(vt) || vt < DM1500_VCUTIN) {
+    return { cpEff: 0, pRaw: 0, pOut: 0, eJam: 0 };
+  }
+  // Interpolasi linear Cp,eff(Vt) [Pers. 3.4]
+  let cpEff = DM1500_CP_TABLE[DM1500_CP_TABLE.length - 1].cpEff;
+  for (let i = 0; i < DM1500_CP_TABLE.length - 1; i++) {
+    const p1 = DM1500_CP_TABLE[i];
+    const p2 = DM1500_CP_TABLE[i + 1];
+    if (vt >= p1.v && vt <= p2.v) {
+      cpEff = p1.cpEff + ((vt - p1.v) / (p2.v - p1.v)) * (p2.cpEff - p1.cpEff);
+      break;
+    }
+  }
+  // Estimasi daya turbin Pt = 0.5 * rho * A * Cp,eff(Vt) * Vt^3 [Pers. 3.5]
+  const pRaw = 0.5 * DM1500_RHO * DM1500_AREA * cpEff * Math.pow(vt, 3);
+  // Penyesuaian cut-in 2.5 m/s & puncak 1.800 W [Pers. 3.6]
+  const pOut = Math.min(pRaw, DM1500_PPEAK);
+  // Energi listrik untuk interval delta_t = 1 jam [Pers. 3.7]
+  const eJam = pOut * 1.0;
+  return { cpEff, pRaw, pOut, eJam };
+}
+
 const CC_LEGENDS = {
   rain_surface: { unit: "mm", cells: [["2","#1d4ed8"],["4","#0284c7"],["8","#0ea5e9"],["10","#14b8a6"],["15","#22c55e"],["20","#84cc16"],["25","#eab308"],["30","#f59e0b"],["35","#f97316"],["40","#ef4444"],["50","#dc2626"],["60","#991b1b"]] },
   rain_accum_surface: { unit: "mm", cells: [["5","#1d4ed8"],["10","#0284c7"],["20","#0ea5e9"],["30","#14b8a6"],["40","#22c55e"],["50","#84cc16"],["75","#eab308"],["100","#f59e0b"],["150","#ef4444"]] },
@@ -1978,12 +2033,13 @@ function sampleVelocityAt(velData, lat, lon) {
           + (1 - tx) * ty * vComp.data[idx01] + tx * ty * vComp.data[idx11];
 
   if (!isFinite(u) || !isFinite(v)) return null;
+  // Persamaan (3.1): V10 = sqrt(u10^2 + v10^2)
   const speedMs = Math.hypot(u, v);
   const speedKt = speedMs * 1.94384;
   const dirFrom = (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360;
   const arah = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"][Math.round(dirFrom / 45) % 8];
-  const wpd = 0.5 * 1.225 * Math.pow(speedMs, 3);
-  return { u, v, speedMs, speedKt, dirFrom, arah, wpd };
+  const turbin = hitungTurbinDM1500(speedMs);
+  return { u, v, speedMs, speedKt, dirFrom, arah, ...turbin };
 }
 
 function hexToRgb(hex) {
@@ -2014,7 +2070,6 @@ async function sampleLayerValueAt(layerKey, targetValidTime, lat, lon) {
 
   return new Promise((resolve) => {
     const img = new Image();
-    img.crossOrigin = "anonymous";
     img.onload = () => {
       try {
         const cvs = document.createElement("canvas");
@@ -2058,7 +2113,7 @@ function ensureForecastCard() {
     "position:fixed",
     "right:16px",
     "bottom:92px",
-    "width:345px",
+    "width:360px",
     "max-width:calc(100vw - 32px)",
     "background:rgba(13,22,38,0.95)",
     "backdrop-filter:blur(10px)",
@@ -2120,24 +2175,45 @@ async function openPointForecast(lat, lon, customName = null) {
   card.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
       <div>
-        <div style="font-size:10px;letter-spacing:0.1em;color:#38bdf8;font-weight:700;text-transform:uppercase;">Prediksi Cuaca Wilayah</div>
+        <div style="font-size:10px;letter-spacing:0.1em;color:#38bdf8;font-weight:700;text-transform:uppercase;">Prediksi Cuaca &amp; Energi (DM-1500)</div>
         <div style="font-size:15px;font-weight:700;color:#ffffff;">${escHtml(daerahNama)}</div>
         <div style="font-size:11px;color:#94a3b8;">Lat: ${lat.toFixed(4)}° | Lon: ${lon.toFixed(4)}°</div>
       </div>
       <button id="cc-pt-close" title="Tutup" style="background:rgba(255,255,255,0.1);border:none;color:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:15px;">&times;</button>
     </div>
-    <div style="color:#94a3b8;font-size:12px;">Menghitung nilai parameter model GFS...</div>
+    <div style="color:#94a3b8;font-size:12px;">Menghitung nilai parameter &amp; kurva daya turbin DM-1500...</div>
   `;
   $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; });
 
-  // 1. Ambil data kecepatan & arah angin dari velocity_json
+  // 1. Ambil data kecepatan & arah angin pada jam aktif + estimasi energi 24 jam (Pers. 3.1 - 3.8)
   let windInfo = null;
+  let energiHarianWh = null;
   try {
     const wf = findMatchingFrame("wind_surface", targetValidTime);
     const velFile = wf?.velocity_json || wf?.velocity;
     if (velFile) {
       const vData = await loadVelocity(velFile);
       windInfo = sampleVelocityAt(vData, lat, lon);
+    }
+    // Hitung estimasi energi listrik harian Ed = sum(Pout,t * dt) [Pers. 3.7 - 3.8]
+    const allWindFrames = catalog?.layers?.wind_surface?.frames || [];
+    if (allWindFrames.length >= 2) {
+      const sampleFrames = allWindFrames.slice(0, 9); // 0..24 jam (step 3 jam -> 8 interval x 3 jam = 24 jam)
+      const vSeries = await Promise.all(
+        sampleFrames.map((f) => (f.velocity_json ? loadVelocity(f.velocity_json).catch(() => null) : Promise.resolve(null)))
+      );
+      let totalWh = 0, validStep = 0;
+      for (let k = 0; k < vSeries.length; k++) {
+        if (!vSeries[k]) continue;
+        const s = sampleVelocityAt(vSeries[k], lat, lon);
+        if (!s) continue;
+        const dt = (k < vSeries.length - 1)
+          ? Math.max(1, (Date.parse(sampleFrames[k + 1].valid_time) - Date.parse(sampleFrames[k].valid_time)) / 3600000)
+          : 3;
+        totalWh += s.pOut * dt;
+        validStep++;
+      }
+      if (validStep > 0) energiHarianWh = totalWh;
     }
   } catch (err) {
     console.warn("Gagal membaca data angin titik:", err);
@@ -2159,6 +2235,12 @@ async function openPointForecast(lat, lon, customName = null) {
     ? Array.from(btnEl.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").trim() || activeLayer
     : activeLayer;
 
+  const statusTurbin = !windInfo
+    ? "—"
+    : windInfo.speedMs < DM1500_VCUTIN
+      ? `V < 2,5 m/s (Cut-in)`
+      : `Cp,eff: ${windInfo.cpEff.toFixed(2)} | E₂₄ⱼ: ${energiHarianWh !== null ? energiHarianWh.toFixed(0) + " Wh" : "—"}`;
+
   card.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:8px;margin-bottom:10px;">
       <div>
@@ -2172,14 +2254,14 @@ async function openPointForecast(lat, lon, customName = null) {
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
       <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #38bdf8;">
-        <div style="font-size:10px;color:#94a3b8;">ANGIN (10 m)</div>
-        <div style="font-size:14px;font-weight:700;color:#fff;">${windInfo ? windInfo.speedMs.toFixed(1) + " m/s" : "—"}</div>
+        <div style="font-size:10px;color:#94a3b8;">KECEPATAN ANGIN (V₁₀)</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;">${windInfo ? windInfo.speedMs.toFixed(2) + " m/s" : "—"}</div>
         <div style="font-size:11px;color:#cbd5e1;">${windInfo ? windInfo.speedKt.toFixed(1) + " kt &bull; " + windInfo.arah + " (" + Math.round(windInfo.dirFrom) + "°)" : ""}</div>
       </div>
       <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #f59e0b;">
-        <div style="font-size:10px;color:#94a3b8;">POTENSI ENERGI ANGIN</div>
-        <div style="font-size:14px;font-weight:700;color:#fbbf24;">${windInfo ? windInfo.wpd.toFixed(1) + " W/m²" : "—"}</div>
-        <div style="font-size:11px;color:#cbd5e1;">Rapat Daya (WPD)</div>
+        <div style="font-size:10px;color:#94a3b8;">DAYA TURBIN (DM-1500)</div>
+        <div style="font-size:14px;font-weight:700;color:#fbbf24;">${windInfo ? windInfo.pOut.toFixed(1) + " W" : "—"}</div>
+        <div style="font-size:10.5px;color:#cbd5e1;">${statusTurbin}</div>
       </div>
       <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #22c55e;">
         <div style="font-size:10px;color:#94a3b8;">CURAH HUJAN (3 JAM)</div>

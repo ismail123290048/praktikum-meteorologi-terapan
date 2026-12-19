@@ -4,3 +4,4 @@ pillow
 xarray
 cfgrib
 eccodes
+ecmwf-opendata

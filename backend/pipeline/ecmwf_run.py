@@ -29,7 +29,7 @@ def main() -> None:
     for src in SOURCES:
         print(f"[ECMWF] Mencoba mirror: {src} ...", flush=True)
         try:
-            client = Client(source=src, maximum_tries=1, sleep_max=2)
+            client = Client(source=src)
             client.retrieve(
                 step=STEPS,
                 type="fc",

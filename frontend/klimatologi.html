@@ -305,9 +305,14 @@
       },
     };
 
+    const sumateraBounds = [[-7.0, 93.0], [7.0, 110.5]];
     const map = L.map("map", {
-      center: [-0.2, 100.5],
+      center: [-0.2, 101.0],
       zoom: 6,
+      minZoom: 5,
+      maxZoom: 12,
+      maxBounds: sumateraBounds,
+      maxBoundsViscosity: 1.0,
       zoomControl: false,
     });
     L.control.zoom({ position: "topright" }).addTo(map);

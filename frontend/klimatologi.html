@@ -200,6 +200,22 @@
       color: #94a3b8;
       margin-top: 4px;
     }
+  
+    .rank-panel { position:fixed; top:76px; right:14px; bottom:84px; width:410px; max-width:calc(100vw - 28px); z-index:1000; display:flex; flex-direction:column; background:rgba(13,22,38,0.92); backdrop-filter:blur(10px); border:1px solid rgba(56,189,248,0.35); border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,0.45); overflow:hidden; }
+    .rank-header { padding:12px 14px; border-bottom:1px solid rgba(148,163,184,0.2); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .rank-header h3 { font-size:13px; font-weight:700; color:#fff; }
+    .rank-header span { font-size:10.5px; color:#38bdf8; font-weight:600; }
+    .rank-body { flex:1; overflow-y:auto; padding:8px 10px; }
+    .prov-item { background:rgba(30,41,59,0.65); border:1px solid rgba(148,163,184,0.16); border-radius:9px; padding:8px 10px; margin-bottom:7px; }
+    .prov-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; }
+    .prov-name { font-size:12px; font-weight:700; color:#f1f5f9; display:flex; align-items:center; gap:6px; }
+    .rank-badge { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:6px; background:rgba(56,189,248,0.18); color:#38bdf8; font-size:10.5px; font-weight:800; }
+    .rank-badge.top1 { background:#f59e0b; color:#0b1220; }
+    .prov-mean { font-size:12px; font-weight:800; color:#fbbf24; }
+    .prov-stats { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; font-size:9.8px; color:#94a3b8; text-align:center; }
+    .prov-stats b { display:block; color:#e2e8f0; font-size:10.2px; font-weight:600; }
+    .rank-empty { padding:18px 12px; text-align:center; color:#94a3b8; font-size:12px; line-height:1.5; }
+
   </style>
 </head>
 <body>
@@ -311,6 +327,36 @@
     let overlayLayer = null;
     const statusNote = document.getElementById("status-note");
 
+    
+    function renderRanking(provinces, unit) {
+      const container = document.getElementById("rank-body");
+      document.getElementById("rank-unit").textContent = unit || "Wh/hari";
+      if (!provinces || !provinces.length) {
+        container.innerHTML = `<div class="rank-empty">Statistik provinsi belum tersedia.<br>Jalankan <code>proses_klimatologi.py</code> setelah unduhan ERA5-Land selesai.</div>`;
+        return;
+      }
+      const gMax = Math.max(...provinces.map((x) => x.max), 1);
+      container.innerHTML = provinces.map((x) => {
+        const W = 320, H = 26, mid = H / 2, sx = (v) => (v / gMax) * W;
+        let d = "";
+        if (x.kde_x && x.kde_y && x.kde_x.length) {
+          const t = x.kde_x.map((v, i) => `${sx(v).toFixed(1)},${(mid - x.kde_y[i] * (mid - 2)).toFixed(1)}`);
+          const b = [...x.kde_x].reverse().map((v, i) => `${sx(v).toFixed(1)},${(mid + x.kde_y[x.kde_y.length - 1 - i] * (mid - 2)).toFixed(1)}`);
+          d = `M ${t[0]} L ${t.join(" L ")} L ${b.join(" L ")} Z`;
+        }
+        return `<div class="prov-item">
+          <div class="prov-top"><div class="prov-name"><span class="rank-badge ${x.rank===1?"top1":""}">${x.rank}</span><span>${x.name}</span></div><div class="prov-mean">${x.mean.toLocaleString("id-ID")} ${unit}</div></div>
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;background:rgba(15,23,42,0.75);border-radius:6px;margin:4px 0 6px;">
+            ${d ? `<path d="${d}" fill="rgba(56,189,248,0.42)" stroke="#38bdf8" stroke-width="1"/>` : ""}
+            <line x1="${sx(x.min).toFixed(1)}" y1="${mid}" x2="${sx(x.max).toFixed(1)}" y2="${mid}" stroke="#94a3b8" stroke-width="1"/>
+            <line x1="${sx(x.q1).toFixed(1)}" y1="${mid}" x2="${sx(x.q3).toFixed(1)}" y2="${mid}" stroke="#e2e8f0" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="${sx(x.q2).toFixed(1)}" cy="${mid}" r="2.8" fill="#fbbf24"/>
+          </svg>
+          <div class="prov-stats"><div>Min<b>${x.min.toLocaleString("id-ID")}</b></div><div>Q1<b>${x.q1.toLocaleString("id-ID")}</b></div><div>Q2<b>${x.q2.toLocaleString("id-ID")}</b></div><div>Q3<b>${x.q3.toLocaleString("id-ID")}</b></div><div>Max<b>${x.max.toLocaleString("id-ID")}</b></div></div>
+        </div>`;
+      }).join("");
+    }
+
     function showPeriod(key) {
       const info = PERIOD_LABELS[key] || PERIOD_LABELS.annual;
       document.getElementById("period-title").textContent = info.title;
@@ -325,6 +371,7 @@
         document.getElementById("stat-max").textContent = "—";
         statusNote.style.display = "block";
         statusNote.textContent = "Data peta (.webp & metadata.json) belum tersedia. Jalankan proses_klimatologi.py setelah unduhan ERA5-Land selesai.";
+        renderRanking([], "Wh/hari");
         return;
       }
 
@@ -338,6 +385,7 @@
       const bounds = [[south, west], [north, east]];
       if (overlayLayer) map.removeLayer(overlayLayer);
       overlayLayer = L.imageOverlay(`data/klimatologi/${p.image}`, bounds, { opacity: 0.82 }).addTo(map);
+      renderRanking(p.provinces || [], unit);
     }
 
     fetch("data/klimatologi/metadata.json")

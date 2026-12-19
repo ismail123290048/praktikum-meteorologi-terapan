@@ -72,6 +72,16 @@ const MODELS = {
     warna: "#1679AB",
     kredit: "Data: NOAA/NCEP GFS, domain publik.",
   },
+  ecmwf: {
+    label: "ECMWF IFS Open Data - 25 km",
+    kredit: "Data: ECMWF IFS Open Data (CC BY 4.0).",
+    disabled: false,
+  },
+  icon: {
+    label: "DWD ICON Global - 13 km",
+    kredit: "Data: DWD ICON Open Data.",
+    disabled: false,
+  },
 };
 
 
@@ -4382,13 +4392,30 @@ async function loadMultiModelCompare(lat, lon) {
       try {
         const url =
           `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
-          `&current=temperature_2m,precipitation,wind_speed_10m&models=${m.id}&wind_speed_unit=ms`;
+          `&hourly=temperature_2m,precipitation,wind_speed_10m&forecast_days=1&models=${m.id}&wind_speed_unit=ms`;
         const res = await fetch(url);
-        if (!res.ok) return { ...m, ok: false };
+        if (!res.ok) return { ...m, ok: false, c: {} };
         const json = await res.json();
-        return { ...m, ok: true, c: json.current || {} };
+        const h = json.hourly || {};
+        // Ambil indeks pertama yang nilainya tidak null
+        const pick = (arr) => {
+          if (!Array.isArray(arr)) return null;
+          for (let i = 0; i < arr.length; i++) {
+            if (arr[i] !== null && arr[i] !== undefined) return arr[i];
+          }
+          return null;
+        };
+        return {
+          ...m,
+          ok: true,
+          c: {
+            wind_speed_10m: pick(h.wind_speed_10m),
+            precipitation: pick(h.precipitation),
+            temperature_2m: pick(h.temperature_2m),
+          },
+        };
       } catch {
-        return { ...m, ok: false };
+        return { ...m, ok: false, c: {} };
       }
     })
   );

@@ -4372,29 +4372,41 @@ let ausmiBase = null, ausmiCari = null;
 
 // ---- Perbandingan Multi-Model Real-Time (Open-Meteo: GFS vs ECMWF vs ICON) ----
 async function loadMultiModelCompare(lat, lon) {
-  const url =
-    `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
-    `&current=temperature_2m,precipitation,wind_speed_10m` +
-    `&models=gfs_seamless,ecmwf_ifs025,icon_seamless&wind_speed_unit=ms`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("Open-Meteo HTTP " + res.status);
-  return res.json();
+  const models = [
+    { key: "gfs", label: "GFS (28km)", id: "gfs_seamless", color: "#38bdf8" },
+    { key: "ecmwf", label: "ECMWF (25km)", id: "ecmwf_ifs025", color: "#fbbf24" },
+    { key: "icon", label: "ICON (13km)", id: "icon_seamless", color: "#4ade80" },
+  ];
+  const results = await Promise.all(
+    models.map(async (m) => {
+      try {
+        const url =
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
+          `&current=temperature_2m,precipitation,wind_speed_10m&models=${m.id}&wind_speed_unit=ms`;
+        const res = await fetch(url);
+        if (!res.ok) return { ...m, ok: false };
+        const json = await res.json();
+        return { ...m, ok: true, c: json.current || {} };
+      } catch {
+        return { ...m, ok: false };
+      }
+    })
+  );
+  return results;
 }
 
-function renderMultiModelBox(data) {
-  const c = data?.current || {};
-  const row = (label, key, color) => {
-    const t = c[`temperature_2m_${key}`];
-    const p = c[`precipitation_${key}`];
-    const w = c[`wind_speed_10m_${key}`];
-    const fmt = (v, unit, d = 1) => (v !== undefined && v !== null ? `${Number(v).toFixed(d)} ${unit}` : "—");
+function renderMultiModelBox(results) {
+  const fmt = (v, unit, d = 1) =>
+    v !== undefined && v !== null && !Number.isNaN(Number(v)) ? `${Number(v).toFixed(d)} ${unit}` : "—";
+  const rows = (Array.isArray(results) ? results : []).map((m) => {
+    const c = m.c || {};
     return `<tr>
-      <td style="padding:4px 6px;color:${color};font-weight:700;">${label}</td>
-      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(w, "m/s", 2)}</td>
-      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(p, "mm", 1)}</td>
-      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(t, "°C", 1)}</td>
+      <td style="padding:4px 6px;color:${m.color};font-weight:700;">${m.label}</td>
+      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(c.wind_speed_10m, "m/s", 2)}</td>
+      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(c.precipitation, "mm", 1)}</td>
+      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(c.temperature_2m, "°C", 1)}</td>
     </tr>`;
-  };
+  }).join("");
   return `
     <div style="margin-top:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:7px 9px;">
       <div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;margin-bottom:4px;">PERBANDINGAN MODEL (OPEN-METEO LIVE)</div>
@@ -4407,11 +4419,7 @@ function renderMultiModelBox(data) {
             <th style="padding:3px 6px;text-align:right;">Suhu</th>
           </tr>
         </thead>
-        <tbody>
-          ${row("GFS (28km)", "gfs_seamless", "#38bdf8")}
-          ${row("ECMWF (25km)", "ecmwf_ifs025", "#fbbf24")}
-          ${row("ICON (13km)", "icon_seamless", "#4ade80")}
-        </tbody>
+        <tbody>${rows}</tbody>
       </table>
     </div>`;
 }

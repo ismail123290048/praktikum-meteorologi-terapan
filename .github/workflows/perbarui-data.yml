@@ -54,6 +54,7 @@ jobs:
 
       - name: Jalankan pipeline ECMWF IFS
         continue-on-error: true
+        timeout-minutes: 3
         run: python -m backend.pipeline.ecmwf_run
 
       # Yang diunggah SELURUH folder frontend, sebab di dalamnya sudah ada

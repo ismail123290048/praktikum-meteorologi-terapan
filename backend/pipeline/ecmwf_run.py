@@ -17,11 +17,11 @@ OUT_DIR = AKAR / "frontend" / "data" / "output" / "ecmwf"
 RAW_DIR.mkdir(parents=True, exist_ok=True)
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-STEPS = list(range(0, 25, 3))
+STEPS = [0, 6, 12, 18, 24]
 
 def main() -> None:
     print("[ECMWF] Menghubungi ECMWF Open Data...")
-    client = Client(source="ecmwf")
+    client = Client(source="aws")
     target = RAW_DIR / "ecmwf_ifs_latest.grib2"
     client.retrieve(
         step=STEPS,

@@ -776,11 +776,13 @@ const PROV_CAPITALS = new Set([
 ]);
 
 // ---- Peta dasar (gelap, ala screenshot) --------------------------------
+const indonesiaBounds = [[-12.5, 93.0], [8.5, 143.0]];
 const map = L.map("map", {
-  center: [5, 116],
-  zoom: 4,
-  minZoom: 3,
-  maxZoom: 9,
+  center: [-2.0, 118.0],
+  zoom: 5,
+  minZoom: 4,
+  maxZoom: 10,
+  maxBounds: indonesiaBounds,
   zoomSnap: 0,             // izinkan zoom pecahan → bingkai bisa pas mengisi layar
   zoomControl: false,      // pakai tombol zoom neubrutalist sendiri
   attributionControl: false, // kredit ditaruh di kartu .kredit, di atas legenda
@@ -2172,6 +2174,36 @@ async function openPointForecast(lat, lon, customName = null) {
   const waktuText = $("valid-time")?.textContent || "Prakiraan Aktif";
   const targetValidTime = frames?.[current]?.valid_time || null;
 
+  // Analisis otomatis kondisi atmosfer & potensi bencana
+  const parseMaxNum = (obj) => {
+    if (!obj || !obj.label) return null;
+    const nums = String(obj.label).match(/\d+(?:\.\d+)?/g);
+    return nums ? Math.max(...nums.map(Number)) : null;
+  };
+  const rMax = parseMaxNum(rainVal) ?? 0;
+  const pMin = (() => {
+    if (!pressVal || !pressVal.label) return 1013;
+    const nums = String(pressVal.label).match(/\d+(?:\.\d+)?/g);
+    return nums ? Math.min(...nums.map(Number)) : 1013;
+  })();
+  const rhMax = parseMaxNum(rhVal) ?? 0;
+  const vMs = windInfo ? windInfo.speedMs : 0;
+
+  const risikoList = [];
+  if (rMax >= 25) risikoList.push({ label: "Siaga Banjir / Genangan", color: "#ef4444", bg: "rgba(239,68,68,0.16)" });
+  else if (rMax >= 10) risikoList.push({ label: "Waspada Hujan Sedang–Lebat", color: "#f59e0b", bg: "rgba(245,158,11,0.16)" });
+  if (vMs >= 10.8) risikoList.push({ label: "Waspada Angin Kencang", color: "#f97316", bg: "rgba(249,115,22,0.16)" });
+  if (rMax >= 15 && (pMin < 1008 || vMs >= 8)) risikoList.push({ label: "Potensi Cuaca Ekstrem / Badai", color: "#ec4899", bg: "rgba(236,72,153,0.16)" });
+  if (!risikoList.length) {
+    risikoList.push({ label: "Kondisi Atmosfer Aman / Kondusif", color: "#22c55e", bg: "rgba(34,197,94,0.14)" });
+  }
+
+  const risikoHtml = risikoList.map((x) =>
+    `<div style="display:inline-block;margin:2px 4px 2px 0;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:700;color:${x.color};background:${x.bg};border:1px solid ${x.color}55;">${escHtml(x.label)}</div>`
+  ).join("");
+
+  const kondisiRingkas = rMax >= 10 ? "Basah / Berpotensi Hujan" : (rhMax >= 85 ? "Lembap / Berawan" : "Cerah Berawan");
+
   card.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
       <div>
@@ -2278,6 +2310,11 @@ async function openPointForecast(lat, lon, customName = null) {
     <div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:7px 10px;font-size:12px;">
       <span style="color:#94a3b8;">Layer Aktif (${escHtml(activeLabel)}):</span>
       <strong style="color:#38bdf8;margin-left:4px;">${activeVal ? escHtml(activeVal.label + " " + activeVal.unit) : "—"}</strong>
+    </div>
+    <div style="margin-top:8px;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:8px 10px;">
+      <div style="font-size:10px;color:#94a3b8;font-weight:700;letter-spacing:0.06em;margin-bottom:4px;">KONDISI &amp; PREDIKSI POTENSI BENCANA</div>
+      <div style="font-size:11px;color:#e2e8f0;margin-bottom:5px;">Atmosfer: <strong>${kondisiRingkas}</strong> &bull; RH: <strong>${rhVal ? escHtml(rhVal.label + "%") : "—"}</strong> &bull; Tekanan: <strong>${pressVal ? escHtml(pressVal.label + " hPa") : "—"}</strong></div>
+      <div>${risikoHtml}</div>
     </div>
   `;
   $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; });

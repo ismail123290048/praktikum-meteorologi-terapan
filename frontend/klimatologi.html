@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAKRAWALA CUACA — Klimatologi Energi Angin 2015–2025</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #0b1220;
+      color: #f8fafc;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #map {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: #0b1220;
+    }
+
+    /* Header & Navigasi */
+    .topbar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .brand-card, .nav-pills {
+      pointer-events: auto;
+      background: rgba(13, 22, 38, 0.90);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .brand-card {
+      padding: 10px 16px;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
+    .brand-title span { color: #38bdf8; }
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+    }
+    .nav-btn {
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      letter-spacing: 0.03em;
+    }
+    .nav-btn:hover { background: rgba(56, 189, 248, 0.16); color: #ffffff; }
+    .nav-btn.active {
+      background: #0ea5e9;
+      color: #0b1220;
+    }
+
+    /* Panel Info Kiri Bawah */
+    .info-panel {
+      position: fixed;
+      left: 14px;
+      bottom: 84px;
+      width: 310px;
+      max-width: calc(100vw - 28px);
+      z-index: 1000;
+      background: rgba(13, 22, 38, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .info-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+    .info-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .stat-box {
+      background: rgba(30, 41, 59, 0.85);
+      border-radius: 8px;
+      padding: 8px 10px;
+      border-left: 3px solid #f59e0b;
+    }
+    .stat-box.blue { border-left-color: #38bdf8; }
+    .stat-label { font-size: 10px; color: #94a3b8; }
+    .stat-val { font-size: 14px; font-weight: 700; color: #fbbf24; margin-top: 2px; }
+    .stat-box.blue .stat-val { color: #e2e8f0; }
+
+    .status-note {
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      font-size: 11px;
+    }
+
+    /* Bar Pilihan Periode Bawah */
+    .bottom-bar {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .period-group, .legend-box {
+      pointer-events: auto;
+      background: rgba(13, 22, 38, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .period-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .period-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .period-btn:hover { border-color: #38bdf8; color: #fff; }
+    .period-btn.active {
+      background: #38bdf8;
+      color: #0b1220;
+      border-color: #38bdf8;
+    }
+    .legend-box {
+      padding: 8px 12px;
+      min-width: 240px;
+    }
+    .legend-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .legend-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #30123b, #4145ab, #2ab07f, #9cd937, #f9ba38, #e6490a, #7a0403);
+    }
+    .legend-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <div class="topbar">
+    <div class="brand-card">
+      <div class="brand-title">CAKRAWALA <span>CUACA</span></div>
+      <div class="brand-sub">Klimatologi Potensi Energi Angin &bull; ERA5-Land (Des 2015 – Nov 2025) &bull; Turbin DIMON DM-1500</div>
+    </div>
+    <nav class="nav-pills">
+      <a class="nav-btn" href="index.html">HOME &bull; PRAKIRAAN GFS</a>
+      <a class="nav-btn active" href="klimatologi.html">KLIMATOLOGI ANGIN</a>
+    </nav>
+  </div>
+
+  <div class="info-panel">
+    <div class="info-badge">Periode Aktif</div>
+    <div class="info-title" id="period-title">Klimatologi 10 Tahun (Tahunan)</div>
+    <div style="font-size:11.5px;color:#cbd5e1;" id="period-desc">
+      Rata-rata energi listrik harian turbin angin DIMON DM-1500 (A = 3,3 m², cut-in 2,5 m/s, puncak 1.800 W) dari seluruh data per jam valid.
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-label">RATA-RATA DOMAIN</div>
+        <div class="stat-val" id="stat-mean">—</div>
+      </div>
+      <div class="stat-box blue">
+        <div class="stat-label">MAKSIMUM DOMAIN</div>
+        <div class="stat-val" id="stat-max">—</div>
+      </div>
+    </div>
+    <div class="status-note" id="status-note" style="display:none;"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="period-group">
+      <button class="period-btn active" data-period="annual">10 Tahun (Tahunan)</button>
+      <button class="period-btn" data-period="djf">DJF (Des–Feb)</button>
+      <button class="period-btn" data-period="mam">MAM (Mar–Mei)</button>
+      <button class="period-btn" data-period="jja">JJA (Jun–Agu)</button>
+      <button class="period-btn" data-period="son">SON (Sep–Nov)</button>
+    </div>
+
+    <div class="legend-box">
+      <div class="legend-head">
+        <span>Energi Harian Turbin (DM-1500)</span>
+        <span id="legend-unit">Wh/hari</span>
+      </div>
+      <div class="legend-bar"></div>
+      <div class="legend-ticks">
+        <span id="tick-min">0</span>
+        <span id="tick-mid">—</span>
+        <span id="tick-max">—</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const PERIOD_LABELS = {
+      annual: {
+        title: "Klimatologi 10 Tahun (Tahunan)",
+        desc: "Rata-rata harian energi listrik turbin DIMON DM-1500 selama Desember 2015 – November 2025.",
+      },
+      djf: {
+        title: "Klimatologi Musim DJF",
+        desc: "Rata-rata harian musim Desember–Januari–Februari (Angin Monsun Barat).",
+      },
+      mam: {
+        title: "Klimatologi Musim MAM",
+        desc: "Rata-rata harian musim Maret–April–Mei (Peralihan I).",
+      },
+      jja: {
+        title: "Klimatologi Musim JJA",
+        desc: "Rata-rata harian musim Juni–Juli–Agustus (Angin Monsun Timur).",
+      },
+      son: {
+        title: "Klimatologi Musim SON",
+        desc: "Rata-rata harian musim September–Oktober–November (Peralihan II).",
+      },
+    };
+
+    const map = L.map("map", {
+      center: [-0.2, 100.5],
+      zoom: 6,
+      zoomControl: false,
+    });
+    L.control.zoom({ position: "topright" }).addTo(map);
+
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Peta dasar © Esri | Data: ECMWF ERA5-Land",
+      maxZoom: 16,
+    }).addTo(map);
+
+    // Tambahkan batas administrasi jika file GeoJSON tersedia
+    fetch("data/admin/idn_kabkota.geojson")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((geo) => {
+        if (!geo) return;
+        L.geoJSON(geo, {
+          style: { color: "#94a3b8", weight: 0.7, opacity: 0.65, fillOpacity: 0 },
+          interactive: false,
+        }).addTo(map);
+      })
+      .catch(() => {});
+
+    let meta = null;
+    let overlayLayer = null;
+    const statusNote = document.getElementById("status-note");
+
+    function showPeriod(key) {
+      const info = PERIOD_LABELS[key] || PERIOD_LABELS.annual;
+      document.getElementById("period-title").textContent = info.title;
+      document.getElementById("period-desc").textContent = info.desc;
+
+      document.querySelectorAll(".period-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.period === key);
+      });
+
+      if (!meta || !meta.periods?.[key]) {
+        document.getElementById("stat-mean").textContent = "Menunggu data";
+        document.getElementById("stat-max").textContent = "—";
+        statusNote.style.display = "block";
+        statusNote.textContent = "Data peta (.webp & metadata.json) belum tersedia. Jalankan proses_klimatologi.py setelah unduhan ERA5-Land selesai.";
+        return;
+      }
+
+      statusNote.style.display = "none";
+      const p = meta.periods[key];
+      const unit = meta.unit || "Wh/hari";
+      document.getElementById("stat-mean").textContent = `${p.mean.toLocaleString("id-ID")} ${unit}`;
+      document.getElementById("stat-max").textContent = `${p.max.toLocaleString("id-ID")} ${unit}`;
+
+      const [west, south, east, north] = meta.bounds;
+      const bounds = [[south, west], [north, east]];
+      if (overlayLayer) map.removeLayer(overlayLayer);
+      overlayLayer = L.imageOverlay(`data/klimatologi/${p.image}`, bounds, { opacity: 0.82 }).addTo(map);
+    }
+
+    fetch("data/klimatologi/metadata.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        meta = data;
+        if (meta) {
+          document.getElementById("legend-unit").textContent = meta.unit || "Wh/hari";
+          const vmin = meta.vmin ?? 0;
+          const vmax = meta.vmax ?? 0;
+          document.getElementById("tick-min").textContent = vmin.toLocaleString("id-ID");
+          document.getElementById("tick-mid").textContent = Math.round((vmin + vmax) / 2).toLocaleString("id-ID");
+          document.getElementById("tick-max").textContent = vmax.toLocaleString("id-ID");
+          const [west, south, east, north] = meta.bounds;
+          map.fitBounds([[south, west], [north, east]], { padding: [30, 30] });
+        }
+        showPeriod("annual");
+      })
+      .catch(() => showPeriod("annual"));
+
+    document.querySelectorAll(".period-btn").forEach((btn) => {
+      btn.addEventListener("click", () => showPeriod(btn.dataset.period));
+    });
+  </script>
+</body>
+</html>

@@ -2329,8 +2329,18 @@ async function openPointForecast(lat, lon, customName = null) {
       <div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PERINGATAN DINI CUACA (KRITERIA BMKG)</div>
       ${alertHtml}
     </div>
+    <div id="cc-multimodel-box" style="margin-top:8px;font-size:10.5px;color:#94a3b8;">Memuat perbandingan GFS vs ECMWF vs ICON...</div>
   `;
   $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; });
+  loadMultiModelCompare(lat, lon)
+    .then((d) => {
+      const box = $("cc-multimodel-box");
+      if (box) box.outerHTML = renderMultiModelBox(d);
+    })
+    .catch(() => {
+      const box = $("cc-multimodel-box");
+      if (box) box.textContent = "Perbandingan multi-model Open-Meteo sedang tidak dapat diakses.";
+    });
 }
 
 map.on("click", (e) => {
@@ -4358,3 +4368,50 @@ let ausmiBase = null, ausmiCari = null;
 
 
 
+
+
+// ---- Perbandingan Multi-Model Real-Time (Open-Meteo: GFS vs ECMWF vs ICON) ----
+async function loadMultiModelCompare(lat, lon) {
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
+    `&current=temperature_2m,precipitation,wind_speed_10m` +
+    `&models=gfs_seamless,ecmwf_ifs025,icon_seamless&wind_speed_unit=ms`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Open-Meteo HTTP " + res.status);
+  return res.json();
+}
+
+function renderMultiModelBox(data) {
+  const c = data?.current || {};
+  const row = (label, key, color) => {
+    const t = c[`temperature_2m_${key}`];
+    const p = c[`precipitation_${key}`];
+    const w = c[`wind_speed_10m_${key}`];
+    const fmt = (v, unit, d = 1) => (v !== undefined && v !== null ? `${Number(v).toFixed(d)} ${unit}` : "—");
+    return `<tr>
+      <td style="padding:4px 6px;color:${color};font-weight:700;">${label}</td>
+      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(w, "m/s", 2)}</td>
+      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(p, "mm", 1)}</td>
+      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(t, "°C", 1)}</td>
+    </tr>`;
+  };
+  return `
+    <div style="margin-top:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:7px 9px;">
+      <div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;margin-bottom:4px;">PERBANDINGAN MODEL (OPEN-METEO LIVE)</div>
+      <table style="width:100%;border-collapse:collapse;font-size:10.5px;">
+        <thead>
+          <tr style="color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);">
+            <th style="padding:3px 6px;text-align:left;">Model</th>
+            <th style="padding:3px 6px;text-align:right;">Angin</th>
+            <th style="padding:3px 6px;text-align:right;">Hujan</th>
+            <th style="padding:3px 6px;text-align:right;">Suhu</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${row("GFS (28km)", "gfs_seamless", "#38bdf8")}
+          ${row("ECMWF (25km)", "ecmwf_ifs025", "#fbbf24")}
+          ${row("ICON (13km)", "icon_seamless", "#4ade80")}
+        </tbody>
+      </table>
+    </div>`;
+}

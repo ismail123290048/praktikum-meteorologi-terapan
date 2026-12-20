@@ -38,8 +38,476 @@
   <link rel="stylesheet" href="../ajak.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="peta-theme.css?v=20261220-dark3" />
+  <style id="cc-splash-style">
+
+#cc-splash, #cc-splash * {
+  box-sizing: border-box;
+}
+#cc-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 44%, #154068 0%, #0b2239 54%, #061423 100%);
+  color: #f8fafc;
+  font-family: "Geologica", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  filter: blur(0px);
+  transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.62s ease;
+  animation: ccSplashFailsafe 0.4s ease 3.15s forwards;
+}
+#cc-splash.is-leaving {
+  opacity: 0;
+  transform: scale(1.07);
+  filter: blur(6px);
+  visibility: hidden;
+  pointer-events: none;
+}
+#cc-splash-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.85;
+}
+.cc-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(58px);
+}
+.cc-glow-a {
+  width: 360px;
+  height: 360px;
+  background: rgba(2, 132, 199, 0.28);
+  top: 22%;
+  left: 34%;
+  animation: ccGlowDriftA 4.2s ease-in-out infinite alternate;
+}
+.cc-glow-b {
+  width: 280px;
+  height: 280px;
+  background: rgba(245, 158, 11, 0.14);
+  bottom: 22%;
+  right: 30%;
+  animation: ccGlowDriftB 4.8s ease-in-out infinite alternate;
+}
+.cc-splash-waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 120px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.55;
+}
+.cc-splash-waves path {
+  fill: none;
+  stroke: rgba(56, 189, 248, 0.35);
+  stroke-width: 1.4;
+  stroke-dasharray: 18 14;
+  animation: ccWaveFlow 8s linear infinite;
+}
+.cc-splash-waves path.w2 {
+  stroke: rgba(148, 163, 184, 0.26);
+  stroke-dasharray: 10 14;
+  animation-duration: 12s;
+  animation-direction: reverse;
+}
+.cc-splash-waves path.w3 {
+  stroke: rgba(245, 158, 11, 0.24);
+  stroke-dasharray: 6 18;
+  animation-duration: 10s;
+}
+.cc-splash-inner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+}
+.cc-emblem-stage {
+  position: relative;
+  width: 228px;
+  height: 228px;
+  display: grid;
+  place-items: center;
+}
+.cc-radar-sweep {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(56, 189, 248, 0) 0deg,
+    rgba(56, 189, 248, 0) 268deg,
+    rgba(56, 189, 248, 0.16) 338deg,
+    rgba(186, 230, 253, 0.42) 360deg
+  );
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  animation: ccSpinCW 2.4s linear infinite;
+  -webkit-mask-image: radial-gradient(circle, transparent 42px, black 46px, black 100%);
+  mask-image: radial-gradient(circle, transparent 42px, black 46px, black 100%);
+}
+.cc-pulse-ring {
+  position: absolute;
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  animation: ccSonar 1.75s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.cc-pulse-ring.p2 {
+  border-color: rgba(245, 158, 11, 0.42);
+  animation-delay: 0.85s;
+}
+.cc-splash-title {
+  margin-top: 14px;
+  font-size: 1.72rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 4px 20px rgba(2, 132, 199, 0.32);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.cc-splash-title .cc-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(16px) scale(0.92);
+  filter: blur(4px);
+  animation: ccCharIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(0.18s + var(--i) * 0.028s);
+}
+.cc-splash-sub {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  opacity: 0;
+  animation: ccSubSettle 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.46s forwards;
+}
+.cc-splash-progress-wrap {
+  margin-top: 20px;
+  width: 214px;
+  opacity: 0;
+  animation: ccSplashUp 0.48s ease 0.34s forwards;
+}
+.cc-splash-bar {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.cc-splash-bar > span {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8, #e0f2fe);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+}
+.cc-splash-bar > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.82), transparent);
+  animation: ccShimmer 0.9s linear infinite;
+}
+.cc-splash-meta {
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.70rem;
+  letter-spacing: 0.03em;
+  color: rgba(186, 230, 253, 0.78);
+}
+.cc-splash-pct {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #e0f2fe;
+}
+.cc-splash-hint {
+  margin-top: 18px;
+  font-size: 0.67rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(148, 163, 184, 0.56);
+  opacity: 0;
+  animation: ccSplashUp 0.5s ease 0.75s forwards;
+}
+
+@keyframes ccLogoSpring {
+  0%   { opacity: 0; transform: scale(0.55) rotate(-10deg); }
+  65%  { opacity: 1; transform: scale(1.06) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes ccFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes ccSonar {
+  0%   { transform: scale(0.92); opacity: 0.8; }
+  100% { transform: scale(2.08); opacity: 0; }
+}
+@keyframes ccSpinCW {
+  to { transform: rotate(360deg); }
+}
+@keyframes ccSpinCCW {
+  to { transform: rotate(-360deg); }
+}
+@keyframes ccCharIn {
+  0%   { opacity: 0; transform: translateY(16px) scale(0.92); filter: blur(4px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+}
+@keyframes ccSubSettle {
+  0%   { opacity: 0; letter-spacing: 0.28em; transform: translateY(6px); filter: blur(3px); }
+  100% { opacity: 1; letter-spacing: 0.14em; transform: translateY(0); filter: blur(0px); }
+}
+@keyframes ccSplashUp {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes ccShimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+@keyframes ccWaveFlow {
+  to { stroke-dashoffset: -192; }
+}
+@keyframes ccGlowDriftA {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(34px, -22px) scale(1.16); }
+}
+@keyframes ccGlowDriftB {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-28px, 24px) scale(1.12); }
+}
+@keyframes ccBeamPulse {
+  0%   { opacity: 0.28; }
+  100% { opacity: 0.82; }
+}
+@keyframes ccBeaconBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+@keyframes ccSplashFailsafe {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cc-splash { display: none !important; }
+}
+
+.cc-orbit {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+}
+.cc-orbit-outer {
+  width: 192px;
+  height: 192px;
+  border: 1px dashed rgba(125, 211, 252, 0.30);
+  animation: ccSpinCW 9.5s linear infinite;
+}
+.cc-orbit-outer::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 272deg,
+    rgba(56, 189, 248, 0.28) 334deg,
+    rgba(186, 230, 253, 0.88) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.6px), #000 calc(100% - 1.4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.6px), #000 calc(100% - 1.4px));
+  pointer-events: none;
+}
+.cc-orbit-inner {
+  width: 146px;
+  height: 146px;
+  border: 1px solid rgba(251, 191, 36, 0.16);
+  animation: ccSpinCCW 5.6s linear infinite;
+}
+.cc-orbit-inner::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 179deg,
+    rgba(251, 191, 36, 0.82) 181deg,
+    rgba(245, 158, 11, 0.24) 222deg,
+    transparent 258deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.4px), #000 calc(100% - 1.2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.4px), #000 calc(100% - 1.2px));
+  pointer-events: none;
+}
+.cc-sat-wrap {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.cc-sat-outer-pos {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -44%);
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.72));
+}
+.cc-sat-inner-pos {
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 44%) rotate(180deg);
+  filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.68));
+}
+.cc-sat-svg { display: block; overflow: visible; }
+.cc-sat-beam { animation: ccBeamPulse 1.3s ease-in-out infinite alternate; }
+.cc-sat-beacon { animation: ccBeaconBlink 0.9s ease-in-out infinite; }
+.cc-splash-emblem {
+  position: relative;
+  z-index: 4;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f0f9ff 100%);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 18px 46px rgba(2, 132, 199, 0.36),
+              0 0 0 4px rgba(56, 189, 248, 0.16),
+              0 0 28px rgba(56, 189, 248, 0.28);
+  animation: ccLogoSpring 0.72s cubic-bezier(0.16, 1, 0.3, 1) both,
+             ccFloat 2.8s ease-in-out 0.72s infinite;
+}
+.cc-splash-svg { display: block; }
+
+  </style>
 </head>
 <body class="cc-peta">
+  <!-- CC_SPLASH_HTML_START -->
+  <div id="cc-splash" role="status" aria-label="Memuat Peta Cuaca Cakrawala Cuaca">
+    <div class="cc-glow cc-glow-a" aria-hidden="true"></div>
+    <div class="cc-glow cc-glow-b" aria-hidden="true"></div>
+    <canvas id="cc-splash-canvas" aria-hidden="true"></canvas>
+    <svg class="cc-splash-waves" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-40 48 C 260 4, 480 98, 760 46 S 1210 10, 1480 56" />
+      <path class="w2" d="M-40 78 C 280 34, 540 116, 840 68 S 1220 34, 1480 82" />
+      <path class="w3" d="M-40 102 C 300 72, 600 122, 920 88 S 1240 66, 1480 102" />
+    </svg>
+    <div class="cc-splash-inner">
+      <div class="cc-emblem-stage">
+        <div class="cc-radar-sweep" aria-hidden="true"></div>
+        <div class="cc-pulse-ring" aria-hidden="true"></div>
+        <div class="cc-pulse-ring p2" aria-hidden="true"></div>
+        <div class="cc-orbit cc-orbit-outer" aria-hidden="true">
+          <div class="cc-sat-wrap cc-sat-outer-pos">
+            <svg class="cc-sat-svg" viewBox="0 0 54 44" width="42" height="34" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ccPetaBeamCyan" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="ccPetaSatBody" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f8fafc" />
+                  <stop offset="100%" stop-color="#94a3b8" />
+                </linearGradient>
+              </defs>
+              <polygon class="cc-sat-beam" points="23,25 31,25 40,44 14,44" fill="url(#ccPetaBeamCyan)" />
+              <line x1="17" y1="14" x2="21" y2="14" stroke="#cbd5e1" stroke-width="1.6" />
+              <rect x="2" y="9" width="15" height="10" rx="1.6" fill="#0284c7" stroke="#bae6fd" stroke-width="0.9" />
+              <line x1="7" y1="9" x2="7" y2="19" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <line x1="12" y1="9" x2="12" y2="19" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <line x1="2" y1="14" x2="17" y2="14" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <line x1="33" y1="14" x2="37" y2="14" stroke="#cbd5e1" stroke-width="1.6" />
+              <rect x="37" y="9" width="15" height="10" rx="1.6" fill="#0284c7" stroke="#bae6fd" stroke-width="0.9" />
+              <line x1="42" y1="9" x2="42" y2="19" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <line x1="47" y1="9" x2="47" y2="19" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <line x1="37" y1="14" x2="52" y2="14" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <rect x="21" y="8" width="12" height="12" rx="2.2" fill="url(#ccPetaSatBody)" stroke="#0f2942" stroke-width="0.9" />
+              <rect x="23.5" y="10.5" width="7" height="4.5" rx="0.8" fill="#0b2239" />
+              <line x1="27" y1="8" x2="27" y2="3.5" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round" />
+              <circle class="cc-sat-beacon" cx="27" cy="2.8" r="2" fill="#38bdf8" />
+              <path d="M22 21.5 Q27 26.8 32 21.5" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="27" cy="24.8" r="1.4" fill="#fbbf24" />
+            </svg>
+          </div>
+        </div>
+        <div class="cc-orbit cc-orbit-inner" aria-hidden="true">
+          <div class="cc-sat-wrap cc-sat-inner-pos">
+            <svg class="cc-sat-svg" viewBox="0 0 46 38" width="32" height="26" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ccPetaBeamAmber" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.62" />
+                  <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <polygon class="cc-sat-beam" points="19.5,22 26.5,22 33,38 13,38" fill="url(#ccPetaBeamAmber)" />
+              <line x1="14" y1="12" x2="18" y2="12" stroke="#e2e8f0" stroke-width="1.4" />
+              <rect x="2" y="8" width="12" height="8" rx="1.4" fill="#d97706" stroke="#fde68a" stroke-width="0.8" />
+              <line x1="8" y1="8" x2="8" y2="16" stroke="#fef3c7" stroke-width="0.6" opacity="0.8" />
+              <line x1="28" y1="12" x2="32" y2="12" stroke="#e2e8f0" stroke-width="1.4" />
+              <rect x="32" y="8" width="12" height="8" rx="1.4" fill="#d97706" stroke="#fde68a" stroke-width="0.8" />
+              <line x1="38" y1="8" x2="38" y2="16" stroke="#fef3c7" stroke-width="0.6" opacity="0.8" />
+              <rect x="18" y="7" width="10" height="10" rx="2" fill="#f8fafc" stroke="#0f2942" stroke-width="0.85" />
+              <circle class="cc-sat-beacon" cx="23" cy="3" r="1.7" fill="#fbbf24" />
+              <path d="M18.5 18.8 Q23 23.2 27.5 18.8" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" />
+              <circle cx="23" cy="21.5" r="1.2" fill="#38bdf8" />
+            </svg>
+          </div>
+        </div>
+        <div class="cc-splash-emblem"><svg class="cc-splash-svg" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" style="flex-shrink:0;">
+        <circle cx="32" cy="32" r="30" fill="#ffffff" />
+        <path d="M21 23a8 8 0 0 1 15-3 6 6 0 0 1 3 11H22a6 6 0 0 1-1-12z" fill="none" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M16 40c-2-8 3-15 11-17M22 44c-3-7 2-14 11-16" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="33" cy="35" r="6" fill="none" stroke="#f59e0b" stroke-width="3"/>
+        <path d="M36 29l11-11m0 0h-6m6 0v6" fill="none" stroke="#0f2942" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13 48c12-5 26-5 38 0" fill="none" stroke="#0f2942" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M19 47a15 15 0 0 0 26 0" fill="none" stroke="#0f2942" stroke-width="2.8"/>
+        </svg></div>
+      </div>
+      <div class="cc-splash-title" id="cc-splash-title" aria-label="Cakrawala Cuaca">Cakrawala Cuaca</div>
+      <div class="cc-splash-sub">Peta Cuaca Interaktif</div>
+      <div class="cc-splash-progress-wrap">
+        <div class="cc-splash-bar"><span id="cc-splash-fill"></span></div>
+        <div class="cc-splash-meta">
+          <span id="cc-splash-status">Memuat basemap &amp; wilayah...</span>
+          <span id="cc-splash-pct" class="cc-splash-pct">0%</span>
+        </div>
+      </div>
+      <div class="cc-splash-hint">Klik untuk melewati</div>
+    </div>
+  </div>
+  <!-- CC_SPLASH_HTML_END -->
+
   
   <header id="cc-masthead" aria-label="Header Cakrawala Cuaca">
     <a class="cc-mbrand" href="index.html">
@@ -346,5 +814,227 @@
       else move();
     })();
   </script>
+
+  <!-- CC_SPLASH_JS_START -->
+  <script>
+  (function () {
+    var splash = document.getElementById("cc-splash");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      if (splash) splash.remove();
+      return;
+    }
+
+    var revealed = false;
+    var windRaf = 0;
+    var progRaf = 0;
+
+    // 1. Gelombang animasi per huruf pada judul
+    var titleEl = document.getElementById("cc-splash-title");
+    if (titleEl) {
+      var rawTitle = titleEl.textContent || "Cakrawala Cuaca";
+      var frag = document.createDocumentFragment();
+      for (var c = 0; c < rawTitle.length; c++) {
+        var span = document.createElement("span");
+        span.className = "cc-char";
+        span.style.setProperty("--i", String(c));
+        span.textContent = rawTitle[c] === " " ? "\u00A0" : rawTitle[c];
+        frag.appendChild(span);
+      }
+      titleEl.textContent = "";
+      titleEl.appendChild(frag);
+    }
+
+    // 2. Efek gambar garis otomatis (stroke-draw) jika terdapat logo garis SVG
+    var svgShapes = document.querySelectorAll(".cc-splash-svg path, .cc-splash-svg circle, .cc-splash-svg polyline, .cc-splash-svg line");
+    var drawIdx = 0;
+    for (var s = 0; s < svgShapes.length; s++) {
+      var el = svgShapes[s];
+      var fillAttr = (el.getAttribute("fill") || "").toLowerCase();
+      var hasStroke = el.getAttribute("stroke") && el.getAttribute("stroke") !== "none";
+      if (hasStroke && (fillAttr === "none" || fillAttr === "transparent")) {
+        el.setAttribute("pathLength", "100");
+        el.style.strokeDasharray = "100";
+        el.style.strokeDashoffset = "100";
+        el.style.transition = "stroke-dashoffset 0.72s cubic-bezier(0.22, 1, 0.36, 1) " + (0.14 + drawIdx * 0.085).toFixed(3) + "s";
+        drawIdx++;
+      }
+    }
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        for (var k = 0; k < svgShapes.length; k++) {
+          if (svgShapes[k].style.strokeDashoffset === "100") {
+            svgShapes[k].style.strokeDashoffset = "0";
+          }
+        }
+      });
+    });
+
+    // 3. Kanvas partikel arus angin
+    var canvas = document.getElementById("cc-splash-canvas");
+    var onResize = null;
+    if (canvas && canvas.getContext) {
+      var ctx = canvas.getContext("2d");
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var cw = 0, ch = 0;
+
+      onResize = function () {
+        cw = window.innerWidth || 1280;
+        ch = window.innerHeight || 720;
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      onResize();
+      window.addEventListener("resize", onResize);
+
+      var particles = [];
+      var count = Math.min(76, Math.max(40, Math.floor((cw * ch) / 16500)));
+      for (var p = 0; p < count; p++) {
+        var px = Math.random() * cw;
+        var py = Math.random() * ch;
+        particles.push({
+          x: px,
+          y: py,
+          speed: (1.55 + Math.random() * 2.15) * 1.0,
+          life: 40 + Math.floor(Math.random() * 75),
+          w: 0.9 + Math.random() * 1.15,
+          amber: Math.random() < 0.14,
+          trail: [{ x: px, y: py }]
+        });
+      }
+
+      var dust = [];
+      for (var d = 0; d < 26; d++) {
+        dust.push({
+          x: Math.random() * cw,
+          y: Math.random() * ch,
+          r: 0.7 + Math.random() * 1.5,
+          vx: (0.24 + Math.random() * 0.42) * 1.0,
+          vy: -0.14 - Math.random() * 0.24,
+          a: 0.16 + Math.random() * 0.36
+        });
+      }
+
+      function spawnParticle(pt) {
+        pt.x = Math.random() * cw;
+        pt.y = Math.random() * ch;
+        pt.life = 55 + Math.floor(Math.random() * 70);
+        pt.trail = [{ x: pt.x, y: pt.y }];
+      }
+
+      var tStart = performance.now();
+      function renderWind(now) {
+        var t = (now - tStart) * 0.001;
+        ctx.clearRect(0, 0, cw, ch);
+
+        for (var di = 0; di < dust.length; di++) {
+          var ds = dust[di];
+          ds.x += ds.vx;
+          ds.y += ds.vy;
+          if (ds.x > cw + 6) ds.x = -6;
+          if (ds.y < -6) ds.y = ch + 6;
+          ctx.beginPath();
+          ctx.arc(ds.x, ds.y, ds.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(186, 230, 253, " + (ds.a * (0.65 + 0.35 * Math.sin(t * 2.5 + di))) + ")";
+          ctx.fill();
+        }
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (var i = 0; i < particles.length; i++) {
+          var pt = particles[i];
+          var angle = Math.sin(pt.x * 0.0042 + t * 0.72) * 0.42
+                    + Math.cos(pt.y * 0.0052 - t * 0.55) * 0.32
+                    - 0.22;
+          pt.x += Math.cos(angle) * pt.speed;
+          pt.y += Math.sin(angle) * pt.speed;
+          pt.trail.push({ x: pt.x, y: pt.y });
+          if (pt.trail.length > 14) pt.trail.shift();
+          pt.life--;
+
+          var lifeFade = Math.min(1, pt.life / 22);
+          var n = pt.trail.length;
+          if (n > 1) {
+            for (var q = 1; q < n; q++) {
+              var segAlpha = (q / n) * 0.54 * lifeFade;
+              ctx.beginPath();
+              ctx.moveTo(pt.trail[q - 1].x, pt.trail[q - 1].y);
+              ctx.lineTo(pt.trail[q].x, pt.trail[q].y);
+              ctx.lineWidth = pt.w * (0.45 + 0.55 * (q / n));
+              ctx.strokeStyle = pt.amber
+                ? "rgba(251, 191, 36, " + (segAlpha * 0.80).toFixed(3) + ")"
+                : "rgba(56, 189, 248, " + segAlpha.toFixed(3) + ")";
+              ctx.stroke();
+            }
+          }
+          if (pt.life <= 0 || pt.x < -30 || pt.x > cw + 30 || pt.y < -30 || pt.y > ch + 30) {
+            spawnParticle(pt);
+          }
+        }
+        windRaf = window.requestAnimationFrame(renderWind);
+      }
+      windRaf = window.requestAnimationFrame(renderWind);
+    }
+
+    // 4. Progres & status dinamis
+    var fillEl = document.getElementById("cc-splash-fill");
+    var pctEl = document.getElementById("cc-splash-pct");
+    var statusEl = document.getElementById("cc-splash-status");
+    var totalDur = 1660;
+    var pStart = performance.now();
+
+    function tickProgress(now) {
+      if (revealed) return;
+      var raw = Math.min(1, (now - pStart) / totalDur);
+      var eased = 1 - Math.pow(1 - raw, 3);
+      var pct = Math.round(eased * 100);
+      if (fillEl) fillEl.style.width = pct + "%";
+      if (pctEl) pctEl.textContent = pct + "%";
+      if (statusEl) {
+        if (pct < 42) statusEl.textContent = "Memuat basemap &amp; wilayah...";
+        else if (pct < 84) statusEl.textContent = "Menyiapkan data GFS &amp; ECMWF...";
+        else statusEl.textContent = "Siap ditampilkan";
+      }
+      if (raw < 1) {
+        progRaf = window.requestAnimationFrame(tickProgress);
+      } else {
+        revealPage();
+      }
+    }
+    progRaf = window.requestAnimationFrame(tickProgress);
+
+    function revealPage() {
+      if (revealed) return;
+      revealed = true;
+      if (progRaf) window.cancelAnimationFrame(progRaf);
+      if (fillEl) fillEl.style.width = "100%";
+      if (pctEl) pctEl.textContent = "100%";
+      if (statusEl) statusEl.textContent = "Siap ditampilkan";
+
+      if (splash && !splash.classList.contains("is-leaving")) {
+        splash.classList.add("is-leaving");
+        window.setTimeout(function () {
+          if (windRaf) window.cancelAnimationFrame(windRaf);
+          if (onResize) window.removeEventListener("resize", onResize);
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+          try { window.dispatchEvent(new Event("resize")); } catch (e) {}
+        }, 680);
+      }
+    }
+
+    if (splash) {
+      splash.addEventListener("click", revealPage, { once: true });
+    }
+    // Failsafe agar halaman selalu terbuka
+    window.setTimeout(function () {
+      revealPage();
+      if (windRaf) window.cancelAnimationFrame(windRaf);
+      if (onResize) window.removeEventListener("resize", onResize);
+      if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+    }, 2950);
+  })();
+  </script>
+  <!-- CC_SPLASH_JS_END -->
 </body>
 </html>

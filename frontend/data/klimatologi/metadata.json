@@ -10,6 +10,68 @@
     6.05
   ],
   "total_days": 3653,
+  "province_bounds": {
+    "Aceh": [
+      95.0108,
+      2.0041,
+      98.2872,
+      6.0769
+    ],
+    "Bengkulu": [
+      101.0223,
+      -5.5146,
+      103.7635,
+      -2.2767
+    ],
+    "Jambi": [
+      101.1286,
+      -2.7701,
+      104.498,
+      -0.7333
+    ],
+    "Kepulauan Bangka Belitung": [
+      105.1084,
+      -3.4169,
+      108.848,
+      -1.5018
+    ],
+    "Kepulauan Riau": [
+      103.2852,
+      -1.2984,
+      109.164,
+      4.7978
+    ],
+    "Lampung": [
+      103.5713,
+      -6.1686,
+      106.2114,
+      -3.7238
+    ],
+    "Riau": [
+      100.0248,
+      -1.1223,
+      103.8146,
+      2.9191
+    ],
+    "Sumatera Barat": [
+      98.5967,
+      -4.0163,
+      101.8929,
+      0.9074
+    ],
+    "Sumatera Selatan": [
+      102.0674,
+      -4.9254,
+      106.1894,
+      -1.6254
+    ],
+    "Sumatera Utara": [
+      97.0591,
+      -0.6388,
+      100.4258,
+      4.3015
+    ]
+  },
   "periods": {
     "annual": {
       "image": "wind_energy_annual.webp",
@@ -3243,6 +3305,1134 @@
             0.003
           ],
           "rank": 10
+        }
+      ]
+    }
+  },
+  "yearly": {
+    "mode": "climatological_year",
+    "note": "Tahun klimatologis penuh 12 bulan (Des YYYY \u2013 Nov YYYY+1) agar bebas bias musiman.",
+    "domain": [
+      {
+        "key": "2015/16",
+        "range": "Des 2015 \u2013 Nov 2016",
+        "days": 366,
+        "mean": 89.4,
+        "delta": null,
+        "delta_pct": null,
+        "anomaly": -15.2,
+        "total_kwh": 32.7
+      },
+      {
+        "key": "2016/17",
+        "range": "Des 2016 \u2013 Nov 2017",
+        "days": 365,
+        "mean": 104.0,
+        "delta": 14.5,
+        "delta_pct": 16.3,
+        "anomaly": -0.6,
+        "total_kwh": 38.0
+      },
+      {
+        "key": "2017/18",
+        "range": "Des 2017 \u2013 Nov 2018",
+        "days": 365,
+        "mean": 106.5,
+        "delta": 2.5,
+        "delta_pct": 2.4,
+        "anomaly": 1.9,
+        "total_kwh": 38.9
+      },
+      {
+        "key": "2018/19",
+        "range": "Des 2018 \u2013 Nov 2019",
+        "days": 365,
+        "mean": 119.2,
+        "delta": 12.8,
+        "delta_pct": 12.0,
+        "anomaly": 14.6,
+        "total_kwh": 43.5
+      },
+      {
+        "key": "2019/20",
+        "range": "Des 2019 \u2013 Nov 2020",
+        "days": 366,
+        "mean": 101.1,
+        "delta": -18.1,
+        "delta_pct": -15.2,
+        "anomaly": -3.5,
+        "total_kwh": 37.0
+      },
+      {
+        "key": "2020/21",
+        "range": "Des 2020 \u2013 Nov 2021",
+        "days": 365,
+        "mean": 106.6,
+        "delta": 5.5,
+        "delta_pct": 5.4,
+        "anomaly": 2.0,
+        "total_kwh": 38.9
+      },
+      {
+        "key": "2021/22",
+        "range": "Des 2021 \u2013 Nov 2022",
+        "days": 365,
+        "mean": 83.2,
+        "delta": -23.4,
+        "delta_pct": -21.9,
+        "anomaly": -21.4,
+        "total_kwh": 30.4
+      },
+      {
+        "key": "2022/23",
+        "range": "Des 2022 \u2013 Nov 2023",
+        "days": 365,
+        "mean": 125.6,
+        "delta": 42.4,
+        "delta_pct": 51.0,
+        "anomaly": 21.0,
+        "total_kwh": 45.8
+      },
+      {
+        "key": "2023/24",
+        "range": "Des 2023 \u2013 Nov 2024",
+        "days": 366,
+        "mean": 96.1,
+        "delta": -29.5,
+        "delta_pct": -23.5,
+        "anomaly": -8.5,
+        "total_kwh": 35.2
+      },
+      {
+        "key": "2024/25",
+        "range": "Des 2024 \u2013 Nov 2025",
+        "days": 365,
+        "mean": 114.9,
+        "delta": 18.8,
+        "delta_pct": 19.5,
+        "anomaly": 10.3,
+        "total_kwh": 41.9
+      }
+    ],
+    "provinces": {
+      "Aceh": [
+        {
+          "key": "2015/16",
+          "range": "Des 2015 \u2013 Nov 2016",
+          "days": 366,
+          "mean": 65.6,
+          "delta": null,
+          "delta_pct": null,
+          "anomaly": 16.4,
+          "total_kwh": 24.0
+        },
+        {
+          "key": "2016/17",
+          "range": "Des 2016 \u2013 Nov 2017",
+          "days": 365,
+          "mean": 55.4,
+          "delta": -10.2,
+          "delta_pct": -15.5,
+          "anomaly": 6.2,
+          "total_kwh": 20.2
+        },
+        {
+          "key": "2017/18",
+          "range": "Des 2017 \u2013 Nov 2018",
+          "days": 365,
+          "mean": 42.2,
+          "delta": -13.2,
+          "delta_pct": -23.8,
+          "anomaly": -6.9,
+          "total_kwh": 15.4
+        },
+        {
+          "key": "2018/19",
+          "range": "Des 2018 \u2013 Nov 2019",
+          "days": 365,
+          "mean": 36.1,
+          "delta": -6.1,
+          "delta_pct": -14.5,
+          "anomaly": -13.1,
+          "total_kwh": 13.2
+        },
+        {
+          "key": "2019/20",
+          "range": "Des 2019 \u2013 Nov 2020",
+          "days": 366,
+          "mean": 45.8,
+          "delta": 9.7,
+          "delta_pct": 26.8,
+          "anomaly": -3.4,
+          "total_kwh": 16.8
+        },
+        {
+          "key": "2020/21",
+          "range": "Des 2020 \u2013 Nov 2021",
+          "days": 365,
+          "mean": 49.0,
+          "delta": 3.2,
+          "delta_pct": 6.9,
+          "anomaly": -0.2,
+          "total_kwh": 17.9
+        },
+        {
+          "key": "2021/22",
+          "range": "Des 2021 \u2013 Nov 2022",
+          "days": 365,
+          "mean": 50.9,
+          "delta": 1.9,
+          "delta_pct": 4.0,
+          "anomaly": 1.7,
+          "total_kwh": 18.6
+        },
+        {
+          "key": "2022/23",
+          "range": "Des 2022 \u2013 Nov 2023",
+          "days": 365,
+          "mean": 44.9,
+          "delta": -6.0,
+          "delta_pct": -11.8,
+          "anomaly": -4.3,
+          "total_kwh": 16.4
+        },
+        {
+          "key": "2023/24",
+          "range": "Des 2023 \u2013 Nov 2024",
+          "days": 366,
+          "mean": 41.6,
+          "delta": -3.3,
+          "delta_pct": -7.3,
+          "anomaly": -7.6,
+          "total_kwh": 15.2
+        },
+        {
+          "key": "2024/25",
+          "range": "Des 2024 \u2013 Nov 2025",
+          "days": 365,
+          "mean": 60.2,
+          "delta": 18.6,
+          "delta_pct": 44.6,
+          "anomaly": 11.0,
+          "total_kwh": 22.0
+        }
+      ],
+      "Bengkulu": [
+        {
+          "key": "2015/16",
+          "range": "Des 2015 \u2013 Nov 2016",
+          "days": 366,
+          "mean": 65.7,
+          "delta": null,
+          "delta_pct": null,
+          "anomaly": -55.7,
+          "total_kwh": 24.1
+        },
+        {
+          "key": "2016/17",
+          "range": "Des 2016 \u2013 Nov 2017",
+          "days": 365,
+          "mean": 177.2,
+          "delta": 111.4,
+          "delta_pct": 169.5,
+          "anomaly": 55.7,
+          "total_kwh": 64.7
+        },
+        {
+          "key": "2017/18",
+          "range": "Des 2017 \u2013 Nov 2018",
+          "days": 365,
+          "mean": 141.8,
+          "delta": -35.4,
+          "delta_pct": -20.0,
+          "anomaly": 20.3,
+          "total_kwh": 51.8
+        },
+        {
+          "key": "2018/19",
+          "range": "Des 2018 \u2013 Nov 2019",
+          "days": 365,
+          "mean": 159.2,
+          "delta": 17.4,
+          "delta_pct": 12.3,
+          "anomaly": 37.8,
+          "total_kwh": 58.1
+        },
+        {
+          "key": "2019/20",
+          "range": "Des 2019 \u2013 Nov 2020",
+          "days": 366,
+          "mean": 79.1,
+          "delta": -80.1,
+          "delta_pct": -50.3,
+          "anomaly": -42.3,
+          "total_kwh": 29.0
+        },
+        {
+          "key": "2020/21",
+          "range": "Des 2020 \u2013 Nov 2021",
+          "days": 365,
+          "mean": 117.5,
+          "delta": 38.3,
+          "delta_pct": 48.5,
+          "anomaly": -4.0,
+          "total_kwh": 42.9
+        },
+        {
+          "key": "2021/22",
+          "range": "Des 2021 \u2013 Nov 2022",
+          "days": 365,
+          "mean": 90.9,
+          "delta": -26.6,
+          "delta_pct": -22.6,
+          "anomaly": -30.6,
+          "total_kwh": 33.2
+        },
+        {
+          "key": "2022/23",
+          "range": "Des 2022 \u2013 Nov 2023",
+          "days": 365,
+          "mean": 160.2,
+          "delta": 69.3,
+          "delta_pct": 76.2,
+          "anomaly": 38.7,
+          "total_kwh": 58.5
+        },
+        {
+          "key": "2023/24",
+          "range": "Des 2023 \u2013 Nov 2024",
+          "days": 366,
+          "mean": 93.6,
+          "delta": -66.5,
+          "delta_pct": -41.6,
+          "anomaly": -27.8,
+          "total_kwh": 34.3
+        },
+        {
+          "key": "2024/25",
+          "range": "Des 2024 \u2013 Nov 2025",
+          "days": 365,
+          "mean": 129.6,
+          "delta": 36.0,
+          "delta_pct": 38.5,
+          "anomaly": 8.2,
+          "total_kwh": 47.3
+        }
+      ],
+      "Jambi": [
+        {
+          "key": "2015/16",
+          "range": "Des 2015 \u2013 Nov 2016",
+          "days": 366,
+          "mean": 15.8,
+          "delta": null,
+          "delta_pct": null,
+          "anomaly": -14.2,
+          "total_kwh": 5.8
+        },
+        {
+          "key": "2016/17",
+          "range": "Des 2016 \u2013 Nov 2017",
+          "days": 365,
+          "mean": 26.7,
+          "delta": 10.9,
+          "delta_pct": 69.1,
+          "anomaly": -3.3,
+          "total_kwh": 9.8
+        },
+        {
+          "key": "2017/18",
+          "range": "Des 2017 \u2013 Nov 2018",
+          "days": 365,
+          "mean": 32.0,
+          "delta": 5.2,
+          "delta_pct": 19.6,
+          "anomaly": 2.0,
+          "total_kwh": 11.7
+        },
+        {
+          "key": "2018/19",
+          "range": "Des 2018 \u2013 Nov 2019",
+          "days": 365,
+          "mean": 37.1,
+          "delta": 5.1,
+          "delta_pct": 15.9,
+          "anomaly": 7.0,
+          "total_kwh": 13.5
+        },
+        {
+          "key": "2019/20",
+          "range": "Des 2019 \u2013 Nov 2020",
+          "days": 366,
+          "mean": 29.1,
+          "delta": -8.0,
+          "delta_pct": -21.5,
+          "anomaly": -1.0,
+          "total_kwh": 10.6
+        },
+        {
+          "key": "2020/21",
+          "range": "Des 2020 \u2013 Nov 2021",
+          "days": 365,
+          "mean": 35.5,
+          "delta": 6.4,
+          "delta_pct": 22.1,
+          "anomaly": 5.5,
+          "total_kwh": 13.0
+        },
+        {
+          "key": "2021/22",
+          "range": "Des 2021 \u2013 Nov 2022",
+          "days": 365,
+          "mean": 19.4,
+          "delta": -16.1,
+          "delta_pct": -45.3,
+          "anomaly": -10.6,
+          "total_kwh": 7.1
+        },
+        {
+          "key": "2022/23",
+          "range": "Des 2022 \u2013 Nov 2023",
+          "days": 365,
+          "mean": 45.1,
+          "delta": 25.7,
+          "delta_pct": 132.1,
+          "anomaly": 15.0,
+          "total_kwh": 16.5
+        },
+        {
+          "key": "2023/24",
+          "range": "Des 2023 \u2013 Nov 2024",
+          "days": 366,
+          "mean": 26.6,
+          "delta": -18.4,
+          "delta_pct": -40.9,
+          "anomaly": -3.4,
+          "total_kwh": 9.8
+        },
+        {
+          "key": "2024/25",
+          "range": "Des 2024 \u2013 Nov 2025",
+          "days": 365,
+          "mean": 33.1,
+          "delta": 6.5,
+          "delta_pct": 24.3,
+          "anomaly": 3.1,
+          "total_kwh": 12.1
+        }
+      ],
+      "Kepulauan Bangka Belitung": [
+        {
+          "key": "2015/16",
+          "range": "Des 2015 \u2013 Nov 2016",
+          "days": 366,
+          "mean": 319.1,
+          "delta": null,
+          "delta_pct": null,
+          "anomaly": -224.1,
+          "total_kwh": 116.8
+        },
+        {
+          "key": "2016/17",
+          "range": "Des 2016 \u2013 Nov 2017",
+          "days": 365,
+          "mean": 528.8,
+          "delta": 209.7,
+          "delta_pct": 65.7,
+          "anomaly": -14.4,
+          "total_kwh": 193.0
+        },
+        {
+          "key": "2017/18",
+          "range": "Des 2017 \u2013 Nov 2018",
+          "days": 365,
+          "mean": 657.0,
+          "delta": 128.2,
+          "delta_pct": 24.2,
+          "anomaly": 113.8,
+          "total_kwh": 239.8
+        },
+        {
+          "key": "2018/19",
+          "range": "Des 2018 \u2013 Nov 2019",
+          "days": 365,
+          "mean": 678.0,
+          "delta": 21.0,
+          "delta_pct": 3.2,
+          "anomaly": 134.8,
+          "total_kwh": 247.5
+        },
+        {
+          "key": "2019/20",
+          "range": "Des 2019 \u2013 Nov 2020",
+          "days": 366,
+          "mean": 467.1,
+          "delta": -211.0,
+          "delta_pct": -31.1,
+          "anomaly": -76.1,
+          "total_kwh": 171.0
+        },
+        {
+          "key": "2020/21",
+          "range": "Des 2020 \u2013 Nov 2021",
+          "days": 365,
+          "mean": 609.1,
+          "delta": 142.0,
+          "delta_pct": 30.4,
+          "anomaly": 65.8,
+          "total_kwh": 222.3
+        },
+        {
+          "key": "2021/22",
+          "range": "Des 2021 \u2013 Nov 2022",
+          "days": 365,
+          "mean": 371.6,
+          "delta": -237.4,
+          "delta_pct": -39.0,
+          "anomaly": -171.6,
+          "total_kwh": 135.6
+        },
+        {
+          "key": "2022/23",
+          "range": "Des 2022 \u2013 Nov 2023",
+          "days": 365,
+          "mean": 756.4,
+          "delta": 384.8,
+          "delta_pct": 103.5,
+          "anomaly": 213.2,
+          "total_kwh": 276.1
+        },
+        {
+          "key": "2023/24",
+          "range": "Des 2023 \u2013 Nov 2024",
+          "days": 366,
+          "mean": 497.9,
+          "delta": -258.5,
+          "delta_pct": -34.2,
+          "anomaly": -45.3,
+          "total_kwh": 182.2
+        },
+        {
+          "key": "2024/25",
+          "range": "Des 2024 \u2013 Nov 2025",
+          "days": 365,
+          "mean": 548.1,
+          "delta": 50.2,
+          "delta_pct": 10.1,
+          "anomaly": 4.9,
+          "total_kwh": 200.1
+        }
+      ],
+      "Kepulauan Riau": [
+        {
+          "key": "2015/16",
+          "range": "Des 2015 \u2013 Nov 2016",
+          "days": 366,
+          "mean": 1570.1,
+          "delta": null,
+          "delta_pct": null,
+          "anomaly": -230.0,
+          "total_kwh": 574.7
+        },
+        {
+          "key": "2016/17",
+          "range": "Des 2016 \u2013 Nov 2017",
+          "days": 365,
+          "mean": 1611.7,
+          "delta": 41.5,
+          "delta_pct": 2.6,
+          "anomaly": -188.5,
+          "total_kwh": 588.3
+        },
+        {
+          "key": "2017/18",
+          "range": "Des 2017 \u2013 Nov 2018",
+          "days": 365,
+          "mean": 1830.2,
+          "delta": 218.6,
+          "delta_pct": 13.6,
+          "anomaly": 30.1,
+          "total_kwh": 668.0
+        },
+        {
+          "key": "2018/19",
+          "range": "Des 2018 \u2013 Nov 2019",
+          "days": 365,
+          "mean": 1848.3,
+          "delta": 18.0,
+          "delta_pct": 1.0,
+          "anomaly": 48.2,
+          "total_kwh": 674.6
+        },
+        {
+          "key": "2019/20",
+          "range": "Des 2019 \u2013 Nov 2020",
+          "days": 366,
+          "mean": 1893.5,
+          "delta": 45.2,
+          "delta_pct": 2.4,
+          "anomaly": 93.4,
+          "total_kwh": 693.0
+        },
+        {
+          "key": "2020/21",
+          "range": "Des 2020 \u2013 Nov 2021",
+          "days": 365,
+          "mean": 1984.5,
+          "delta": 91.0,
+          "delta_pct": 4.8,
+          "anomaly": 184.4,
+          "total_kwh": 724.3
+        },
+        {
+          "key": "2021/22",
+          "range": "Des 2021 \u2013 Nov 2022",
+          "days": 365,
+          "mean": 1500.1,
+          "delta": -484.4,
+          "delta_pct": -24.4,
+          "anomaly": -300.1,
+          "total_kwh": 547.5
+        },
+        {
+          "key": "2022/23",
+          "range": "Des 2022 \u2013 Nov 2023",
+          "days": 365,
+          "mean": 2075.2,
+          "delta": 575.1,
+          "delta_pct": 38.3,
+          "anomaly": 275.1,
+          "total_kwh": 757.4
+        },
+        {
+          "key": "2023/24",
+          "range": "Des 2023 \u2013 Nov 2024",
+          "days": 366,
+          "mean": 1677.3,
+          "delta": -397.9,
+          "delta_pct": -19.2,
+          "anomaly": -122.8,
+          "total_kwh": 613.9
+        },
+        {
+          "key": "2024/25",
+          "range": "Des 2024 \u2013 Nov 2025",
+          "days": 365,
+          "mean": 2011.1,
+          "delta": 333.8,
+          "delta_pct": 19.9,
+          "anomaly": 211.0,
+          "total_kwh": 734.1
+        }
+      ],
+      "Lampung": [
+        {
+          "key": "2015/16",
+          "range": "Des 2015 \u2013 Nov 2016",
+          "days": 366,
+          "mean": 74.5,
+          "delta": null,
+          "delta_pct": null,
+          "anomaly": -62.1,
+          "total_kwh": 27.3
+        },
+        {
+          "key": "2016/17",
+          "range": "Des 2016 \u2013 Nov 2017",
+          "days": 365,
+          "mean": 146.4,
+          "delta": 71.9,
+          "delta_pct": 96.5,
+          "anomaly": 9.9,
+          "total_kwh": 53.4
+        },
+        {
+          "key": "2017/18",
+          "range": "Des 2017 \u2013 Nov 2018",
+          "days": 365,
+          "mean": 151.9,
+          "delta": 5.5,
+          "delta_pct": 3.8,
+          "anomaly": 15.4,
+          "total_kwh": 55.5
+        },
+        {
+          "key": "2018/19",
+          "range": "Des 2018 \u2013 Nov 2019",
+          "days": 365,
+          "mean": 186.0,
+          "delta": 34.0,
+          "delta_pct": 22.4,
+          "anomaly": 49.4,
+          "total_kwh": 67.9
+        },
+        {
+          "key": "2019/20",
+          "range": "Des 2019 \u2013 Nov 2020",
+          "days": 366,
+          "mean": 118.1,
+          "delta": -67.9,
+          "delta_pct": -36.5,
+          "anomaly": -18.5,
+          "total_kwh": 43.2
+        },
+        {
+          "key": "2020/21",
+          "range": "Des 2020 \u2013 Nov 2021",
+          "days": 365,
+          "mean": 138.1,
+          "delta": 20.0,
+          "delta_pct": 17.0,
+          "anomaly": 1.6,
+          "total_kwh": 50.4
+        },
+        {
+          "key": "2021/22",
+          "range": "Des 2021 \u2013 Nov 2022",
+          "days": 365,
+          "mean": 89.6,
+          "delta": -48.5,
+          "delta_pct": -35.1,
+          "anomaly": -47.0,
+          "total_kwh": 32.7
+        },
+        {
+          "key": "2022/23",
+          "range": "Des 2022 \u2013 Nov 2023",
+          "days": 365,
+          "mean": 184.7,
+          "delta": 95.1,
+          "delta_pct": 106.1,
+          "anomaly": 48.1,
+          "total_kwh": 67.4
+        },
+        {
+          "key": "2023/24",
+          "range": "Des 2023 \u2013 Nov 2024",
+          "days": 366,
+          "mean": 129.0,
+          "delta": -55.6,
+          "delta_pct": -30.1,
+          "anomaly": -7.5,
+          "total_kwh": 47.2
+        },
+        {
+          "key": "2024/25",
+          "range": "Des 2024 \u2013 Nov 2025",
+          "days": 365,
+          "mean": 147.5,
+          "delta": 18.5,
+          "delta_pct": 14.3,
+          "anomaly": 11.0,
+          "total_kwh": 53.8
+        }
+      ],
+      "Riau": [
+        {
+          "key": "2015/16",
+          "range": "Des 2015 \u2013 Nov 2016",
+          "days": 366,
+          "mean": 35.1,
+          "delta": null,
+          "delta_pct": null,
+          "anomaly": -8.5,
+          "total_kwh": 12.9
+        },
+        {
+          "key": "2016/17",
+          "range": "Des 2016 \u2013 Nov 2017",
+          "days": 365,
+          "mean": 46.6,
+          "delta": 11.5,
+          "delta_pct": 32.7,
+          "anomaly": 2.9,
+          "total_kwh": 17.0
+        },
+        {
+          "key": "2017/18",
+          "range": "Des 2017 \u2013 Nov 2018",
+          "days": 365,
+          "mean": 42.6,
+          "delta": -4.0,
+          "delta_pct": -8.5,
+          "anomaly": -1.0,
+          "total_kwh": 15.6
+        },
+        {
+          "key": "2018/19",
+          "range": "Des 2018 \u2013 Nov 2019",
+          "days": 365,
+          "mean": 48.9,
+          "delta": 6.3,
+          "delta_pct": 14.8,
+          "anomaly": 5.3,
+          "total_kwh": 17.9
+        },
+        {
+          "key": "2019/20",
+          "range": "Des 2019 \u2013 Nov 2020",
+          "days": 366,
+          "mean": 43.9,
+          "delta": -5.1,
+          "delta_pct": -10.3,
+          "anomaly": 0.2,
+          "total_kwh": 16.1
+        },
+        {
+          "key": "2020/21",
+          "range": "Des 2020 \u2013 Nov 2021",
+          "days": 365,
+          "mean": 47.0,
+          "delta": 3.1,
+          "delta_pct": 7.1,
+          "anomaly": 3.3,
+          "total_kwh": 17.2
+        },
+        {
+          "key": "2021/22",
+          "range": "Des 2021 \u2013 Nov 2022",
+          "days": 365,
+          "mean": 34.3,
+          "delta": -12.7,
+          "delta_pct": -26.9,
+          "anomaly": -9.3,
+          "total_kwh": 12.5
+        },
+        {
+          "key": "2022/23",
+          "range": "Des 2022 \u2013 Nov 2023",
+          "days": 365,
+          "mean": 49.1,
+          "delta": 14.8,
+          "delta_pct": 43.1,
+          "anomaly": 5.5,
+          "total_kwh": 17.9
+        },
+        {
+          "key": "2023/24",
+          "range": "Des 2023 \u2013 Nov 2024",
+          "days": 366,
+          "mean": 40.8,
+          "delta": -8.4,
+          "delta_pct": -17.0,
+          "anomaly": -2.9,
+          "total_kwh": 14.9
+        },
+        {
+          "key": "2024/25",
+          "range": "Des 2024 \u2013 Nov 2025",
+          "days": 365,
+          "mean": 48.2,
+          "delta": 7.4,
+          "delta_pct": 18.3,
+          "anomaly": 4.6,
+          "total_kwh": 17.6
+        }
+      ],
+      "Sumatera Barat": [
+        {
+          "key": "2015/16",
+          "range": "Des 2015 \u2013 Nov 2016",
+          "days": 366,
+          "mean": 80.7,
+          "delta": null,
+          "delta_pct": null,
+          "anomaly": -5.7,
+          "total_kwh": 29.6
+        },
+        {
+          "key": "2016/17",
+          "range": "Des 2016 \u2013 Nov 2017",
+          "days": 365,
+          "mean": 106.3,
+          "delta": 25.6,
+          "delta_pct": 31.7,
+          "anomaly": 19.9,
+          "total_kwh": 38.8
+        },
+        {
+          "key": "2017/18",
+          "range": "Des 2017 \u2013 Nov 2018",
+          "days": 365,
+          "mean": 77.3,
+          "delta": -29.0,
+          "delta_pct": -27.3,
+          "anomaly": -9.1,
+          "total_kwh": 28.2
+        },
+        {
+          "key": "2018/19",
+          "range": "Des 2018 \u2013 Nov 2019",
+          "days": 365,
+          "mean": 124.2,
+          "delta": 46.9,
+          "delta_pct": 60.7,
+          "anomaly": 37.8,
+          "total_kwh": 45.3
+        },
+        {
+          "key": "2019/20",
+          "range": "Des 2019 \u2013 Nov 2020",
+          "days": 366,
+          "mean": 65.3,
+          "delta": -59.0,
+          "delta_pct": -47.5,
+          "anomaly": -21.1,
+          "total_kwh": 23.9
+        },
+        {
+          "key": "2020/21",
+          "range": "Des 2020 \u2013 Nov 2021",
+          "days": 365,
+          "mean": 64.1,
+          "delta": -1.2,
+          "delta_pct": -1.8,
+          "anomaly": -22.3,
+          "total_kwh": 23.4
+        },
+        {
+          "key": "2021/22",
+          "range": "Des 2021 \u2013 Nov 2022",
+          "days": 365,
+          "mean": 73.3,
+          "delta": 9.2,
+          "delta_pct": 14.3,
+          "anomaly": -13.1,
+          "total_kwh": 26.7
+        },
+        {
+          "key": "2022/23",
+          "range": "Des 2022 \u2013 Nov 2023",
+          "days": 365,
+          "mean": 109.5,
+          "delta": 36.2,
+          "delta_pct": 49.4,
+          "anomaly": 23.0,
+          "total_kwh": 40.0
+        },
+        {
+          "key": "2023/24",
+          "range": "Des 2023 \u2013 Nov 2024",
+          "days": 366,
+          "mean": 65.7,
+          "delta": -43.8,
+          "delta_pct": -40.0,
+          "anomaly": -20.7,
+          "total_kwh": 24.0
+        },
+        {
+          "key": "2024/25",
+          "range": "Des 2024 \u2013 Nov 2025",
+          "days": 365,
+          "mean": 97.9,
+          "delta": 32.2,
+          "delta_pct": 49.0,
+          "anomaly": 11.5,
+          "total_kwh": 35.7
+        }
+      ],
+      "Sumatera Selatan": [
+        {
+          "key": "2015/16",
+          "range": "Des 2015 \u2013 Nov 2016",
+          "days": 366,
+          "mean": 36.1,
+          "delta": null,
+          "delta_pct": null,
+          "anomaly": -34.9,
+          "total_kwh": 13.2
+        },
+        {
+          "key": "2016/17",
+          "range": "Des 2016 \u2013 Nov 2017",
+          "days": 365,
+          "mean": 59.2,
+          "delta": 23.0,
+          "delta_pct": 63.8,
+          "anomaly": -11.9,
+          "total_kwh": 21.6
+        },
+        {
+          "key": "2017/18",
+          "range": "Des 2017 \u2013 Nov 2018",
+          "days": 365,
+          "mean": 77.7,
+          "delta": 18.5,
+          "delta_pct": 31.3,
+          "anomaly": 6.7,
+          "total_kwh": 28.4
+        },
+        {
+          "key": "2018/19",
+          "range": "Des 2018 \u2013 Nov 2019",
+          "days": 365,
+          "mean": 106.4,
+          "delta": 28.7,
+          "delta_pct": 36.9,
+          "anomaly": 35.3,
+          "total_kwh": 38.8
+        },
+        {
+          "key": "2019/20",
+          "range": "Des 2019 \u2013 Nov 2020",
+          "days": 366,
+          "mean": 64.0,
+          "delta": -42.4,
+          "delta_pct": -39.9,
+          "anomaly": -7.1,
+          "total_kwh": 23.4
+        },
+        {
+          "key": "2020/21",
+          "range": "Des 2020 \u2013 Nov 2021",
+          "days": 365,
+          "mean": 73.6,
+          "delta": 9.6,
+          "delta_pct": 15.1,
+          "anomaly": 2.5,
+          "total_kwh": 26.9
+        },
+        {
+          "key": "2021/22",
+          "range": "Des 2021 \u2013 Nov 2022",
+          "days": 365,
+          "mean": 36.9,
+          "delta": -36.7,
+          "delta_pct": -49.9,
+          "anomaly": -34.2,
+          "total_kwh": 13.5
+        },
+        {
+          "key": "2022/23",
+          "range": "Des 2022 \u2013 Nov 2023",
+          "days": 365,
+          "mean": 115.0,
+          "delta": 78.2,
+          "delta_pct": 211.9,
+          "anomaly": 44.0,
+          "total_kwh": 42.0
+        },
+        {
+          "key": "2023/24",
+          "range": "Des 2023 \u2013 Nov 2024",
+          "days": 366,
+          "mean": 69.0,
+          "delta": -46.0,
+          "delta_pct": -40.0,
+          "anomaly": -2.0,
+          "total_kwh": 25.3
+        },
+        {
+          "key": "2024/25",
+          "range": "Des 2024 \u2013 Nov 2025",
+          "days": 365,
+          "mean": 72.7,
+          "delta": 3.7,
+          "delta_pct": 5.4,
+          "anomaly": 1.7,
+          "total_kwh": 26.5
+        }
+      ],
+      "Sumatera Utara": [
+        {
+          "key": "2015/16",
+          "range": "Des 2015 \u2013 Nov 2016",
+          "days": 366,
+          "mean": 43.5,
+          "delta": null,
+          "delta_pct": null,
+          "anomaly": 12.2,
+          "total_kwh": 15.9
+        },
+        {
+          "key": "2016/17",
+          "range": "Des 2016 \u2013 Nov 2017",
+          "days": 365,
+          "mean": 40.6,
+          "delta": -2.9,
+          "delta_pct": -6.7,
+          "anomaly": 9.3,
+          "total_kwh": 14.8
+        },
+        {
+          "key": "2017/18",
+          "range": "Des 2017 \u2013 Nov 2018",
+          "days": 365,
+          "mean": 22.9,
+          "delta": -17.8,
+          "delta_pct": -43.7,
+          "anomaly": -8.5,
+          "total_kwh": 8.3
+        },
+        {
+          "key": "2018/19",
+          "range": "Des 2018 \u2013 Nov 2019",
+          "days": 365,
+          "mean": 24.2,
+          "delta": 1.3,
+          "delta_pct": 5.6,
+          "anomaly": -7.2,
+          "total_kwh": 8.8
+        },
+        {
+          "key": "2019/20",
+          "range": "Des 2019 \u2013 Nov 2020",
+          "days": 366,
+          "mean": 27.9,
+          "delta": 3.8,
+          "delta_pct": 15.5,
+          "anomaly": -3.4,
+          "total_kwh": 10.2
+        },
+        {
+          "key": "2020/21",
+          "range": "Des 2020 \u2013 Nov 2021",
+          "days": 365,
+          "mean": 25.7,
+          "delta": -2.2,
+          "delta_pct": -8.0,
+          "anomaly": -5.7,
+          "total_kwh": 9.4
+        },
+        {
+          "key": "2021/22",
+          "range": "Des 2021 \u2013 Nov 2022",
+          "days": 365,
+          "mean": 35.3,
+          "delta": 9.6,
+          "delta_pct": 37.4,
+          "anomaly": 4.0,
+          "total_kwh": 12.9
+        },
+        {
+          "key": "2022/23",
+          "range": "Des 2022 \u2013 Nov 2023",
+          "days": 365,
+          "mean": 25.5,
+          "delta": -9.8,
+          "delta_pct": -27.7,
+          "anomaly": -5.8,
+          "total_kwh": 9.3
+        },
+        {
+          "key": "2023/24",
+          "range": "Des 2023 \u2013 Nov 2024",
+          "days": 366,
+          "mean": 21.3,
+          "delta": -4.3,
+          "delta_pct": -16.7,
+          "anomaly": -10.1,
+          "total_kwh": 7.8
+        },
+        {
+          "key": "2024/25",
+          "range": "Des 2024 \u2013 Nov 2025",
+          "days": 365,
+          "mean": 46.5,
+          "delta": 25.3,
+          "delta_pct": 118.8,
+          "anomaly": 15.2,
+          "total_kwh": 17.0
         }
       ]
     }

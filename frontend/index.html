@@ -80,9 +80,15 @@
       color: #ffffff;
       flex-shrink: 0;
     }
-    .brand img {
+    .brand img.logo-itera {
       height: 34px;
       width: auto;
+      display: block;
+    }
+    .brand img.logo-web {
+      height: 32px;
+      width: 32px;
+      border-radius: 7px;
       display: block;
     }
     .brand-name {
@@ -103,7 +109,10 @@
       gap: 4px;
       align-self: stretch;
       overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
     }
+    .nav::-webkit-scrollbar { display: none; }
     .nav-link {
       display: flex;
       align-items: center;
@@ -535,7 +544,8 @@
   <header class="masthead">
     <div class="masthead-inner">
       <a class="brand" href="index.html">
-        <img src="img/logo-itera.png" alt="Logo ITERA" />
+        <img class="logo-itera" src="img/logo-itera.png" alt="Logo ITERA" />
+        <img class="logo-web" src="favicon.png" alt="Logo Cakrawala Cuaca" />
         <div>
           <div class="brand-name">Cakrawala Cuaca</div>
           <div class="brand-sub" data-i18n="brandSub">Meteorologi &amp; Prediksi</div>

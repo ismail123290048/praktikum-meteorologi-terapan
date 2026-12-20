@@ -4390,12 +4390,11 @@ let ausmiBase = null, ausmiCari = null;
 
 
 
-// ---- Perbandingan Multi-Model Real-Time (Open-Meteo: GFS vs ECMWF vs ICON) ----
+// ---- Perbandingan Multi-Model Real-Time (Open-Meteo: GFS vs ECMWF) ----
 async function loadMultiModelCompare(lat, lon) {
   const models = [
     { key: "gfs", label: "GFS (28km)", id: "gfs_seamless", color: "#38bdf8" },
     { key: "ecmwf", label: "ECMWF (25km)", id: "ecmwf_ifs025", color: "#fbbf24" },
-    { key: "icon", label: "ICON (13km)", id: "icon_seamless", color: "#4ade80" },
   ];
   const results = await Promise.all(
     models.map(async (m) => {

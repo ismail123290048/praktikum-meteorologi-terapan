@@ -923,7 +923,6 @@
 }
 
 /* Masuk bertahap setelah splash terbuka */
-html.cc-anim .intro .kicker,
 html.cc-anim .intro h1,
 html.cc-anim .intro p,
 html.cc-anim .intro .actions,
@@ -935,7 +934,6 @@ html.cc-anim #alerts-board {
               transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
-html.cc-anim.cc-ready .intro .kicker   { opacity: 1; transform: none; transition-delay: 0.04s; }
 html.cc-anim.cc-ready .intro h1        { opacity: 1; transform: none; transition-delay: 0.12s; }
 html.cc-anim.cc-ready .intro p         { opacity: 1; transform: none; transition-delay: 0.20s; }
 html.cc-anim.cc-ready .intro .actions  { opacity: 1; transform: none; transition-delay: 0.28s; }
@@ -993,7 +991,6 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
 @media (prefers-reduced-motion: reduce) {
   #cc-splash { display: none !important; }
   .cc-hero-contours path { animation: none !important; }
-  html.cc-anim .intro .kicker,
   html.cc-anim .intro h1,
   html.cc-anim .intro p,
   html.cc-anim .intro .actions,
@@ -1255,7 +1252,6 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
       </svg>
       <!-- CC_SPLASH_CONTOUR_END -->
       <div>
-        <div class="kicker" data-i18n="heroEyebrow">Praktikum Meteorologi Terapan &middot; ITERA</div>
         <h1 data-i18n="heroTitle">Pemantauan Prakiraan Cuaca &amp; Potensi Energi Angin Indonesia</h1>
         <p data-i18n="heroDesc">
           Menyajikan peta prakiraan numerik <strong>GFS (NOAA)</strong> dan <strong>ECMWF IFS Open Data</strong> untuk wilayah Indonesia, dilengkapi perbandingan langsung Open-Meteo, pemindaian peringatan dini berbasis ambang BMKG, serta klimatologi energi angin 2015&ndash;2025.
@@ -1394,7 +1390,6 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
           navHome: "Beranda",
           navMap: "Peta Cuaca",
           navWind: "Estimasi Energi Angin",
-          heroEyebrow: "Praktikum Meteorologi Terapan &middot; ITERA",
           heroTitle: "Pemantauan Prakiraan Cuaca &amp; Potensi Energi Angin Indonesia",
           heroDesc: "Menyajikan peta prakiraan numerik <strong>GFS (NOAA)</strong> dan <strong>ECMWF IFS Open Data</strong> untuk wilayah Indonesia, dilengkapi perbandingan langsung Open-Meteo, pemindaian peringatan dini berbasis ambang BMKG, serta klimatologi energi angin 2015&ndash;2025.",
           ctaMap: "Buka Peta Cuaca",
@@ -1436,7 +1431,6 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
           navHome: "Home",
           navMap: "Weather Map",
           navWind: "Wind Energy Estimate",
-          heroEyebrow: "Applied Meteorology Practicum &middot; ITERA",
           heroTitle: "Indonesia Weather Forecast &amp; Wind Energy Monitoring",
           heroDesc: "Displays numerical forecast maps from <strong>GFS (NOAA)</strong> and <strong>ECMWF IFS Open Data</strong> across Indonesia, paired with live Open-Meteo point comparison, BMKG-threshold early warnings, and 2015&ndash;2025 wind energy climatology.",
           ctaMap: "Open Weather Map",

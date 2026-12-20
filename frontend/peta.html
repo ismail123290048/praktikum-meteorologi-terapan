@@ -37,7 +37,7 @@
        sendiri oleh ajak.js, jangan ditulis tangan di sini. -->
   <link rel="stylesheet" href="../ajak.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="peta-theme.css?v=20261220-pro1" />
+  <link rel="stylesheet" href="peta-theme.css?v=20261220-dark2" />
 </head>
 <body class="cc-peta">
   
@@ -54,11 +54,9 @@
       <path d="M13 48c12-5 26-5 38 0" fill="none" stroke="#0f2942" stroke-width="3.2" stroke-linecap="round"/>
       <path d="M19 47a15 15 0 0 0 26 0" fill="none" stroke="#0f2942" stroke-width="2.8"/>
       </svg>
-      <div class="cc-mcopy">
-        <div class="cc-mname">Cakrawala Cuaca</div>
-        <div class="cc-msub">Peta Cuaca Interaktif &middot; Prakiraan NOAA/NCEP GFS</div>
-      </div>
+      <span class="cc-mname">Cakrawala Cuaca</span>
     </a>
+    <div id="cc-msearch" aria-label="Pencarian wilayah"></div>
     <nav class="cc-mnav" aria-label="Navigasi utama">
       <a href="index.html">Beranda</a>
       <a href="peta.html" class="active" aria-current="page">Peta Cuaca</a>
@@ -335,7 +333,18 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet-velocity@1.7.0/dist/leaflet-velocity.min.js"></script>
   <script src="sisi.js" defer></script>
-  <script src="app.js?v=20261220-pro1"></script>
+  <script src="app.js?v=20261220-dark2"></script>
 
+  <script id="cc-search-mover">
+    (function () {
+      var move = function () {
+        var slot = document.getElementById("cc-msearch");
+        var sw = document.querySelector("#stage .search-wrap");
+        if (slot && sw && sw.parentNode !== slot) slot.appendChild(sw);
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", move);
+      else move();
+    })();
+  </script>
 </body>
 </html>

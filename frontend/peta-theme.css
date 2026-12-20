@@ -988,3 +988,26 @@ body.cc-peta #stage #pt-reopen .material-symbols-outlined {
     border-radius: 12px 12px 0 0 !important;
   }
 }
+
+/* === CC_POLISH_DARK2_START === */
+body.cc-peta #stage .rel--kiri {
+  width: 202px !important;
+}
+body.cc-peta #stage .legend-cell {
+  width: auto !important;
+  min-width: 26px !important;
+  padding: 0 3.5px !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+#cc-point-card {
+  padding: 13px 15px 18px !important;
+}
+.cc-pt-row {
+  padding: 6.5px 0 !important;
+}
+.cc-pt-sechead {
+  margin-top: 14px !important;
+  margin-bottom: 6px !important;
+}
+/* === CC_POLISH_DARK2_END === */

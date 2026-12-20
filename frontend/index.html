@@ -223,29 +223,226 @@
     }
     .btn-secondary:hover { background: rgba(56, 189, 248, 0.14); }
 
-    /* Stats strip */
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 34px;
-    }
-    .stat-card {
+    /* Panel Peringatan Potensi Bencana Nasional */
+    .alerts-board {
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      text-align: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 36px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34);
     }
-    .stat-val {
-      font-size: 20px;
+    .alerts-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .alerts-title {
+      font-size: 16px;
       font-weight: 800;
-      color: var(--cyan);
+      letter-spacing: 0.02em;
+      color: var(--text);
     }
-    .stat-lbl {
-      font-size: 11.5px;
+    .alerts-sub {
+      font-size: 12px;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 2px;
+    }
+    .alerts-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .sum-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .sum-awas { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .sum-siaga { background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.45); color: #fdba74; }
+    .sum-waspada { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fde68a; }
+    .sum-aman { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.35); color: #6ee7b7; }
+
+    .alerts-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip-btn {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(7, 14, 27, 0.55);
+      color: var(--soft);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .chip-btn:hover { border-color: var(--cyan); color: var(--text); }
+    .chip-btn.active { background: var(--sky); border-color: var(--sky); color: #0b1220; }
+
+    .alerts-right-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .alerts-search {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(7, 14, 27, 0.72);
+      color: var(--text);
+      min-width: 195px;
+      outline: none;
+    }
+    .alerts-search:focus { border-color: var(--cyan); }
+    .alerts-search::placeholder { color: #64748b; }
+
+    .alerts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+    .alert-card {
+      border-radius: 11px;
+      padding: 13px 15px;
+      background: rgba(7, 14, 27, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-left: 4px solid #64748b;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .alert-card.lv-AWAS { border-left-color: #ef4444; background: linear-gradient(90deg, rgba(239, 68, 68, 0.12), rgba(7, 14, 27, 0.78) 45%); }
+    .alert-card.lv-SIAGA { border-left-color: #f97316; background: linear-gradient(90deg, rgba(249, 115, 22, 0.11), rgba(7, 14, 27, 0.78) 45%); }
+    .alert-card.lv-WASPADA { border-left-color: #f59e0b; background: linear-gradient(90deg, rgba(245, 158, 11, 0.10), rgba(7, 14, 27, 0.78) 45%); }
+
+    .ac-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ac-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .ac-lv {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: #fff;
+    }
+    .ac-lv.AWAS { background: #dc2626; }
+    .ac-lv.SIAGA { background: #ea580c; }
+    .ac-lv.WASPADA { background: #d97706; color: #0b1220; }
+    .ac-model {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .ac-msg {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .ac-impact {
+      font-size: 12px;
+      color: var(--soft);
+      font-weight: 300;
+      line-height: 1.45;
+    }
+    .ac-impact strong { color: var(--text); font-weight: 600; }
+    .ac-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .ac-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+    .hz-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--soft);
+    }
+    .ac-link {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .ac-link:hover { text-decoration: underline; }
+
+    .alerts-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 26px 16px;
+      border-radius: 10px;
+      background: rgba(7, 14, 27, 0.52);
+      border: 1px dashed rgba(148, 163, 184, 0.28);
+      font-size: 13px;
+      color: var(--soft);
+    }
+    .alerts-more-wrap {
+      text-align: center;
+      margin-top: 14px;
+    }
+    .btn-more {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(14, 165, 233, 0.12);
+      color: var(--cyan);
+      cursor: pointer;
+    }
+    .btn-more:hover { background: rgba(14, 165, 233, 0.24); }
+    .alerts-note {
+      margin-top: 12px;
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
     }
 
     /* Feature Grid */
@@ -359,7 +556,9 @@
         width: 100%;
         justify-content: flex-start;
       }
-      .stats { grid-template-columns: repeat(2, 1fr); }
+      .alerts-grid { grid-template-columns: 1fr; }
+      .alerts-search { min-width: 100%; }
+      .alerts-right-ctrl { width: 100%; }
       .grid-3 { grid-template-columns: 1fr; }
       .container { padding: 30px 16px 48px; }
     }
@@ -400,22 +599,44 @@
       </div>
     </section>
 
-    <section class="stats" aria-label="Ringkasan sistem">
-      <div class="stat-card">
-        <div class="stat-val">2 Model</div>
-        <div class="stat-lbl" data-i18n="stat1">GFS &amp; ECMWF IFS (0,25°)</div>
+    <section class="alerts-board" id="alerts-board" aria-label="Peringatan potensi bencana Indonesia">
+      <div class="alerts-head">
+        <div>
+          <div class="alerts-title" id="al-title">Peringatan Dini &amp; Potensi Bencana Indonesia</div>
+          <div class="alerts-sub" id="al-sub">Memuat pemindaian 514 kabupaten/kota dari prediksi GFS &amp; ECMWF IFS...</div>
+        </div>
+        <div class="alerts-badges" id="al-badges"></div>
       </div>
-      <div class="stat-card">
-        <div class="stat-val">10 Layer</div>
-        <div class="stat-lbl" data-i18n="stat2">Parameter Peta (8 di ECMWF)</div>
+
+      <div class="alerts-controls">
+        <div class="chip-group" id="al-haz-filters" role="group" aria-label="Filter jenis potensi bencana">
+          <button type="button" class="chip-btn active" data-haz="all" id="hz-all">Semua</button>
+          <button type="button" class="chip-btn" data-haz="banjir" id="hz-banjir">Banjir</button>
+          <button type="button" class="chip-btn" data-haz="longsor" id="hz-longsor">Longsor</button>
+          <button type="button" class="chip-btn" data-haz="angin" id="hz-angin">Angin Kencang</button>
+          <button type="button" class="chip-btn" data-haz="petir" id="hz-petir">Badai Petir</button>
+        </div>
+
+        <div class="alerts-right-ctrl">
+          <div class="chip-group" id="al-mod-filters" role="group" aria-label="Filter model">
+            <button type="button" class="chip-btn active" data-mod="all" id="md-all">GFS + ECMWF</button>
+            <button type="button" class="chip-btn" data-mod="gfs">GFS</button>
+            <button type="button" class="chip-btn" data-mod="ecmwf">ECMWF</button>
+          </div>
+          <input type="search" class="alerts-search" id="al-search" placeholder="Cari kota / kabupaten..." aria-label="Cari wilayah" />
+        </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-val">10 Tahun</div>
-        <div class="stat-lbl" data-i18n="stat3">ERA5-Land (2015–2025)</div>
+
+      <div class="alerts-grid" id="al-grid">
+        <div class="alerts-empty">Memuat data peringatan dini...</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-val">Otomatis</div>
-        <div class="stat-lbl" data-i18n="stat4">Pembaruan via GitHub Actions</div>
+
+      <div class="alerts-more-wrap" id="al-more-wrap" hidden>
+        <button type="button" class="btn-more" id="al-more-btn">Tampilkan semua</button>
+      </div>
+
+      <div class="alerts-note" id="al-note">
+        Berbasis ambang prakiraan cuaca BMKG pada data model numerik (GFS &amp; ECMWF IFS). Potensi dampak seperti banjir dan longsor turut dipengaruhi kondisi lokal (topografi, drainase, kejenuhan tanah).
       </div>
     </section>
 
@@ -578,6 +799,305 @@
       var saved = "id";
       try { saved = localStorage.getItem("cc_home_lang") || "id"; } catch (e) {}
       applyLang(saved);
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var payload = null;
+      var activeHaz = "all";
+      var activeMod = "all";
+      var query = "";
+      var showAll = false;
+      var DEFAULT_LIMIT = 8;
+
+      function getLang() {
+        return document.documentElement.lang === "en" ? "en" : "id";
+      }
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function fmtNum(n, lang) {
+        var s = Number(n).toFixed(n >= 100 ? 0 : 1);
+        return lang === "id" ? s.replace(".", ",") : s;
+      }
+
+      var HZ_LABEL = {
+        id: { banjir: "Banjir / Genangan", longsor: "Risiko Longsor", angin: "Angin Kencang", petir: "Badai Petir" },
+        en: { banjir: "Flood / Inundation", longsor: "Landslide Risk", angin: "Strong Winds", petir: "Thunderstorm" }
+      };
+
+      function buildText(a, lang) {
+        var jam = a.jam_wib || "";
+        var reg = a.region;
+        var val = fmtNum(a.value, lang);
+        var modelTag = a.model === "ecmwf" ? "ECMWF IFS" : "GFS";
+        var rateNote = a.rate_1h != null
+          ? (lang === "id"
+              ? " (rata-rata " + fmtNum(a.rate_1h, lang) + " mm/jam)"
+              : " (avg " + fmtNum(a.rate_1h, lang) + " mm/hr)")
+          : "";
+
+        if (lang === "en") {
+          var mapEn = {
+            hujan_ekstrem: [
+              a.level + " • " + jam + " — Extreme Rain in " + reg,
+              "Forecast <strong>" + val + " " + a.unit + "</strong>" + rateNote + " (" + modelTag + "). Risk of <strong>flash flooding, widespread inundation</strong>, and <strong>landslides</strong> on steep terrain."
+            ],
+            hujan_sangat_lebat: [
+              a.level + " • " + jam + " — Very Heavy Rain in " + reg,
+              "Forecast <strong>" + val + " " + a.unit + "</strong>" + rateNote + " (" + modelTag + "). Potential for <strong>flooding and localized inundation</strong>; watch sloped areas for landslides."
+            ],
+            hujan_lebat: [
+              a.level + " • " + jam + " — Heavy Rain in " + reg,
+              "Forecast <strong>" + val + " " + a.unit + "</strong>" + rateNote + " (" + modelTag + "). Potential for <strong>localized flooding/ponding</strong> and reduced visibility."
+            ],
+            hujan_harian_ekstrem: [
+              a.level + " • Extreme 24h Rain in " + reg,
+              "Daily accumulation <strong>" + val + " " + a.unit + "</strong> (" + modelTag + "). Elevated risk of <strong>river flooding, flash floods</strong>, and <strong>landslides</strong>."
+            ],
+            hujan_harian_sangat_lebat: [
+              a.level + " • Very Heavy 24h Rain in " + reg,
+              "Daily accumulation <strong>" + val + " " + a.unit + "</strong> (" + modelTag + "). Potential for <strong>flooding</strong> and slope instability."
+            ],
+            hujan_harian_lebat: [
+              a.level + " • Heavy 24h Rain in " + reg,
+              "Daily accumulation <strong>" + val + " " + a.unit + "</strong> (" + modelTag + "). Potential for <strong>localized flooding/ponding</strong>."
+            ],
+            angin_sangat_kencang: [
+              a.level + " • " + jam + " — Damaging Winds in " + reg,
+              "Surface wind <strong>" + val + " m/s</strong> (" + fmtNum(a.knots || 0, lang) + " kt, " + modelTag + "). Risk of <strong>fallen trees, roof damage</strong>, and high coastal waves."
+            ],
+            angin_kencang: [
+              a.level + " • " + jam + " — Strong Winds in " + reg,
+              "Surface wind <strong>" + val + " m/s</strong> (" + fmtNum(a.knots || 0, lang) + " kt, " + modelTag + "). Watch for <strong>falling branches/trees</strong> and rough sea conditions."
+            ],
+            badai_petir: [
+              a.level + " • " + jam + " — Thunderstorm Potential in " + reg,
+              "High convective energy (CAPE <strong>" + val + " J/kg</strong>, " + modelTag + "). Potential for <strong>lightning, gusts, and brief heavy downpours</strong>."
+            ]
+          };
+          return mapEn[a.phenomenon] || [a.level + " • " + reg, val + " " + a.unit + " (" + modelTag + ")"];
+        }
+
+        var mapId = {
+          hujan_ekstrem: [
+            a.level + " • Jam " + jam + " — Hujan Ekstrem di " + reg,
+            "Diprakirakan hujan <strong>" + val + " " + a.unit + "</strong>" + rateNote + " (" + modelTag + "). Potensi <strong>banjir bandang &amp; genangan luas</strong>, serta risiko <strong>tanah longsor</strong> di wilayah berlereng."
+          ],
+          hujan_sangat_lebat: [
+            a.level + " • Jam " + jam + " — Hujan Sangat Lebat di " + reg,
+            "Diprakirakan hujan <strong>" + val + " " + a.unit + "</strong>" + rateNote + " (" + modelTag + "). Potensi <strong>banjir dan genangan</strong>; waspada <strong>longsor</strong> di area perbukitan."
+          ],
+          hujan_lebat: [
+            a.level + " • Jam " + jam + " — Hujan Lebat di " + reg,
+            "Diprakirakan hujan <strong>" + val + " " + a.unit + "</strong>" + rateNote + " (" + modelTag + "). Potensi <strong>genangan / banjir lokal</strong> dan jalan licin."
+          ],
+          hujan_harian_ekstrem: [
+            a.level + " • Hujan Harian Ekstrem di " + reg,
+            "Akumulasi 24 jam <strong>" + val + " " + a.unit + "</strong> (" + modelTag + "). Risiko tinggi <strong>banjir besar, banjir bandang</strong>, dan <strong>tanah longsor</strong>."
+          ],
+          hujan_harian_sangat_lebat: [
+            a.level + " • Hujan Harian Sangat Lebat di " + reg,
+            "Akumulasi 24 jam <strong>" + val + " " + a.unit + "</strong> (" + modelTag + "). Potensi <strong>banjir</strong> dan tanah labil di lereng."
+          ],
+          hujan_harian_lebat: [
+            a.level + " • Hujan Harian Lebat di " + reg,
+            "Akumulasi 24 jam <strong>" + val + " " + a.unit + "</strong> (" + modelTag + "). Potensi <strong>genangan / banjir lokal</strong>."
+          ],
+          angin_sangat_kencang: [
+            a.level + " • Jam " + jam + " — Angin Sangat Kencang di " + reg,
+            "Kecepatan angin <strong>" + val + " m/s</strong> (" + fmtNum(a.knots || 0, lang) + " kt, " + modelTag + "). Risiko <strong>pohon tumbang, kerusakan atap</strong>, dan gelombang tinggi di pesisir."
+          ],
+          angin_kencang: [
+            a.level + " • Jam " + jam + " — Angin Kencang di " + reg,
+            "Kecepatan angin <strong>" + val + " m/s</strong> (" + fmtNum(a.knots || 0, lang) + " kt, " + modelTag + "). Waspada <strong>dahan/pohon tumbang</strong> dan gangguan pelayaran."
+          ],
+          badai_petir: [
+            a.level + " • Jam " + jam + " — Potensi Badai Petir di " + reg,
+            "Energi konvektif tinggi (CAPE <strong>" + val + " J/kg</strong>, " + modelTag + "). Potensi <strong>petir, angin kencang sesaat, dan hujan deras lokal</strong>."
+          ]
+        };
+        return mapId[a.phenomenon] || [a.level + " • " + reg, val + " " + a.unit + " (" + modelTag + ")"];
+      }
+
+      function setStaticLabels(lang) {
+        var t = document.getElementById("al-title");
+        var note = document.getElementById("al-note");
+        var search = document.getElementById("al-search");
+        if (t) t.textContent = lang === "en"
+          ? "Early Warnings & Disaster Potential Across Indonesia"
+          : "Peringatan Dini & Potensi Bencana Indonesia";
+        if (note) note.textContent = lang === "en"
+          ? "Based on BMKG-aligned numerical forecast thresholds (GFS & ECMWF IFS). Actual flood and landslide impacts also depend on local terrain, drainage, and soil saturation."
+          : "Berbasis ambang prakiraan cuaca BMKG pada data model numerik (GFS & ECMWF IFS). Potensi dampak seperti banjir dan longsor turut dipengaruhi kondisi lokal (topografi, drainase, kejenuhan tanah).";
+        if (search) search.placeholder = lang === "en" ? "Search city / regency..." : "Cari kota / kabupaten...";
+
+        var labels = lang === "en"
+          ? { "hz-all": "All", "hz-banjir": "Flood", "hz-longsor": "Landslide", "hz-angin": "Strong Wind", "hz-petir": "Thunderstorm", "md-all": "GFS + ECMWF" }
+          : { "hz-all": "Semua", "hz-banjir": "Banjir", "hz-longsor": "Longsor", "hz-angin": "Angin Kencang", "hz-petir": "Badai Petir", "md-all": "GFS + ECMWF" };
+        Object.keys(labels).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = labels[id];
+        });
+      }
+
+      function render() {
+        var lang = getLang();
+        setStaticLabels(lang);
+
+        var sub = document.getElementById("al-sub");
+        var badges = document.getElementById("al-badges");
+        var grid = document.getElementById("al-grid");
+        var moreWrap = document.getElementById("al-more-wrap");
+        var moreBtn = document.getElementById("al-more-btn");
+        if (!grid) return;
+
+        if (!payload) {
+          if (sub) sub.textContent = lang === "en"
+            ? "Waiting for alerts.json from GitHub Actions pipeline."
+            : "Menunggu file alerts.json dari pembaruan pipeline GitHub Actions.";
+          if (badges) badges.innerHTML = "";
+          grid.innerHTML = "<div class='alerts-empty'>" + (lang === "en"
+            ? "Disaster-potential summary has not been generated yet. Run the <strong>Perbarui data</strong> workflow in GitHub Actions, or open <a href='peta.html' style='color:#38bdf8;'>Weather Map</a>."
+            : "Ringkasan potensi bencana belum terbentuk. Jalankan workflow <strong>Perbarui data</strong> di GitHub Actions, atau buka <a href='peta.html' style='color:#38bdf8;'>Peta Cuaca</a>.") + "</div>";
+          if (moreWrap) moreWrap.hidden = true;
+          return;
+        }
+
+        var s = payload.summary || {};
+        var totalReg = payload.total_regions || 514;
+        var gRun = (payload.models && payload.models.gfs && payload.models.gfs.run_time) || "";
+        var eRun = (payload.models && payload.models.ecmwf && payload.models.ecmwf.run_time) || "";
+        var runInfo = gRun || eRun;
+        var runText = "";
+        if (runInfo) {
+          try {
+            runText = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", {
+              day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta"
+            }).format(new Date(runInfo)).replace(".", ":") + " WIB";
+          } catch (e) { runText = runInfo; }
+        }
+        if (sub) {
+          sub.textContent = lang === "en"
+            ? "Scanning " + totalReg + " cities/regencies • Model run: " + (runText || "latest")
+            : "Memindai " + totalReg + " kota/kabupaten • Run model: " + (runText || "terbaru");
+        }
+        if (badges) {
+          badges.innerHTML =
+            "<span class='sum-pill sum-awas'>AWAS: " + (s.awas || 0) + "</span>" +
+            "<span class='sum-pill sum-siaga'>SIAGA: " + (s.siaga || 0) + "</span>" +
+            "<span class='sum-pill sum-waspada'>WASPADA: " + (s.waspada || 0) + "</span>" +
+            "<span class='sum-pill sum-aman'>" + (lang === "en" ? "Safe: " : "Aman: ") + (s.safe_regions != null ? s.safe_regions : totalReg) + "</span>";
+        }
+
+        var q = query.trim().toLowerCase();
+        var filtered = (payload.alerts || []).filter(function (a) {
+          if (activeMod !== "all" && a.model !== activeMod) return false;
+          if (activeHaz !== "all" && (a.hazards || []).indexOf(activeHaz) === -1) return false;
+          if (q && String(a.region || "").toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML = "<div class='alerts-empty'>" + (lang === "en"
+            ? "No active warnings match this filter across Indonesia."
+            : "Tidak ada peringatan potensi bencana yang cocok dengan filter ini di seluruh Indonesia.") + "</div>";
+          if (moreWrap) moreWrap.hidden = true;
+          return;
+        }
+
+        var list = showAll ? filtered : filtered.slice(0, DEFAULT_LIMIT);
+        grid.innerHTML = list.map(function (a) {
+          var txt = buildText(a, lang);
+          var tags = (a.hazards || []).map(function (hz) {
+            return "<span class='hz-tag'>" + esc((HZ_LABEL[lang] && HZ_LABEL[lang][hz]) || hz) + "</span>";
+          }).join("");
+          var modLabel = a.model === "ecmwf" ? "ECMWF" : "GFS";
+          return (
+            "<article class='alert-card lv-" + esc(a.level) + "'>" +
+              "<div class='ac-top'>" +
+                "<div class='ac-meta'>" +
+                  "<span class='ac-lv " + esc(a.level) + "'>" + esc(a.level) + "</span>" +
+                  "<span>" + esc(a.time_wib) + "</span>" +
+                "</div>" +
+                "<span class='ac-model'>" + esc(modLabel) + "</span>" +
+              "</div>" +
+              "<div class='ac-msg'>" + esc(txt[0]) + "</div>" +
+              "<div class='ac-impact'>" + txt[1] + "</div>" +
+              "<div class='ac-foot'>" +
+                "<div class='ac-tags'>" + tags + "</div>" +
+                "<a class='ac-link' href='" + esc(a.map_url) + "'>" + (lang === "en" ? "View on Map &rarr;" : "Lihat di Peta &rarr;") + "</a>" +
+              "</div>" +
+            "</article>"
+          );
+        }).join("");
+
+        if (moreWrap && moreBtn) {
+          if (filtered.length > DEFAULT_LIMIT) {
+            moreWrap.hidden = false;
+            moreBtn.textContent = showAll
+              ? (lang === "en" ? "Show fewer" : "Ringkas tampilan")
+              : (lang === "en" ? "Show all (" + filtered.length + ")" : "Tampilkan semua (" + filtered.length + ")");
+          } else {
+            moreWrap.hidden = true;
+          }
+        }
+      }
+
+      document.querySelectorAll("#al-haz-filters .chip-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#al-haz-filters .chip-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          activeHaz = btn.getAttribute("data-haz");
+          showAll = false;
+          render();
+        });
+      });
+
+      document.querySelectorAll("#al-mod-filters .chip-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#al-mod-filters .chip-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          activeMod = btn.getAttribute("data-mod");
+          showAll = false;
+          render();
+        });
+      });
+
+      var searchEl = document.getElementById("al-search");
+      if (searchEl) {
+        searchEl.addEventListener("input", function () {
+          query = searchEl.value || "";
+          showAll = false;
+          render();
+        });
+      }
+
+      var moreBtn = document.getElementById("al-more-btn");
+      if (moreBtn) {
+        moreBtn.addEventListener("click", function () {
+          showAll = !showAll;
+          render();
+        });
+      }
+
+      document.querySelectorAll(".lang-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setTimeout(render, 0);
+        });
+      });
+
+      fetch("data/output/alerts.json", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { payload = d; render(); })
+        .catch(function () { payload = null; render(); });
     })();
   </script>
 </body>

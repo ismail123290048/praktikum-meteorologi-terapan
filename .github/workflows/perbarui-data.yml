@@ -64,6 +64,10 @@ jobs:
 
       # Yang diunggah SELURUH folder frontend, sebab di dalamnya sudah ada
       # data/output hasil langkah di atas.
+      - name: Susun peringatan potensi bencana (alerts.json)
+        continue-on-error: true
+        run: python -m backend.pipeline.alerts
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend

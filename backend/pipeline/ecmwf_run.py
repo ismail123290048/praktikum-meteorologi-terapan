@@ -290,6 +290,11 @@ def render_grib(grib_path: Path, used_source: str) -> dict:
             }
             (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
             layers["wind_surface"]["frames"].append(meta)
+            try:
+                from .alerts import catat_sampel_angin
+                catat_sampel_angin("ecmwf", run_dt, valid_dt, u, v, kisi["bounds"])
+            except Exception as _e:
+                print(f"  ! gagal catat sampel angin ECMWF: {_e}")
 
         # 2. SUHU (2t: Kelvin -> Celsius)
         if "2t" in d:
@@ -330,6 +335,11 @@ def render_grib(grib_path: Path, used_source: str) -> dict:
             }
             (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
             layers["rain_surface"]["frames"].append(meta)
+            try:
+                from .alerts import catat_sampel_skalar
+                catat_sampel_skalar("ecmwf", "rain_surface", run_dt, valid_dt, rain_rate, kisi["bounds"], scale=3.0)
+            except Exception as _e:
+                print(f"  ! gagal catat sampel hujan ECMWF: {_e}")
 
         # 4. TEKANAN (msl: Pa -> hPa)
         if "msl" in d:
@@ -423,6 +433,11 @@ def render_grib(grib_path: Path, used_source: str) -> dict:
             }
             (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
             layers["storm_potential"]["frames"].append(meta)
+            try:
+                from .alerts import catat_sampel_skalar
+                catat_sampel_skalar("ecmwf", "storm_potential", run_dt, valid_dt, cape_val, kisi["bounds"])
+            except Exception as _e:
+                print(f"  ! gagal catat sampel CAPE ECMWF: {_e}")
 
         # 8. POTENSI ANGIN (turunan 10u/10v, Turbin DIMON DM-1500, daratan saja)
         if "10u" in d and "10v" in d:

@@ -2191,21 +2191,27 @@ async function openPointForecast(lat, lon, customName = null) {
 
   const card = ensureForecastCard();
   card.style.display = "block";
+  document.body.classList.add("cc-pt-open");
   const waktuText = $("valid-time")?.textContent || "Prakiraan Aktif";
   const targetValidTime = frames?.[current]?.valid_time || null;
 
   card.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+    <div class="cc-pt-head">
       <div>
-        <div style="font-size:10px;letter-spacing:0.1em;color:#38bdf8;font-weight:700;text-transform:uppercase;">Prediksi Cuaca &amp; Energi (DM-1500)</div>
-        <div style="font-size:15px;font-weight:700;color:#ffffff;">${escHtml(daerahNama)}</div>
-        <div style="font-size:11px;color:#94a3b8;">Lat: ${lat.toFixed(4)}° | Lon: ${lon.toFixed(4)}°</div>
+        <div class="cc-pt-eyebrow">Prediksi Cuaca Wilayah</div>
+        <div class="cc-pt-title">${escHtml(daerahNama)}</div>
+        <div class="cc-pt-meta">Lat ${lat.toFixed(4)}° &middot; Lon ${lon.toFixed(4)}°</div>
       </div>
-      <button id="cc-pt-close" title="Tutup" style="background:rgba(255,255,255,0.1);border:none;color:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:15px;">&times;</button>
+      <button id="cc-pt-close" class="cc-pt-close" title="Tutup panel">&times;</button>
     </div>
-    <div style="color:#94a3b8;font-size:12px;">Menghitung nilai parameter &amp; kurva daya turbin DM-1500...</div>
+    <div class="cc-pt-loading">Menghitung nilai parameter &amp; kurva daya turbin DM-1500...</div>
   `;
-  $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; const hp = $("cc-hourly-panel"); if (hp) hp.style.display = "none"; });
+  $("cc-pt-close")?.addEventListener("click", () => {
+    card.style.display = "none";
+    document.body.classList.remove("cc-pt-open");
+    const hp = $("cc-hourly-panel");
+    if (hp) hp.style.display = "none";
+  });
 
   // 1. Ambil data kecepatan & arah angin pada jam aktif + estimasi energi 24 jam (Pers. 3.1 - 3.8)
   let windInfo = null;
@@ -2304,55 +2310,69 @@ async function openPointForecast(lat, lon, customName = null) {
   }
 
   const alertHtml = alerts.length
-    ? alerts.map(a => `<div style="margin-top:5px;padding:6px 8px;border-radius:6px;background:${a.lv}22;border-left:3px solid ${a.lv};font-size:11px;line-height:1.4;color:#f8fafc;">${a.txt}</div>`).join("")
-    : `<div style="margin-top:5px;padding:6px 8px;border-radius:6px;background:rgba(34,197,94,0.14);border-left:3px solid #22c55e;font-size:11px;color:#bbf7d0;">Tidak ada peringatan dini Hujan Lebat/Ekstrem maupun Angin Kencang (BMKG) di <b>${escHtml(daerahNama)}</b> pada jam aktif &amp; prakiraan angin terdekat.</div>`;
+    ? alerts.map((a) => {
+        const cls = a.lv === "#ef4444" ? "is-red" : a.lv === "#f97316" ? "is-orange" : "";
+        return `<div class="cc-pt-alert ${cls}">${a.txt}</div>`;
+      }).join("")
+    : `<div class="cc-pt-alert-safe">Tidak ada peringatan dini Hujan Lebat/Ekstrem maupun Angin Kencang (BMKG) di <b>${escHtml(daerahNama)}</b> pada jam aktif &amp; prakiraan angin terdekat.</div>`;
 
   card.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid rgba(148,163,184,0.2);padding-bottom:8px;margin-bottom:10px;">
+    <div class="cc-pt-head">
       <div>
-        <div style="font-size:10px;letter-spacing:0.1em;color:#38bdf8;font-weight:700;text-transform:uppercase;">Prediksi Cuaca Wilayah</div>
-        <div style="font-size:15px;font-weight:700;color:#ffffff;">${escHtml(daerahNama)}</div>
-        <div style="font-size:11px;color:#94a3b8;">Lat: ${lat.toFixed(4)}° | Lon: ${lon.toFixed(4)}°</div>
-        <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Waktu: <strong>${escHtml(waktuText)}</strong></div>
+        <div class="cc-pt-eyebrow">Prediksi Cuaca Wilayah</div>
+        <div class="cc-pt-title">${escHtml(daerahNama)}</div>
+        <div class="cc-pt-meta">Lat ${lat.toFixed(4)}° &middot; Lon ${lon.toFixed(4)}°</div>
+        <div class="cc-pt-time">Waktu: <strong>${escHtml(waktuText)}</strong></div>
       </div>
-      <button id="cc-pt-close" title="Tutup" style="background:rgba(255,255,255,0.12);border:none;color:#fff;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:16px;line-height:1;">&times;</button>
+      <button id="cc-pt-close" class="cc-pt-close" title="Tutup panel">&times;</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-      <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #38bdf8;">
-        <div style="font-size:10px;color:#94a3b8;">KECEPATAN ANGIN (V₁₀)</div>
-        <div style="font-size:14px;font-weight:700;color:#fff;">${windInfo ? windInfo.speedMs.toFixed(2) + " m/s" : "—"}</div>
-        <div style="font-size:11px;color:#cbd5e1;">${windInfo ? windInfo.speedKt.toFixed(1) + " kt &bull; " + windInfo.arah + " (" + Math.round(windInfo.dirFrom) + "°)" : ""}</div>
+    <div class="cc-pt-grid">
+      <div class="cc-pt-tile is-wind">
+        <div class="cc-pt-k">Kecepatan Angin (V₁₀)</div>
+        <div class="cc-pt-v">${windInfo ? windInfo.speedMs.toFixed(2) + " m/s" : "—"}</div>
+        <div class="cc-pt-sub">${windInfo ? windInfo.speedKt.toFixed(1) + " kt &bull; " + windInfo.arah + " (" + Math.round(windInfo.dirFrom) + "°)" : "—"}</div>
       </div>
-      <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #f59e0b;">
-        <div style="font-size:10px;color:#94a3b8;">DAYA TURBIN (DM-1500)</div>
-        <div style="font-size:14px;font-weight:700;color:#fbbf24;">${windInfo ? windInfo.pOut.toFixed(1) + " W" : "—"}</div>
-        <div style="font-size:10.5px;color:#cbd5e1;">${statusTurbin}</div>
+      <div class="cc-pt-tile is-power">
+        <div class="cc-pt-k">Daya Turbin (DM-1500)</div>
+        <div class="cc-pt-v">${windInfo ? windInfo.pOut.toFixed(1) + " W" : "—"}</div>
+        <div class="cc-pt-sub">${statusTurbin}</div>
       </div>
-      <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #22c55e;">
-        <div style="font-size:10px;color:#94a3b8;">CURAH HUJAN (3 JAM)</div>
-        <div style="font-size:13px;font-weight:700;color:#fff;">${rainVal ? escHtml(rainVal.label + " " + rainVal.unit) : "—"}</div>
-        <div style="font-size:11px;color:#cbd5e1;">Tekanan: ${pressVal ? escHtml(pressVal.label + " hPa") : "—"}</div>
+      <div class="cc-pt-tile is-rain">
+        <div class="cc-pt-k">Curah Hujan (3 jam)</div>
+        <div class="cc-pt-v">${rainVal ? escHtml(rainVal.label + " " + rainVal.unit) : "—"}</div>
+        <div class="cc-pt-sub">Tekanan: ${pressVal ? escHtml(pressVal.label + " hPa") : "—"}</div>
       </div>
-      <div style="background:rgba(30,41,59,0.85);padding:8px 10px;border-radius:8px;border-left:3px solid #ef4444;">
-        <div style="font-size:10px;color:#94a3b8;">SUHU &amp; KELEMBAPAN</div>
-        <div style="font-size:13px;font-weight:700;color:#fff;">${tempVal ? escHtml(tempVal.label + " °C") : "—"}</div>
-        <div style="font-size:11px;color:#cbd5e1;">RH: ${rhVal ? escHtml(rhVal.label + " %") : "—"}</div>
+      <div class="cc-pt-tile is-temp">
+        <div class="cc-pt-k">Suhu &amp; Kelembapan</div>
+        <div class="cc-pt-v">${tempVal ? escHtml(tempVal.label + " °C") : "—"}</div>
+        <div class="cc-pt-sub">RH: ${rhVal ? escHtml(rhVal.label + " %") : "—"}</div>
       </div>
     </div>
 
-    <div style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:7px 10px;font-size:12px;">
-      <span style="color:#94a3b8;">Layer Aktif (${escHtml(activeLabel)}):</span>
-      <strong style="color:#38bdf8;margin-left:4px;">${activeVal ? escHtml(activeVal.label + " " + activeVal.unit) : "—"}</strong>
+    <div class="cc-pt-active">
+      <span>Layer Aktif (${escHtml(activeLabel)})</span>
+      <strong>${activeVal ? escHtml(activeVal.label + " " + activeVal.unit) : "—"}</strong>
     </div>
-    <div style="margin-top:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:8px 10px;">
-      <div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PERINGATAN DINI CUACA (KRITERIA BMKG)</div>
+
+    <div class="cc-pt-sec">
+      <div class="cc-pt-sec-title">Peringatan Dini Cuaca (Kriteria BMKG)</div>
       ${alertHtml}
     </div>
-    <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:7px 10px;"><span style="font-size:10px;color:#cbd5e1;font-weight:700;letter-spacing:0.05em;">PRAKIRAAN PER JAM (24 JAM)</span><button type="button" id="cc-hourly-toggle" style="border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.18);color:#7dd3fc;font-family:inherit;font-size:10px;font-weight:700;padding:3px 9px;border-radius:6px;cursor:pointer;white-space:nowrap;">Tutup Panel</button></div>
-    <div id="cc-multimodel-box" style="margin-top:8px;font-size:10.5px;color:#94a3b8;">Memuat perbandingan GFS vs ECMWF vs ICON...</div>
+
+    <div class="cc-pt-hourly-bar">
+      <span>Prakiraan per Jam (24 Jam)</span>
+      <button type="button" id="cc-hourly-toggle" class="cc-pt-toggle-btn">Tutup Panel</button>
+    </div>
+
+    <div id="cc-multimodel-box" class="cc-mm-loading">Memuat perbandingan GFS vs ECMWF...</div>
   `;
-  $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; const hp = $("cc-hourly-panel"); if (hp) hp.style.display = "none"; });
+  $("cc-pt-close")?.addEventListener("click", () => {
+    card.style.display = "none";
+    document.body.classList.remove("cc-pt-open");
+    const hp = $("cc-hourly-panel");
+    if (hp) hp.style.display = "none";
+  });
   loadHourlyForecast(lat, lon, daerahNama, card);
   $("cc-hourly-toggle")?.addEventListener("click", () => {
     const hp = $("cc-hourly-panel");
@@ -4427,33 +4447,35 @@ function wmoToConditionId(code, rainMm, windMs) {
   return { label: "Cerah", lv: "#fbbf24" };
 }
 
+function _ccCondColorLight(label) {
+  const s = String(label || "").toLowerCase();
+  if (s.includes("badai") || s.includes("petir") || s.includes("ekstrem") || s.includes("sangat lebat")) return "#be123c";
+  if (s.includes("lebat") || s.includes("kencang")) return "#c2410c";
+  if (s.includes("hujan") || s.includes("gerimis")) return "#0369a1";
+  if (s.includes("cerah")) return "#b45309";
+  return "#475569";
+}
+
 function ensureHourlyPanel() {
   let panel = $("cc-hourly-panel");
   if (panel) return panel;
   panel = document.createElement("aside");
   panel.id = "cc-hourly-panel";
   panel.setAttribute("aria-label", "Prakiraan Cuaca Per Jam");
-  panel.style.cssText = [
-    "position:fixed",
-    "z-index:1250",
-    "display:none",
-    "background:rgba(13,22,38,0.92)",
-    "backdrop-filter:blur(12px)",
-    "-webkit-backdrop-filter:blur(12px)",
-    "border:1px solid rgba(56,189,248,0.34)",
-    "border-radius:12px",
-    "box-shadow:0 12px 32px rgba(0,0,0,0.48)",
-    "padding:10px 12px",
-    "color:#f8fafc",
-    "box-sizing:border-box",
-    "font-family:inherit"
-  ].join(";");
+  panel.style.cssText = "position:fixed;z-index:1180;display:none;box-sizing:border-box;";
   document.body.appendChild(panel);
-  window.addEventListener("resize", () => {
+  const syncPos = () => {
     if (panel.style.display !== "none" && _ccHourlyCardRef) {
-      positionHourlyPanel(_ccHourlyCardRef);
+      requestAnimationFrame(() => positionHourlyPanel(_ccHourlyCardRef));
     }
-  });
+  };
+  window.addEventListener("resize", syncPos);
+  if (typeof MutationObserver !== "undefined") {
+    const obs = new MutationObserver(syncPos);
+    document.querySelectorAll(".rel--kiri .sisi").forEach((el) => {
+      obs.observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+  }
   return panel;
 }
 
@@ -4464,35 +4486,45 @@ function positionHourlyPanel(cardEl) {
   const vh = window.innerHeight;
 
   let bottomPx = 96;
-  document.querySelectorAll(".ui-bottom, #timeline, .timeline, #legend, .legend, .colorbar").forEach((el) => {
+  document.querySelectorAll(".panel.timeline, .legend-panel, #pt-reopen.show").forEach((el) => {
+    if (el.closest("[hidden]")) return;
     const r = el.getBoundingClientRect();
-    if (r.height > 0 && r.top > vh * 0.65 && r.top < vh) {
+    if (r.width > 0 && r.height > 0 && r.top > vh * 0.45 && r.top < vh) {
       bottomPx = Math.max(bottomPx, Math.round(vh - r.top + 10));
     }
   });
+  bottomPx = Math.min(bottomPx, Math.round(vh * 0.36));
 
   if (vw < 900) {
-    panel.style.left = "10px";
-    panel.style.right = "10px";
+    panel.style.left = "8px";
+    panel.style.right = "8px";
     panel.style.width = "auto";
     panel.style.maxWidth = "none";
-    panel.style.bottom = `${Math.min(bottomPx, 130)}px`;
+    panel.style.bottom = `${Math.min(bottomPx, 175)}px`;
     return;
   }
 
-  let rightPx = 376;
-  if (cardEl && cardEl.style.display !== "none") {
+  let rightPx = 14;
+  if (cardEl && cardEl.style.display !== "none" && getComputedStyle(cardEl).display !== "none") {
     const cr = cardEl.getBoundingClientRect();
-    if (cr.width > 0 && cr.left > vw * 0.35) {
-      rightPx = Math.max(16, Math.round(vw - cr.left + 12));
+    if (cr.width > 0 && cr.left > vw * 0.45) {
+      rightPx = Math.max(14, Math.round(vw - cr.left + 12));
     }
   }
-  const availW = Math.max(300, vw - rightPx - 58);
-  panel.style.left = "auto";
+
+  let leftPx = 50;
+  document.querySelectorAll(".rel--kiri .sisi.terbuka").forEach((el) => {
+    const sr = el.getBoundingClientRect();
+    if (sr.width > 0) leftPx = Math.max(leftPx, Math.round(sr.right + 12));
+  });
+
+  const availW = Math.max(260, vw - rightPx - leftPx);
+  const targetW = Math.min(820, availW);
+  panel.style.left = availW > 820 ? "auto" : `${leftPx}px`;
   panel.style.right = `${rightPx}px`;
-  panel.style.bottom = `${Math.min(bottomPx, 140)}px`;
-  panel.style.width = `${Math.min(760, availW)}px`;
+  panel.style.width = `${targetW}px`;
   panel.style.maxWidth = `${availW}px`;
+  panel.style.bottom = `${bottomPx}px`;
 }
 
 function bindHourlyPanelControls(panel) {
@@ -4528,14 +4560,14 @@ async function loadHourlyForecast(lat, lon, regionName, cardEl) {
   if (btInit) btInit.textContent = "Tutup Panel";
 
   panel.innerHTML =
-    `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;">` +
-      `<div style="min-width:0;">` +
-        `<div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</div>` +
-        `<div style="font-size:12px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_escHourly(label)}</div>` +
+    `<div class="cc-hr-head">` +
+      `<div class="cc-hr-titles">` +
+        `<span class="cc-hr-eyebrow">Prakiraan per Jam (WIB)</span>` +
+        `<span class="cc-hr-region">${_escHourly(label)}</span>` +
       `</div>` +
-      `<button type="button" id="cc-hourly-close" title="Tutup panel" style="flex-shrink:0;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);color:#cbd5e1;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;">&times;</button>` +
+      `<button type="button" id="cc-hourly-close" class="cc-hr-close" title="Tutup panel">&times;</button>` +
     `</div>` +
-    `<div style="font-size:10.5px;color:#94a3b8;padding:4px 0;">Memuat prakiraan 24 jam...</div>`;
+    `<div class="cc-hr-msg">Memuat prakiraan 24 jam...</div>`;
   bindHourlyPanelControls(panel);
 
   const url =
@@ -4565,42 +4597,42 @@ async function loadHourlyForecast(lat, lon, regionName, cardEl) {
       const wind = Number(h.wind_speed_10m?.[i] ?? 0);
       const code = h.weather_code?.[i];
       const cond = wmoToConditionId(code, rain, wind);
+      const condCol = _ccCondColorLight(cond.label);
       const tgl = `${tStr.slice(8, 10)}/${tStr.slice(5, 7)}`;
       const jam = `${tStr.slice(11, 16)}`;
-      const alertCol = rain >= 5 || wind >= 10.8 || Number(code) >= 95;
+      const isAlert = rain >= 5 || wind >= 10.8 || Number(code) >= 95;
       cards.push(
-        `<div style="flex:0 0 92px;padding:7px 7px;border-radius:8px;box-sizing:border-box;text-align:center;` +
-        `${alertCol ? "background:rgba(249,115,22,0.16);border:1px solid rgba(249,115,22,0.55);" : "background:rgba(15,23,42,0.78);border:1px solid rgba(148,163,184,0.18);"}">` +
-          `<div style="font-size:9px;color:#94a3b8;font-variant-numeric:tabular-nums;">${_escHourly(tgl)}</div>` +
-          `<div style="font-size:11.5px;font-weight:700;color:#f8fafc;font-variant-numeric:tabular-nums;margin-bottom:3px;">${_escHourly(jam)}</div>` +
-          `<div style="font-size:9.5px;font-weight:600;color:${cond.lv};line-height:1.25;min-height:24px;display:flex;align-items:center;justify-content:center;">${_escHourly(cond.label)}</div>` +
-          `<div style="font-size:12.5px;font-weight:700;color:#ffffff;font-variant-numeric:tabular-nums;margin-top:3px;">${Number.isFinite(temp) ? temp.toFixed(0) + "°C" : "—"}</div>` +
-          `<div style="font-size:9.5px;color:#7dd3fc;font-variant-numeric:tabular-nums;margin-top:2px;">${rain > 0.05 ? rain.toFixed(1) + " mm" : "0 mm"}</div>` +
-          `<div style="font-size:9.5px;color:#94a3b8;font-variant-numeric:tabular-nums;">${Number.isFinite(wind) ? wind.toFixed(1) + " m/s" : "—"}</div>` +
+        `<div class="cc-hr-tile ${isAlert ? "is-alert" : ""}">` +
+          `<div class="cc-hr-date">${_escHourly(tgl)}</div>` +
+          `<div class="cc-hr-time">${_escHourly(jam)}</div>` +
+          `<div class="cc-hr-cond" style="color:${condCol};">${_escHourly(cond.label)}</div>` +
+          `<div class="cc-hr-temp">${Number.isFinite(temp) ? temp.toFixed(0) + "°C" : "—"}</div>` +
+          `<div class="cc-hr-rain">${rain > 0.05 ? rain.toFixed(1) + " mm" : "0 mm"}</div>` +
+          `<div class="cc-hr-wind">${Number.isFinite(wind) ? wind.toFixed(1) + " m/s" : "—"}</div>` +
         `</div>`
       );
     }
 
     positionHourlyPanel(_ccHourlyCardRef);
     panel.innerHTML =
-      `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;">` +
-        `<div style="display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap;">` +
-          `<span style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</span>` +
-          `<span style="font-size:12px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_escHourly(label)}</span>` +
-          `<span style="font-size:9.5px;color:#64748b;">Open-Meteo · geser ke samping</span>` +
+      `<div class="cc-hr-head">` +
+        `<div class="cc-hr-titles">` +
+          `<span class="cc-hr-eyebrow">Prakiraan per Jam (WIB)</span>` +
+          `<span class="cc-hr-region">${_escHourly(label)}</span>` +
+          `<span class="cc-hr-src">Open-Meteo &middot; geser ke samping</span>` +
         `</div>` +
-        `<button type="button" id="cc-hourly-close" title="Tutup panel" style="flex-shrink:0;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);color:#cbd5e1;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;">&times;</button>` +
+        `<button type="button" id="cc-hourly-close" class="cc-hr-close" title="Tutup panel">&times;</button>` +
       `</div>` +
-      `<div id="cc-hourly-strip" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;">${cards.join("")}</div>`;
+      `<div id="cc-hourly-strip" class="cc-hr-strip">${cards.join("")}</div>`;
     bindHourlyPanelControls(panel);
   } catch (e) {
     if (seq !== _ccHourlySeq) return;
     panel.innerHTML =
-      `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;">` +
-        `<span style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</span>` +
-        `<button type="button" id="cc-hourly-close" title="Tutup panel" style="flex-shrink:0;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);color:#cbd5e1;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;">&times;</button>` +
+      `<div class="cc-hr-head">` +
+        `<span class="cc-hr-eyebrow">Prakiraan per Jam (WIB)</span>` +
+        `<button type="button" id="cc-hourly-close" class="cc-hr-close" title="Tutup panel">&times;</button>` +
       `</div>` +
-      `<div style="font-size:10.5px;color:#94a3b8;">Belum dapat dimuat (${_escHourly(e.message || "jaringan")}).</div>`;
+      `<div class="cc-hr-msg">Belum dapat dimuat (${_escHourly(e.message || "jaringan")}).</div>`;
     bindHourlyPanelControls(panel);
   }
 }
@@ -4650,23 +4682,24 @@ function renderMultiModelBox(results) {
     v !== undefined && v !== null && !Number.isNaN(Number(v)) ? `${Number(v).toFixed(d)} ${unit}` : "—";
   const rows = (Array.isArray(results) ? results : []).map((m) => {
     const c = m.c || {};
+    const dotCol = m.key === "gfs" ? "#0b5ca8" : "#d97706";
     return `<tr>
-      <td style="padding:4px 6px;color:${m.color};font-weight:700;">${m.label}</td>
-      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(c.wind_speed_10m, "m/s", 2)}</td>
-      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(c.precipitation, "mm", 1)}</td>
-      <td style="padding:4px 6px;text-align:right;color:#f1f5f9;">${fmt(c.temperature_2m, "°C", 1)}</td>
+      <td><span class="cc-mm-name"><i class="cc-mm-dot" style="background:${dotCol};"></i>${m.label}</span></td>
+      <td>${fmt(c.wind_speed_10m, "m/s", 2)}</td>
+      <td>${fmt(c.precipitation, "mm", 1)}</td>
+      <td>${fmt(c.temperature_2m, "°C", 1)}</td>
     </tr>`;
   }).join("");
   return `
-    <div style="margin-top:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:7px 9px;">
-      <div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;margin-bottom:4px;">PERBANDINGAN MODEL (OPEN-METEO LIVE)</div>
-      <table style="width:100%;border-collapse:collapse;font-size:10.5px;">
+    <div class="cc-mm-box">
+      <div class="cc-mm-head">Perbandingan Model (Open-Meteo Live)</div>
+      <table class="cc-mm-table">
         <thead>
-          <tr style="color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.2);">
-            <th style="padding:3px 6px;text-align:left;">Model</th>
-            <th style="padding:3px 6px;text-align:right;">Angin</th>
-            <th style="padding:3px 6px;text-align:right;">Hujan</th>
-            <th style="padding:3px 6px;text-align:right;">Suhu</th>
+          <tr>
+            <th>Model</th>
+            <th>Angin</th>
+            <th>Hujan</th>
+            <th>Suhu</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>

@@ -36,8 +36,35 @@
        skrip, dipakai bersama semua halaman. Markahnya ditanam
        sendiri oleh ajak.js, jangan ditulis tangan di sini. -->
   <link rel="stylesheet" href="../ajak.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="peta-theme.css?v=20261220-pro1" />
 </head>
-<body>
+<body class="cc-peta">
+  
+  <header id="cc-masthead" aria-label="Header Cakrawala Cuaca">
+    <a class="cc-mbrand" href="index.html">
+      <img class="cc-mitera" src="img/logo-itera.png" alt="Logo ITERA" />
+      <span class="cc-msep" aria-hidden="true"></span>
+      <svg class="cc-mlogo" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true" style="flex-shrink:0;">
+      <circle cx="32" cy="32" r="30" fill="#ffffff" />
+      <path d="M21 23a8 8 0 0 1 15-3 6 6 0 0 1 3 11H22a6 6 0 0 1-1-12z" fill="none" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M16 40c-2-8 3-15 11-17M22 44c-3-7 2-14 11-16" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="33" cy="35" r="6" fill="none" stroke="#f59e0b" stroke-width="3"/>
+      <path d="M36 29l11-11m0 0h-6m6 0v6" fill="none" stroke="#0f2942" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13 48c12-5 26-5 38 0" fill="none" stroke="#0f2942" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M19 47a15 15 0 0 0 26 0" fill="none" stroke="#0f2942" stroke-width="2.8"/>
+      </svg>
+      <div class="cc-mcopy">
+        <div class="cc-mname">Cakrawala Cuaca</div>
+        <div class="cc-msub">Peta Cuaca Interaktif &middot; Prakiraan NOAA/NCEP GFS</div>
+      </div>
+    </a>
+    <nav class="cc-mnav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="peta.html" class="active" aria-current="page">Peta Cuaca</a>
+      <a href="klimatologi.html">Estimasi Energi Angin</a>
+    </nav>
+  </header>
   <div id="stage">
     <div id="map"></div>
 
@@ -308,14 +335,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet-velocity@1.7.0/dist/leaflet-velocity.min.js"></script>
   <script src="sisi.js" defer></script>
-  <script src="app.js?v=20261220-2"></script>
-
-  <!-- Navigasi ke halaman Klimatologi Energi Angin 2015-2025 -->
-  <nav id="cc-top-nav" aria-label="Navigasi utama" style="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:1300;display:flex;align-items:center;gap:5px;padding:5px;max-width:calc(100vw - 16px);overflow-x:auto;background:rgba(13,22,38,0.88);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,0.38);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.4);">
-    <a href="index.html" style="text-decoration:none;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:6px 11px;border-radius:7px;color:#cbd5e1;">BERANDA</a>
-    <a href="peta.html" aria-current="page" style="text-decoration:none;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:6px 11px;border-radius:7px;background:#0ea5e9;color:#0b1220;">PETA CUACA</a>
-    <a href="klimatologi.html" style="text-decoration:none;white-space:nowrap;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:6px 11px;border-radius:7px;color:#cbd5e1;">ESTIMASI ENERGI ANGIN</a>
-  </nav>
+  <script src="app.js?v=20261220-pro1"></script>
 
 </body>
 </html>

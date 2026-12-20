@@ -113,6 +113,7 @@ const MODELS = {
 // dan tidak ada yang akan mengisinya. Kodenya masih utuh di repo Kertas Cuaca
 // kalau suatu saat diperlukan lagi.
 const MODEL_AKTIF = {
+  ecmwf: true,
   gfs: true,
   /* ECMWF DINYALAKAN 21 Oktober 2026. Datanya belum ada di hostingan, yang
      mengisinya untuk sekarang alur kerja kita sendiri di GitAction, dan

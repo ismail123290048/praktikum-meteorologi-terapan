@@ -3,657 +3,820 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAKRAWALA CUACA — Klimatologi Energi Angin 2015–2025</title>
+  <title>Cakrawala Cuaca — Estimasi Energi Angin (ERA5-Land 2015–2025)</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
+    :root {
+      --bg: #0c141d;
+      --surface: #111b26;
+      --surface-2: #162230;
+      --surface-hover: #1b2939;
+      --border: #243344;
+      --border-strong: #32465c;
+      --text: #e6edf3;
+      --text-muted: #93a4b6;
+      --text-dim: #64768a;
+      --accent: #d9a05b;
+      --steel: #4e799e;
+      --pos: #5fa886;
+      --neg: #cc7373;
+      --topbar-h: 52px;
+      --rail-w: 384px;
+      --foot-h: 46px;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #0b1220;
-      color: #f8fafc;
-      height: 100vh;
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
       overflow: hidden;
-    }
-    #map {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      background: #0b1220;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Posisi zoom control di area terbuka sebelah kiri panel kanan */
-    .leaflet-top.leaflet-right {
-      top: 76px;
-      right: 416px;
+    /* Scrollbar gelap tipis */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #2f4256 transparent;
     }
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb {
+      background: #2f4256;
+      border-radius: 3px;
+    }
+    *::-webkit-scrollbar-thumb:hover { background: #415870; }
 
-    /* Header & Navigasi */
+    /* Header datar menyatu */
     .topbar {
       position: fixed;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      z-index: 1000;
+      top: 0; left: 0; right: 0;
+      height: var(--topbar-h);
+      z-index: 1100;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      pointer-events: none;
-    }
-    .brand-card, .nav-pills {
-      pointer-events: auto;
-      background: rgba(13, 22, 38, 0.90);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-    }
-    .brand-card { padding: 10px 16px; }
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #ffffff;
-    }
-    .brand-title span { color: #38bdf8; }
-    .brand-sub {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-    .nav-pills {
-      display: flex;
-      gap: 6px;
-      padding: 6px;
-    }
-    .nav-btn {
-      white-space: nowrap;
-      text-decoration: none;
-      color: #cbd5e1;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 8px;
-      transition: all 0.2s ease;
-      letter-spacing: 0.03em;
-    }
-    .nav-btn:hover { background: rgba(56, 189, 248, 0.16); color: #ffffff; }
-    .nav-btn.active { background: #0ea5e9; color: #0b1220; }
-
-    /* Kolom Panel Kiri: Selisih Tahunan + Ringkasan Periode */
-    .left-stack {
-      position: fixed;
-      left: 14px;
-      top: 78px;
-      bottom: 80px;
-      width: 344px;
-      max-width: calc(100vw - 28px);
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      gap: 10px;
-      pointer-events: none;
-    }
-    .info-panel, .yearly-panel {
-      pointer-events: auto;
-      background: rgba(13, 22, 38, 0.92);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-    }
-
-    /* Panel Selisih Energi Tahunan */
-    .yearly-panel {
-      flex: 1 1 auto;
-      min-height: 180px;
-      max-height: 100%;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    .yearly-panel.collapsed {
-      flex: 0 0 auto;
-      min-height: 0;
-    }
-    .yearly-panel.collapsed .yearly-body {
-      display: none;
-    }
-    .yearly-header {
-      padding: 9px 12px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 18px;
+      background: #0d1620;
+      border-bottom: 1px solid var(--border);
     }
-    .yearly-panel.collapsed .yearly-header { border-bottom: none; }
-    .yearly-title-wrap { min-width: 0; }
-    .yearly-header h3 {
-      font-size: 12px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      min-width: 0;
+    }
+    .brand img.logo-itera {
+      height: 28px;
+      width: auto;
+      display: block;
+      flex-shrink: 0;
+    }
+    .logo-sep {
+      width: 1px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+    }
+    .brand svg.logo-web {
+      width: 28px;
+      height: 28px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      min-width: 0;
+    }
+    .brand-name {
+      font-size: 14px;
       font-weight: 700;
-      color: #fff;
-      letter-spacing: 0.02em;
+      letter-spacing: -0.01em;
+      color: #f3f7fb;
+      white-space: nowrap;
     }
-    .yearly-scope {
-      font-size: 10px;
-      color: #38bdf8;
-      font-weight: 600;
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .mini-btn {
-      flex-shrink: 0;
-      background: rgba(14, 165, 233, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
-      font-family: inherit;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .mini-btn:hover { background: rgba(56, 189, 248, 0.28); color: #fff; }
-    .yearly-body {
-      flex: 1 1 auto;
-      min-height: 0;
+
+    .nav {
       display: flex;
-      flex-direction: column;
-      padding: 8px 10px 9px;
-      gap: 6px;
-      overflow: hidden;
+      align-items: stretch;
+      height: 100%;
+      gap: 4px;
+      flex-shrink: 0;
     }
-    .yearly-controls {
+    .nav-link {
       display: flex;
       align-items: center;
-      gap: 6px;
-    }
-    .yearly-select {
-      width: 100%;
-      background: rgba(15, 23, 42, 0.92);
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 7px;
-      padding: 5px 8px;
-      font-size: 11px;
-      font-family: inherit;
-      outline: none;
-    }
-    .yearly-select:focus { border-color: #38bdf8; }
-    .yearly-highlights {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .hl-chip {
-      background: rgba(30, 41, 59, 0.78);
-      border-radius: 7px;
-      padding: 4px 7px;
-      font-size: 9.8px;
-      color: #cbd5e1;
-      line-height: 1.3;
-      border-left: 2.5px solid #34d399;
-    }
-    .hl-chip.down { border-left-color: #fb7185; }
-    .hl-chip b { display: block; color: #f8fafc; font-size: 10.2px; font-variant-numeric: tabular-nums; }
-    .yearly-chart {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 8px;
-      padding: 4px 4px 2px;
-      flex: 0 0 auto;
-    }
-    .yearly-table-wrap {
-      flex: 1 1 auto;
-      min-height: 85px;
-      overflow-y: auto;
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.6);
-      scrollbar-width: thin;
-    }
-    .yearly-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 10px;
-      font-variant-numeric: tabular-nums;
-    }
-    .yearly-table th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      background: #132036;
-      color: #94a3b8;
-      font-weight: 700;
-      text-align: right;
-      padding: 5px 6px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 0 12px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
       white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
     }
-    .yearly-table th:first-child,
-    .yearly-table td:first-child { text-align: left; }
-    .yearly-table td {
-      padding: 4.5px 6px;
-      text-align: right;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
-      color: #e2e8f0;
-      white-space: nowrap;
-    }
-    .yearly-table tr:last-child td { border-bottom: none; }
-    .yearly-table tr:hover td { background: rgba(56, 189, 248, 0.08); }
-    .delta-pos { color: #34d399; font-weight: 700; }
-    .delta-neg { color: #fb7185; font-weight: 700; }
-    .delta-flat { color: #94a3b8; }
-    .yearly-note {
-      font-size: 9.2px;
-      color: #64748b;
-      line-height: 1.3;
+    .nav-link:hover { color: #ffffff; }
+    .nav-link.active {
+      color: #ffffff;
+      font-weight: 600;
+      border-bottom-color: var(--text);
     }
 
-    /* Panel Info Ringkas */
-    .info-panel {
-      flex: 0 0 auto;
-      padding: 11px 14px;
-      font-size: 12px;
-      line-height: 1.4;
-    }
-    .info-badge {
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-      color: #38bdf8;
-      margin-bottom: 2px;
-    }
-    .info-title { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-    .info-desc { font-size: 10.8px; color: #cbd5e1; }
-    .stat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .stat-box {
-      background: rgba(30, 41, 59, 0.85);
-      border-radius: 8px;
-      padding: 6px 9px;
-      border-left: 3px solid #f59e0b;
-    }
-    .stat-box.blue { border-left-color: #38bdf8; }
-    .stat-label { font-size: 9.5px; color: #94a3b8; }
-    .stat-val { font-size: 13px; font-weight: 700; color: #fbbf24; margin-top: 1px; font-variant-numeric: tabular-nums; }
-    .stat-box.blue .stat-val { color: #e2e8f0; }
-
-    .status-note {
-      margin-top: 8px;
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #fde68a;
-      font-size: 10.5px;
+    /* Area peta bersih (tanpa tertindih panel) */
+    #map {
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      right: var(--rail-w);
+      bottom: var(--foot-h);
+      z-index: 1;
+      background: #0a1119;
     }
 
-    /* Bar Pilihan Periode Bawah */
+    /* Penyesuaian kontrol Leaflet agar senada */
+    .leaflet-bar {
+      border: 1px solid var(--border-strong) !important;
+      border-radius: 3px !important;
+      box-shadow: none !important;
+    }
+    .leaflet-bar a {
+      background: var(--surface) !important;
+      color: var(--text) !important;
+      border-bottom: 1px solid var(--border) !important;
+      width: 28px !important;
+      height: 28px !important;
+      line-height: 27px !important;
+      font-size: 15px !important;
+    }
+    .leaflet-bar a:last-child { border-bottom: none !important; }
+    .leaflet-bar a:hover { background: var(--surface-hover) !important; color: #fff !important; }
+    .leaflet-control-attribution {
+      background: rgba(12, 20, 29, 0.82) !important;
+      color: var(--text-dim) !important;
+      font-size: 10px !important;
+      padding: 2px 7px !important;
+    }
+    .leaflet-control-attribution a { color: var(--text-muted) !important; }
+
+    /* Bilah bawah datar: tombol periode & legenda warna */
     .bottom-bar {
       position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      z-index: 1000;
+      left: 0;
+      right: var(--rail-w);
+      bottom: 0;
+      height: var(--foot-h);
+      z-index: 1050;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      pointer-events: none;
-    }
-    .period-group, .legend-box {
-      pointer-events: auto;
-      background: rgba(13, 22, 38, 0.92);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      padding: 8px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 14px;
+      background: #0d1620;
+      border-top: 1px solid var(--border);
     }
     .period-group {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      overflow: hidden;
+      flex-shrink: 0;
     }
     .period-btn {
-      background: rgba(30, 41, 59, 0.9);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 8px;
-      padding: 8px 13px;
-      font-size: 12px;
-      font-weight: 700;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.2s ease;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s;
     }
-    .period-btn:hover { border-color: #38bdf8; color: #fff; }
+    .period-btn:last-child { border-right: none; }
+    .period-btn:hover { background: var(--surface-hover); color: #fff; }
     .period-btn.active {
-      background: #38bdf8;
-      color: #0b1220;
-      border-color: #38bdf8;
+      background: #e6edf3;
+      color: #0d1620;
+      font-weight: 600;
     }
-    .legend-box {
-      padding: 8px 12px;
-      min-width: 240px;
-    }
-    .legend-head {
+
+    .legend {
       display: flex;
-      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      min-width: 220px;
+      flex: 0 1 320px;
+    }
+    .legend-label {
       font-size: 10.5px;
-      color: #cbd5e1;
-      font-weight: 700;
-      margin-bottom: 5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .legend-scale {
+      flex: 1;
+      min-width: 120px;
     }
     .legend-bar {
-      height: 10px;
-      border-radius: 999px;
+      height: 8px;
+      border-radius: 1px;
       background: linear-gradient(90deg, #30123b, #4145ab, #2ab07f, #9cd937, #f9ba38, #e6490a, #7a0403);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .legend-ticks {
       display: flex;
       justify-content: space-between;
-      font-size: 10px;
-      color: #94a3b8;
-      margin-top: 4px;
+      font-size: 9.8px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      line-height: 1;
     }
 
-    /* Panel Peringkat Provinsi Kanan */
-    .rank-panel {
+    /* Panel inspektor kanan (docked penuh) */
+    .inspector {
       position: fixed;
-      top: 78px;
-      right: 14px;
-      bottom: 80px;
-      width: 392px;
-      max-width: calc(100vw - 28px);
-      z-index: 1000;
+      top: var(--topbar-h);
+      right: 0;
+      bottom: 0;
+      width: var(--rail-w);
+      z-index: 1060;
       display: flex;
       flex-direction: column;
-      background: rgba(13, 22, 38, 0.92);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      overflow: hidden;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
     }
-    .rank-header {
-      padding: 11px 13px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+
+    /* Kepala ringkasan periode */
+    .insp-head {
+      padding: 13px 16px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .insp-title-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       gap: 8px;
     }
-    .rank-header h3 { font-size: 12.8px; font-weight: 700; color: #fff; }
-    .rank-header span { font-size: 10.5px; color: #38bdf8; font-weight: 600; }
-
-    /* Bar Pencarian Provinsi */
-    .search-bar {
-      padding: 8px 10px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.55);
+    .insp-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f3f7fb;
     }
-    .search-input-wrap {
+    .insp-source {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .insp-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--bg);
+    }
+    .kpi-cell {
+      padding: 7px 10px;
+    }
+    .kpi-cell + .kpi-cell {
+      border-left: 1px solid var(--border);
+    }
+    .kpi-label {
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-bottom: 1px;
+    }
+    .kpi-val {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .status-note {
+      margin-top: 8px;
+      padding: 6px 9px;
+      border: 1px solid #594624;
+      background: rgba(217, 160, 91, 0.08);
+      color: #e6c697;
+      font-size: 11px;
+      border-radius: 3px;
+      display: none;
+    }
+
+    /* Penanda wilayah terpilih */
+    .selected-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .selected-bar strong { color: var(--accent); font-weight: 600; }
+    .text-btn {
+      background: none;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      cursor: pointer;
+    }
+    .text-btn:hover { color: #fff; border-color: var(--text-muted); }
+
+    /* Tab panel kanan */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #0f1822;
+      padding: 0 16px;
+      gap: 16px;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 9px 0 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.12s, border-color 0.12s;
+    }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active {
+      color: #fff;
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    .pane {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      flex-direction: column;
+    }
+    .pane.active { display: flex; }
+
+    /* Pencarian provinsi */
+    .search-wrap {
+      padding: 10px 16px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-box {
       position: relative;
       display: flex;
       align-items: center;
     }
     .search-input {
       width: 100%;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 8px;
-      color: #f8fafc;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      color: var(--text);
       font-family: inherit;
-      font-size: 11.8px;
-      padding: 7px 30px 7px 10px;
+      font-size: 12px;
+      padding: 6px 28px 6px 9px;
       outline: none;
-      transition: border-color 0.15s ease;
     }
-    .search-input::placeholder { color: #64748b; }
-    .search-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16); }
+    .search-input::placeholder { color: var(--text-dim); }
+    .search-input:focus { border-color: var(--text-muted); }
     .search-clear {
       position: absolute;
-      right: 6px;
+      right: 5px;
       display: none;
-      background: rgba(148, 163, 184, 0.18);
+      background: none;
       border: none;
-      color: #cbd5e1;
+      color: var(--text-muted);
       width: 20px;
       height: 20px;
-      border-radius: 50%;
-      font-size: 13px;
+      font-size: 14px;
       line-height: 1;
       cursor: pointer;
     }
-    .search-clear:hover { background: rgba(248, 113, 113, 0.3); color: #fff; }
-    .active-prov-bar {
-      display: none;
+    .search-clear:hover { color: #fff; }
+    .list-meta {
+      display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 8px;
-      border-radius: 7px;
-      background: rgba(14, 165, 233, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.38);
+      margin-top: 6px;
       font-size: 10.5px;
-      color: #bae6fd;
-    }
-    .active-prov-bar b { color: #fbbf24; }
-    .search-hint {
-      font-size: 9.8px;
-      color: #64748b;
+      color: var(--text-dim);
     }
 
-    .rank-body { flex: 1; overflow-y: auto; padding: 8px 10px; scrollbar-width: thin; }
-    .prov-item {
-      background: rgba(30, 41, 59, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 9px;
-      padding: 8px 10px;
-      margin-bottom: 7px;
+    /* Daftar peringkat provinsi */
+    .rank-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+    }
+    .prov-row {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+      transition: background 0.12s;
     }
-    .prov-item:hover {
-      border-color: rgba(56, 189, 248, 0.6);
-      background: rgba(30, 41, 59, 0.9);
+    .prov-row:hover { background: var(--surface-hover); }
+    .prov-row.selected {
+      background: #1a2634;
+      box-shadow: inset 3px 0 0 var(--accent);
     }
-    .prov-item.selected {
-      border-color: #fbbf24;
-      background: rgba(245, 158, 11, 0.12);
-      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.4);
+    .prov-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
     }
-    .prov-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .prov-name { font-size: 11.8px; font-weight: 700; color: #f1f5f9; display: flex; align-items: center; gap: 6px; }
-    .rank-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
-      background: rgba(56, 189, 248, 0.18);
-      color: #38bdf8;
-      font-size: 10.5px;
-      font-weight: 800;
-      flex-shrink: 0;
+    .prov-name {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      min-width: 0;
     }
-    .rank-badge.top1 { background: #f59e0b; color: #0b1220; }
-    .prov-mean { font-size: 11.8px; font-weight: 800; color: #fbbf24; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .prov-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; font-size: 9.6px; color: #94a3b8; text-align: center; }
-    .prov-stats b { display: block; color: #e2e8f0; font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .prov-yoy-foot {
-      margin-top: 5px;
-      padding-top: 4px;
-      border-top: 1px dashed rgba(148, 163, 184, 0.18);
+    .prov-rank {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      min-width: 18px;
+    }
+    .prov-mean {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .prov-mean span {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--text-dim);
+    }
+    .prov-svg {
+      display: block;
+      width: 100%;
+      height: 22px;
+      margin: 5px 0 4px;
+    }
+    .prov-stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .prov-stats b {
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-left: 2px;
+    }
+    .prov-yoy {
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+    .empty-msg {
+      padding: 20px 16px;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Tab tren tahunan YoY */
+    .yearly-pane-inner {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 12px 16px 16px;
+      gap: 12px;
+    }
+    .yearly-select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    .yearly-select:focus { border-color: var(--text-muted); }
+
+    .hl-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--bg);
+    }
+    .hl-cell {
+      padding: 7px 10px;
+    }
+    .hl-cell + .hl-cell { border-left: 1px solid var(--border); }
+    .hl-label { font-size: 10px; color: var(--text-dim); }
+    .hl-val {
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .chart-block {
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--bg);
+      padding: 9px 10px 6px;
+    }
+    .chart-legend {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 9.6px;
-      color: #94a3b8;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
       font-variant-numeric: tabular-nums;
     }
-    .rank-empty { padding: 18px 12px; text-align: center; color: #94a3b8; font-size: 12px; line-height: 1.5; }
+    .chart-legend .dash-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chart-legend .dash-line {
+      width: 14px;
+      height: 0;
+      border-top: 1.5px dashed #cbd5e1;
+      display: inline-block;
+    }
+    .y-bar { transition: opacity 0.12s; }
+    .y-bar:hover { opacity: 1 !important; stroke: #f3f7fb; stroke-width: 0.9; }
 
-    /* Layar laptop lebih sempit */
-    @media (max-width: 1180px) {
-      .left-stack { width: 304px; }
-      .rank-panel { width: 344px; }
-      .leaflet-top.leaflet-right { right: 368px; }
+    .y-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .y-table th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 10.2px;
+      text-align: right;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    .y-table th:first-child,
+    .y-table td:first-child { text-align: left; }
+    .y-table td {
+      padding: 5.5px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .y-table tr:last-child td { border-bottom: none; }
+    .y-table tr:hover td { background: var(--surface-hover); }
+
+    .pos { color: var(--pos); font-weight: 600; }
+    .neg { color: var(--neg); font-weight: 600; }
+    .flat { color: var(--text-dim); }
+
+    .y-note {
+      font-size: 10.2px;
+      color: var(--text-dim);
+      line-height: 1.45;
     }
 
-    /* Layar sempit / HP */
-    @media (max-width: 960px) {
-      body { overflow-y: auto; height: auto; min-height: 100vh; }
-      #map { height: 55vh; position: relative; }
-      .topbar { position: sticky; flex-wrap: wrap; }
-      .leaflet-top.leaflet-right { top: 12px; right: 12px; }
-      .left-stack, .rank-panel, .bottom-bar {
-        position: static;
-        width: auto;
-        max-width: none;
-        margin: 10px 12px;
+    /* Responsif laptop sempit */
+    @media (max-width: 1160px) {
+      :root { --rail-w: 348px; }
+    }
+
+    /* Responsif HP / tablet */
+    @media (max-width: 880px) {
+      html, body { overflow-y: auto; height: auto; }
+      .topbar {
+        position: sticky;
+        height: auto;
+        min-height: var(--topbar-h);
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        gap: 8px;
       }
-      .yearly-panel { max-height: 420px; }
-      .rank-panel { max-height: 520px; }
+      .nav { height: auto; }
+      .nav-link { padding: 6px 8px; }
+      #map {
+        position: relative;
+        top: 0; left: 0; right: 0; bottom: 0;
+        height: 52vh;
+        min-height: 300px;
+      }
+      .bottom-bar {
+        position: static;
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+      }
+      .period-group { flex-wrap: wrap; }
+      .legend { flex: 1 1 100%; }
+      .inspector {
+        position: static;
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .rank-body { max-height: 460px; }
     }
   </style>
 </head>
 <body>
-  <div id="map"></div>
-
-  <div class="topbar">
-    <div class="brand-card">
-      <div class="brand-title">CAKRAWALA <span>CUACA</span></div>
-      <div class="brand-sub">Klimatologi Potensi Energi Angin &bull; ERA5-Land (Des 2015 – Nov 2025) &bull; Turbin DIMON DM-1500</div>
-    </div>
-    <nav class="nav-pills" aria-label="Navigasi utama">
-      <a class="nav-btn" href="index.html">BERANDA</a>
-      <a class="nav-btn" href="peta.html">PETA CUACA</a>
-      <a class="nav-btn active" aria-current="page" href="klimatologi.html">ESTIMASI ENERGI ANGIN</a>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img class="logo-itera" src="img/logo-itera.png" alt="ITERA" />
+      <span class="logo-sep" aria-hidden="true"></span>
+      <svg class="logo-web" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true" style="flex-shrink:0;">
+      <circle cx="32" cy="32" r="30" fill="#ffffff" />
+      <path d="M21 23a8 8 0 0 1 15-3 6 6 0 0 1 3 11H22a6 6 0 0 1-1-12z" fill="none" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M16 40c-2-8 3-15 11-17M22 44c-3-7 2-14 11-16" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="33" cy="35" r="6" fill="none" stroke="#f59e0b" stroke-width="3"/>
+      <path d="M36 29l11-11m0 0h-6m6 0v6" fill="none" stroke="#0f2942" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13 48c12-5 26-5 38 0" fill="none" stroke="#0f2942" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M19 47a15 15 0 0 0 26 0" fill="none" stroke="#0f2942" stroke-width="2.8"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">Cakrawala Cuaca</span>
+        <span class="brand-sub">Klimatologi Energi Angin · ERA5-Land 2015–2025 · DIMON DM-1500</span>
+      </div>
+    </a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a class="nav-link" href="index.html">Beranda</a>
+      <a class="nav-link" href="peta.html">Peta Cuaca</a>
+      <a class="nav-link active" aria-current="page" href="klimatologi.html">Estimasi Energi Angin</a>
     </nav>
+  </header>
+
+  <main id="map" aria-label="Peta klimatologi potensi energi angin Sumatera"></main>
+
+  <div class="bottom-bar">
+    <div class="period-group" role="group" aria-label="Pilih periode klimatologi">
+      <button type="button" class="period-btn active" data-period="annual">10 Tahun</button>
+      <button type="button" class="period-btn" data-period="djf">DJF</button>
+      <button type="button" class="period-btn" data-period="mam">MAM</button>
+      <button type="button" class="period-btn" data-period="jja">JJA</button>
+      <button type="button" class="period-btn" data-period="son">SON</button>
+    </div>
+    <div class="legend">
+      <span class="legend-label" id="legend-unit">Wh/hari</span>
+      <div class="legend-scale">
+        <div class="legend-bar"></div>
+        <div class="legend-ticks">
+          <span id="tick-min">0</span>
+          <span id="tick-mid">—</span>
+          <span id="tick-max">—</span>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="left-stack">
-    <section class="yearly-panel" id="yearly-panel" aria-label="Selisih energi tahunan">
-      <div class="yearly-header">
-        <div class="yearly-title-wrap">
-          <h3>Selisih Energi Tahunan (YoY)</h3>
-          <div class="yearly-scope" id="yearly-scope">Domain Sumatera</div>
-        </div>
-        <button type="button" class="mini-btn" id="yearly-toggle">Sembunyikan</button>
+  <aside class="inspector" aria-label="Panel analisis energi angin">
+    <div class="insp-head">
+      <div class="insp-title-row">
+        <h1 class="insp-title" id="period-title">Klimatologi 10 Tahun (Tahunan)</h1>
+        <span class="insp-source">3.653 hari</span>
       </div>
-      <div class="yearly-body" id="yearly-body">
-        <div class="yearly-controls">
-          <select id="yearly-select" class="yearly-select" aria-label="Pilih wilayah analisis tahunan">
-            <option value="">Domain Sumatera (Rata-rata seluruh grid)</option>
-          </select>
+      <p class="insp-desc" id="period-desc">
+        Rata-rata harian energi listrik turbin DIMON DM-1500 selama Desember 2015 – November 2025.
+      </p>
+      <div class="kpi-strip">
+        <div class="kpi-cell">
+          <div class="kpi-label" id="kpi-mean-label">Rata-rata domain</div>
+          <div class="kpi-val" id="stat-mean">—</div>
         </div>
-        <div class="yearly-highlights" id="yearly-highlights"></div>
-        <div class="yearly-chart" id="yearly-chart"></div>
-        <div class="yearly-table-wrap">
-          <table class="yearly-table">
-            <thead>
-              <tr>
-                <th>Tahun</th>
-                <th>Wh/hr</th>
-                <th>Selisih YoY</th>
-                <th>Anom.</th>
-              </tr>
-            </thead>
-            <tbody id="yearly-tbody">
-              <tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:12px;">Memuat data tahunan...</td></tr>
-            </tbody>
-          </table>
+        <div class="kpi-cell">
+          <div class="kpi-label" id="kpi-max-label">Maksimum domain</div>
+          <div class="kpi-val" id="stat-max">—</div>
         </div>
-        <div class="yearly-note" id="yearly-note">Tahun klimatologis penuh 12 bulan (Des–Nov). Anom. = selisih terhadap rata-rata 10 tahun.</div>
+      </div>
+      <div class="status-note" id="status-note"></div>
+    </div>
+
+    <div class="selected-bar" id="prov-active-bar">
+      <span>Wilayah: <strong id="prov-active-name">—</strong></span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="text-btn" id="jump-yearly-btn">Tren YoY</button>
+        <button type="button" class="text-btn" id="prov-reset-btn">Reset</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" role="tab" id="tab-rank" aria-selected="true">Peringkat Provinsi</button>
+      <button type="button" class="tab-btn" role="tab" id="tab-yearly" aria-selected="false">Tren Tahunan (YoY)</button>
+    </div>
+
+    <section class="pane active" id="pane-rank" role="tabpanel">
+      <div class="search-wrap">
+        <div class="search-box">
+          <input
+            type="search"
+            id="prov-search"
+            class="search-input"
+            placeholder="Cari provinsi Sumatera..."
+            autocomplete="off"
+            aria-label="Cari provinsi Sumatera"
+          />
+          <button type="button" id="prov-search-clear" class="search-clear" title="Hapus">&times;</button>
+        </div>
+        <div class="list-meta">
+          <span id="rank-count">10 provinsi</span>
+          <span id="rank-unit">Wh/hari</span>
+        </div>
+      </div>
+      <div class="rank-body" id="rank-body">
+        <div class="empty-msg">Memuat statistik provinsi dari <code>metadata.json</code>...</div>
       </div>
     </section>
 
-    <div class="info-panel">
-      <div class="info-badge">Periode Aktif</div>
-      <div class="info-title" id="period-title">Klimatologi 10 Tahun (Tahunan)</div>
-      <div class="info-desc" id="period-desc">
-        Rata-rata energi listrik harian turbin angin DIMON DM-1500 (A = 3,3 m², cut-in 2,5 m/s, puncak 1.800 W) dari seluruh data per jam valid.
-      </div>
-      <div class="stat-grid">
-        <div class="stat-box">
-          <div class="stat-label">RATA-RATA DOMAIN</div>
-          <div class="stat-val" id="stat-mean">—</div>
-        </div>
-        <div class="stat-box blue">
-          <div class="stat-label">MAKSIMUM DOMAIN</div>
-          <div class="stat-val" id="stat-max">—</div>
-        </div>
-      </div>
-      <div class="status-note" id="status-note" style="display:none;"></div>
-    </div>
-  </div>
+    <section class="pane" id="pane-yearly" role="tabpanel">
+      <div class="yearly-pane-inner">
+        <select id="yearly-select" class="yearly-select" aria-label="Pilih wilayah tren tahunan">
+          <option value="">Domain Sumatera (seluruh grid)</option>
+        </select>
 
-  <aside class="rank-panel">
-    <div class="rank-header">
-      <h3>Peringkat 10 Provinsi (Violin Plot)</h3>
-      <span id="rank-unit">Wh/hari</span>
-    </div>
-    <div class="search-bar">
-      <div class="search-input-wrap">
-        <input
-          type="search"
-          id="prov-search"
-          class="search-input"
-          placeholder="Cari provinsi Sumatera... (mis. Lampung, Aceh)"
-          autocomplete="off"
-          aria-label="Cari provinsi Sumatera"
-        />
-        <button type="button" id="prov-search-clear" class="search-clear" title="Hapus pencarian">&times;</button>
+        <div class="hl-row" id="yearly-highlights"></div>
+
+        <div class="chart-block">
+          <div class="chart-legend">
+            <span class="dash-key"><i class="dash-line"></i>Rata-rata 10 thn: <strong id="yearly-chart-mean" style="color:var(--text);">—</strong></span>
+            <span>Wh/hari</span>
+          </div>
+          <div id="yearly-chart"></div>
+        </div>
+
+        <table class="y-table">
+          <thead>
+            <tr>
+              <th>Tahun</th>
+              <th>Wh/hr</th>
+              <th>Selisih YoY</th>
+              <th>Anom.</th>
+            </tr>
+          </thead>
+          <tbody id="yearly-tbody">
+            <tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:12px;">Memuat data tahunan...</td></tr>
+          </tbody>
+        </table>
+
+        <p class="y-note" id="yearly-note">
+          Tahun klimatologis penuh 12 bulan (Des–Nov). Anom. = selisih terhadap rata-rata 10 tahun.
+        </p>
       </div>
-      <div class="active-prov-bar" id="prov-active-bar">
-        <span>Terpilih: <b id="prov-active-name">—</b></span>
-        <button type="button" class="mini-btn" id="prov-reset-btn">Reset Domain</button>
-      </div>
-      <div class="search-hint">Klik kartu provinsi (atau tekan Enter) untuk zoom peta &amp; lihat selisih tahunannya.</div>
-    </div>
-    <div class="rank-body" id="rank-body">
-      <div class="rank-empty">Menunggu data <code>metadata.json</code> hasil pengolahan <code>proses_klimatologi.py</code>.</div>
-    </div>
+    </section>
   </aside>
-
-  <div class="bottom-bar">
-    <div class="period-group">
-      <button class="period-btn active" data-period="annual">10 Tahun (Tahunan)</button>
-      <button class="period-btn" data-period="djf">DJF (Des–Feb)</button>
-      <button class="period-btn" data-period="mam">MAM (Mar–Mei)</button>
-      <button class="period-btn" data-period="jja">JJA (Jun–Agu)</button>
-      <button class="period-btn" data-period="son">SON (Sep–Nov)</button>
-    </div>
-
-    <div class="legend-box">
-      <div class="legend-head">
-        <span>Energi Harian Turbin (DM-1500)</span>
-        <span id="legend-unit">Wh/hari</span>
-      </div>
-      <div class="legend-bar"></div>
-      <div class="legend-ticks">
-        <span id="tick-min">0</span>
-        <span id="tick-mid">—</span>
-        <span id="tick-max">—</span>
-      </div>
-    </div>
-  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
@@ -663,26 +826,26 @@
         desc: "Rata-rata harian energi listrik turbin DIMON DM-1500 selama Desember 2015 – November 2025.",
       },
       djf: {
-        title: "Klimatologi Musim DJF",
+        title: "Musim DJF (Des–Feb)",
         desc: "Rata-rata harian musim Desember–Januari–Februari (Angin Monsun Barat).",
       },
       mam: {
-        title: "Klimatologi Musim MAM",
+        title: "Musim MAM (Mar–Mei)",
         desc: "Rata-rata harian musim Maret–April–Mei (Peralihan I).",
       },
       jja: {
-        title: "Klimatologi Musim JJA",
+        title: "Musim JJA (Jun–Agu)",
         desc: "Rata-rata harian musim Juni–Juli–Agustus (Angin Monsun Timur).",
       },
       son: {
-        title: "Klimatologi Musim SON",
+        title: "Musim SON (Sep–Nov)",
         desc: "Rata-rata harian musim September–Oktober–November (Peralihan II).",
       },
     };
 
-    const sumateraBounds = [[-7.0, 93.0], [7.0, 110.5]];
+    const sumateraBounds = [[-7.4, 92.6], [7.4, 110.2]];
     const map = L.map("map", {
-      center: [-0.2, 101.0],
+      center: [-0.2, 100.8],
       zoom: 6,
       minZoom: 5,
       maxZoom: 12,
@@ -690,30 +853,38 @@
       maxBoundsViscosity: 1.0,
       zoomControl: false,
     });
-    L.control.zoom({ position: "topright" }).addTo(map);
+    L.control.zoom({ position: "topleft" }).addTo(map);
 
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-      attribution: "Peta dasar © Esri | Data: ECMWF ERA5-Land",
+      attribution: "Esri · ERA5-Land",
       maxZoom: 16,
     }).addTo(map);
 
-    // Batas administrasi kabupaten/kota
+    // Batas kab/kota tipis agar peta tetap bersih
     fetch("data/idn_kabkota.geojson")
       .then((r) => (r.ok ? r.json() : null))
       .then((geo) => {
         if (!geo) return;
         L.geoJSON(geo, {
-          style: { color: "#94a3b8", weight: 0.7, opacity: 0.65, fillOpacity: 0 },
+          style: { color: "#cbd5e1", weight: 0.4, opacity: 0.25, fillOpacity: 0 },
           interactive: false,
         }).addTo(map);
       })
       .catch(() => {});
 
-    // Batas provinsi untuk menyorot provinsi terpilih
+    // Batas provinsi
     let provGeoJson = null;
     fetch("data/idn_provinces.geojson")
       .then((r) => (r.ok ? r.json() : null))
-      .then((geo) => { provGeoJson = geo; })
+      .then((geo) => {
+        if (!geo) return;
+        provGeoJson = geo;
+        L.geoJSON(geo, {
+          style: { color: "#cbd5e1", weight: 0.75, opacity: 0.42, fillOpacity: 0 },
+          interactive: false,
+        }).addTo(map);
+        if (selectedProvLayer) selectedProvLayer.bringToFront();
+      })
       .catch(() => {});
 
     let meta = null;
@@ -729,12 +900,15 @@
     const provActiveBar = document.getElementById("prov-active-bar");
     const provActiveName = document.getElementById("prov-active-name");
     const provResetBtn = document.getElementById("prov-reset-btn");
-    const yearlyPanel = document.getElementById("yearly-panel");
-    const yearlyToggle = document.getElementById("yearly-toggle");
+    const jumpYearlyBtn = document.getElementById("jump-yearly-btn");
+    const tabRank = document.getElementById("tab-rank");
+    const tabYearly = document.getElementById("tab-yearly");
+    const paneRank = document.getElementById("pane-rank");
+    const paneYearly = document.getElementById("pane-yearly");
     const yearlySelect = document.getElementById("yearly-select");
-    const yearlyScope = document.getElementById("yearly-scope");
     const yearlyHighlights = document.getElementById("yearly-highlights");
     const yearlyChart = document.getElementById("yearly-chart");
+    const yearlyChartMean = document.getElementById("yearly-chart-mean");
     const yearlyTbody = document.getElementById("yearly-tbody");
     const yearlyNote = document.getElementById("yearly-note");
 
@@ -769,17 +943,38 @@
       return x;
     }
 
-    function getFitOpts(maxZoom = 8) {
-      if (window.innerWidth > 960) {
-        const leftPad = yearlyPanel && !yearlyPanel.classList.contains("collapsed") ? 368 : 340;
-        const rightPad = window.innerWidth <= 1180 ? 364 : 412;
-        return {
-          paddingTopLeft: [leftPad, 88],
-          paddingBottomRight: [rightPad, 88],
-          maxZoom,
-        };
+    function setTab(which) {
+      const isYearly = which === "yearly";
+      tabRank.classList.toggle("active", !isYearly);
+      tabYearly.classList.toggle("active", isYearly);
+      tabRank.setAttribute("aria-selected", String(!isYearly));
+      tabYearly.setAttribute("aria-selected", String(isYearly));
+      paneRank.classList.toggle("active", !isYearly);
+      paneYearly.classList.toggle("active", isYearly);
+    }
+
+    function updateKpi() {
+      const p = meta?.periods?.[currentPeriod];
+      const unit = meta?.unit || "Wh/hari";
+      if (!p) {
+        document.getElementById("stat-mean").textContent = "—";
+        document.getElementById("stat-max").textContent = "—";
+        return;
       }
-      return { padding: [26, 26], maxZoom };
+      if (selectedProvince) {
+        const hit = (p.provinces || []).find((x) => x.name === selectedProvince);
+        if (hit) {
+          document.getElementById("kpi-mean-label").textContent = `Rata-rata ${selectedProvince}`;
+          document.getElementById("kpi-max-label").textContent = `Maksimum ${selectedProvince}`;
+          document.getElementById("stat-mean").textContent = `${fmtNum(hit.mean)} ${unit}`;
+          document.getElementById("stat-max").textContent = `${fmtNum(hit.max)} ${unit}`;
+          return;
+        }
+      }
+      document.getElementById("kpi-mean-label").textContent = "Rata-rata domain";
+      document.getElementById("kpi-max-label").textContent = "Maksimum domain";
+      document.getElementById("stat-mean").textContent = `${fmtNum(p.mean)} ${unit}`;
+      document.getElementById("stat-max").textContent = `${fmtNum(p.max)} ${unit}`;
     }
 
     function findProvinceFeature(provName) {
@@ -809,7 +1004,7 @@
       if (!provName) {
         if (shouldZoom && meta?.bounds) {
           const [west, south, east, north] = meta.bounds;
-          map.fitBounds([[south, west], [north, east]], getFitOpts(7));
+          map.fitBounds([[south, west], [north, east]], { padding: [22, 22], maxZoom: 7 });
         }
         return;
       }
@@ -818,16 +1013,16 @@
       if (feat) {
         selectedProvLayer = L.geoJSON(feat, {
           style: {
-            color: "#fbbf24",
-            weight: 2.6,
-            opacity: 1,
-            fillColor: "#38bdf8",
-            fillOpacity: 0.14,
+            color: "#e8b468",
+            weight: 2.2,
+            opacity: 0.95,
+            fillColor: "#e8b468",
+            fillOpacity: 0.08,
           },
           interactive: false,
         }).addTo(map);
         if (shouldZoom) {
-          map.fitBounds(selectedProvLayer.getBounds(), getFitOpts(9));
+          map.fitBounds(selectedProvLayer.getBounds(), { padding: [30, 30], maxZoom: 9 });
         }
         return;
       }
@@ -836,38 +1031,48 @@
       if (Array.isArray(b) && b.length === 4) {
         const [minx, miny, maxx, maxy] = b;
         selectedProvLayer = L.rectangle([[miny, minx], [maxy, maxx]], {
-          color: "#fbbf24",
-          weight: 2.2,
+          color: "#e8b468",
+          weight: 2,
           dashArray: "5 4",
-          fillColor: "#38bdf8",
-          fillOpacity: 0.09,
+          fillColor: "#e8b468",
+          fillOpacity: 0.06,
           interactive: false,
         }).addTo(map);
         if (shouldZoom) {
-          map.fitBounds([[miny, minx], [maxy, maxx]], getFitOpts(9));
+          map.fitBounds([[miny, minx], [maxy, maxx]], { padding: [30, 30], maxZoom: 9 });
         }
       }
     }
 
     function buildYearlyChartSvg(rows, refMean) {
-      const W = 316, H = 74;
-      const padL = 4, padR = 4, padT = 10, padB = 16;
+      const W = 340, H = 132;
+      const padL = 34, padR = 6, padT = 10, padB = 20;
       const innerW = W - padL - padR;
       const innerH = H - padT - padB;
       const vals = rows.map((r) => Number(r.mean) || 0);
-      const maxV = Math.max(...vals, Number(refMean) || 0, 1);
+      const maxRaw = Math.max(...vals, Number(refMean) || 0, 1);
+      const maxV = maxRaw * 1.1;
       const n = rows.length;
       const step = innerW / Math.max(n, 1);
-      const bw = Math.max(10, step * 0.66);
+      const bw = Math.max(10, step * 0.64);
 
       const yOf = (v) => padT + innerH - (Math.max(0, v) / maxV) * innerH;
       const yMean = yOf(refMean);
+
+      const yTicks = [0, maxRaw / 2, maxRaw].map((tv) => {
+        const yy = yOf(tv);
+        const lbl = tv >= 1000 ? `${(tv / 1000).toFixed(1)}k` : fmtNum(tv, 0);
+        return (
+          `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${W - padR}" y2="${yy.toFixed(1)}" stroke="rgba(148,163,184,0.12)" stroke-width="0.8"/>` +
+          `<text x="${padL - 5}" y="${(yy + 3).toFixed(1)}" fill="#64768a" font-size="8.2" text-anchor="end">${escHtml(lbl)}</text>`
+        );
+      }).join("");
 
       const bars = rows.map((r, i) => {
         const x = padL + i * step + (step - bw) / 2;
         const y = yOf(r.mean);
         const h = Math.max(1.5, padT + innerH - y);
-        const fill = r.mean >= refMean ? "#fbbf24" : "#38bdf8";
+        const fill = r.mean >= refMean ? "#d9a05b" : "#4e799e";
         const shortLbl = r.key.slice(2);
         const yoyTxt = r.delta == null
           ? "Tahun dasar"
@@ -876,18 +1081,18 @@
         return (
           `<g>` +
             `<title>${escHtml(tip)}</title>` +
-            `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${fill}" fill-opacity="0.88" />` +
-            `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 4}" fill="#94a3b8" font-size="7.4" text-anchor="middle">${escHtml(shortLbl)}</text>` +
+            `<rect class="y-bar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${fill}" opacity="0.9" />` +
+            `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" fill="#93a4b6" font-size="7.8" text-anchor="middle">${escHtml(shortLbl)}</text>` +
           `</g>`
         );
       }).join("");
 
       return (
         `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;">` +
-          `<line x1="${padL}" y1="${(padT + innerH).toFixed(1)}" x2="${W - padR}" y2="${(padT + innerH).toFixed(1)}" stroke="rgba(148,163,184,0.35)" stroke-width="0.9"/>` +
-          `<line x1="${padL}" y1="${yMean.toFixed(1)}" x2="${W - padR}" y2="${yMean.toFixed(1)}" stroke="#f8fafc" stroke-dasharray="3 2" stroke-opacity="0.55" stroke-width="0.9"/>` +
-          `<text x="${W - padR - 1}" y="${Math.max(8, yMean - 2.5).toFixed(1)}" fill="#e2e8f0" font-size="7.2" text-anchor="end">Rata-rata ${escHtml(fmtNum(refMean))}</text>` +
+          yTicks +
+          `<line x1="${padL}" y1="${(padT + innerH).toFixed(1)}" x2="${W - padR}" y2="${(padT + innerH).toFixed(1)}" stroke="#32465c" stroke-width="1"/>` +
           bars +
+          `<line x1="${padL}" y1="${yMean.toFixed(1)}" x2="${W - padR}" y2="${yMean.toFixed(1)}" stroke="#e6edf3" stroke-dasharray="3 3" stroke-opacity="0.7" stroke-width="1"/>` +
         `</svg>`
       );
     }
@@ -896,13 +1101,13 @@
       if (!meta || !meta.yearly) {
         yearlyHighlights.innerHTML = "";
         yearlyChart.innerHTML = "";
-        yearlyTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:12px;">Data tahunan belum ada di <code>metadata.json</code>.</td></tr>`;
+        yearlyChartMean.textContent = "—";
+        yearlyTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:12px;">Data tahunan belum tersedia.</td></tr>`;
         return;
       }
 
       const isProv = Boolean(provName && meta.yearly.provinces?.[provName]);
       const rows = isProv ? meta.yearly.provinces[provName] : (meta.yearly.domain || []);
-      yearlyScope.textContent = isProv ? provName : "Domain Sumatera";
       yearlySelect.value = isProv ? provName : "";
       if (meta.yearly.note) {
         yearlyNote.textContent = `${meta.yearly.note} Anom. = selisih terhadap rata-rata 10 tahun.`;
@@ -911,7 +1116,8 @@
       if (!rows.length) {
         yearlyHighlights.innerHTML = "";
         yearlyChart.innerHTML = "";
-        yearlyTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:12px;">Data tidak tersedia.</td></tr>`;
+        yearlyChartMean.textContent = "—";
+        yearlyTbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-dim);padding:12px;">Data tidak tersedia.</td></tr>`;
         return;
       }
 
@@ -930,27 +1136,27 @@
       }
 
       yearlyHighlights.innerHTML =
-        `<div class="hl-chip">Naik terbesar` +
-          `<b>${bestUp ? `${escHtml(bestUp.key)}: ${fmtSigned(bestUp.delta)} (${fmtSigned(bestUp.delta_pct, "%")})` : "—"}</b>` +
+        `<div class="hl-cell"><div class="hl-label">Kenaikan terbesar</div>` +
+          `<div class="hl-val ${bestUp ? "pos" : "flat"}">${bestUp ? `${escHtml(bestUp.key)} · ${fmtSigned(bestUp.delta)} (${fmtSigned(bestUp.delta_pct, "%")})` : "—"}</div>` +
         `</div>` +
-        `<div class="hl-chip down">Turun terbesar` +
-          `<b>${bestDown ? `${escHtml(bestDown.key)}: ${fmtSigned(bestDown.delta)} (${fmtSigned(bestDown.delta_pct, "%")})` : "—"}</b>` +
+        `<div class="hl-cell"><div class="hl-label">Penurunan terbesar</div>` +
+          `<div class="hl-val ${bestDown ? "neg" : "flat"}">${bestDown ? `${escHtml(bestDown.key)} · ${fmtSigned(bestDown.delta)} (${fmtSigned(bestDown.delta_pct, "%")})` : "—"}</div>` +
         `</div>`;
 
+      yearlyChartMean.textContent = `${fmtNum(refMean)} Wh/hari`;
       yearlyChart.innerHTML = buildYearlyChartSvg(rows, refMean);
 
       yearlyTbody.innerHTML = rows.map((r) => {
-        let deltaHtml = `<span class="delta-flat">— dasar</span>`;
+        let deltaHtml = `<span class="flat">dasar</span>`;
         if (r.delta != null) {
-          const cls = r.delta > 0 ? "delta-pos" : r.delta < 0 ? "delta-neg" : "delta-flat";
-          const arrow = r.delta > 0 ? "▲ " : r.delta < 0 ? "▼ " : "";
+          const cls = r.delta > 0 ? "pos" : r.delta < 0 ? "neg" : "flat";
           const pctTxt = r.delta_pct != null ? ` (${fmtSigned(r.delta_pct, "%")})` : "";
-          deltaHtml = `<span class="${cls}">${arrow}${fmtSigned(r.delta)}${pctTxt}</span>`;
+          deltaHtml = `<span class="${cls}">${fmtSigned(r.delta)}${pctTxt}</span>`;
         }
-        const aCls = r.anomaly > 0 ? "delta-pos" : r.anomaly < 0 ? "delta-neg" : "delta-flat";
+        const aCls = r.anomaly > 0 ? "pos" : r.anomaly < 0 ? "neg" : "flat";
         return (
-          `<tr title="${escHtml(r.range)} · ${escHtml(r.days)} hari · Estimasi ${escHtml(fmtNum(r.total_kwh))} kWh/thn">` +
-            `<td><b>${escHtml(r.key)}</b></td>` +
+          `<tr title="${escHtml(r.range)} · ${escHtml(r.days)} hari · ~${escHtml(fmtNum(r.total_kwh))} kWh/thn">` +
+            `<td>${escHtml(r.key)}</td>` +
             `<td>${escHtml(fmtNum(r.mean))}</td>` +
             `<td>${deltaHtml}</td>` +
             `<td class="${aCls}">${fmtSigned(r.anomaly)}</td>` +
@@ -961,9 +1167,9 @@
 
     function populateYearlySelect() {
       const annualProvs = meta?.periods?.annual?.provinces || [];
-      const opts = [`<option value="">Domain Sumatera (Rata-rata seluruh grid)</option>`];
+      const opts = [`<option value="">Domain Sumatera (seluruh grid)</option>`];
       for (const p of annualProvs) {
-        opts.push(`<option value="${escHtml(p.name)}">#${p.rank} ${escHtml(p.name)} (${escHtml(fmtNum(p.mean))} Wh/hari)</option>`);
+        opts.push(`<option value="${escHtml(p.name)}">${p.rank}. ${escHtml(p.name)} — ${escHtml(fmtNum(p.mean))} Wh/hari</option>`);
       }
       yearlySelect.innerHTML = opts.join("");
     }
@@ -973,10 +1179,9 @@
       if (!Array.isArray(rows) || !rows.length) return "";
       const last = rows[rows.length - 1];
       if (last.delta == null) return "";
-      const cls = last.delta > 0 ? "delta-pos" : last.delta < 0 ? "delta-neg" : "delta-flat";
-      const arrow = last.delta > 0 ? "▲ " : last.delta < 0 ? "▼ " : "";
+      const cls = last.delta > 0 ? "pos" : last.delta < 0 ? "neg" : "flat";
       const pctTxt = last.delta_pct != null ? ` (${fmtSigned(last.delta_pct, "%")})` : "";
-      return `<span>${escHtml(last.key)} vs thn sblm:</span><span class="${cls}">${arrow}${fmtSigned(last.delta)} Wh/hr${pctTxt}</span>`;
+      return `<span>${escHtml(last.key)} YoY</span><span class="${cls}">${fmtSigned(last.delta)} Wh/hr${pctTxt}</span>`;
     }
 
     function selectProvince(provName, shouldZoom = true) {
@@ -988,6 +1193,7 @@
         provActiveBar.style.display = "none";
         provActiveName.textContent = "—";
       }
+      updateKpi();
       renderRanking();
       renderYearly(selectedProvince);
       highlightProvinceOnMap(selectedProvince, shouldZoom);
@@ -995,13 +1201,15 @@
 
     function renderRanking() {
       const container = document.getElementById("rank-body");
+      const countEl = document.getElementById("rank-count");
       const unit = meta?.unit || "Wh/hari";
       document.getElementById("rank-unit").textContent = unit;
       const provinces = meta?.periods?.[currentPeriod]?.provinces || [];
 
       if (!provinces.length) {
         currentFilteredProvs = [];
-        container.innerHTML = `<div class="rank-empty">Statistik provinsi belum tersedia.<br>Jalankan <code>proses_klimatologi.py</code> setelah unduhan ERA5-Land selesai.</div>`;
+        countEl.textContent = "0 provinsi";
+        container.innerHTML = `<div class="empty-msg">Statistik provinsi belum tersedia di <code>metadata.json</code>.</div>`;
         return;
       }
 
@@ -1010,48 +1218,53 @@
         ? provinces.filter((x) => x.name.toLowerCase().includes(q))
         : provinces;
       currentFilteredProvs = filtered;
+      countEl.textContent = q
+        ? `${filtered.length} dari ${provinces.length} provinsi`
+        : `${provinces.length} provinsi`;
 
       if (!filtered.length) {
-        container.innerHTML = `<div class="rank-empty">Provinsi dengan kata kunci <b>"${escHtml(provSearchInput.value.trim())}"</b> tidak ditemukan di 10 provinsi Sumatera.</div>`;
+        container.innerHTML = `<div class="empty-msg">Provinsi "<b>${escHtml(provSearchInput.value.trim())}</b>" tidak ditemukan.</div>`;
         return;
       }
 
       const gMax = Math.max(...provinces.map((x) => x.max), 1);
       container.innerHTML = filtered.map((x) => {
-        const W = 320, H = 26, mid = H / 2, sx = (v) => (v / gMax) * W;
+        const W = 340, H = 22, mid = H / 2, sx = (v) => (v / gMax) * W;
         let d = "";
         if (x.kde_x && x.kde_y && x.kde_x.length) {
           const t = x.kde_x.map((v, i) => `${sx(v).toFixed(1)},${(mid - x.kde_y[i] * (mid - 2)).toFixed(1)}`);
           const b = [...x.kde_x].reverse().map((v, i) => `${sx(v).toFixed(1)},${(mid + x.kde_y[x.kde_y.length - 1 - i] * (mid - 2)).toFixed(1)}`);
           d = `M ${t[0]} L ${t.join(" L ")} L ${b.join(" L ")} Z`;
         }
+        const isSel = selectedProvince === x.name;
+        const vFill = isSel ? "rgba(217,160,91,0.30)" : "rgba(148,163,184,0.22)";
+        const vStroke = isSel ? "#d9a05b" : "#6b8299";
         const yoyFoot = getLatestYoyText(x.name);
-        const selCls = selectedProvince === x.name ? "selected" : "";
         return (
-          `<div class="prov-item ${selCls}" role="button" tabindex="0" data-prov="${escHtml(x.name)}">` +
+          `<div class="prov-row ${isSel ? "selected" : ""}" role="button" tabindex="0" data-prov="${escHtml(x.name)}">` +
             `<div class="prov-top">` +
-              `<div class="prov-name"><span class="rank-badge ${x.rank === 1 ? "top1" : ""}">${x.rank}</span><span>${escHtml(x.name)}</span></div>` +
-              `<div class="prov-mean">${escHtml(fmtNum(x.mean))} ${escHtml(unit)}</div>` +
+              `<div class="prov-name"><span class="prov-rank">${x.rank}.</span><span>${escHtml(x.name)}</span></div>` +
+              `<div class="prov-mean">${escHtml(fmtNum(x.mean))} <span>${escHtml(unit)}</span></div>` +
             `</div>` +
-            `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block;background:rgba(15,23,42,0.75);border-radius:6px;margin:4px 0 6px;">` +
-              `${d ? `<path d="${d}" fill="rgba(56,189,248,0.42)" stroke="#38bdf8" stroke-width="1"/>` : ""}` +
-              `<line x1="${sx(x.min).toFixed(1)}" y1="${mid}" x2="${sx(x.max).toFixed(1)}" y2="${mid}" stroke="#94a3b8" stroke-width="1"/>` +
-              `<line x1="${sx(x.q1).toFixed(1)}" y1="${mid}" x2="${sx(x.q3).toFixed(1)}" y2="${mid}" stroke="#e2e8f0" stroke-width="3.2" stroke-linecap="round"/>` +
-              `<circle cx="${sx(x.q2).toFixed(1)}" cy="${mid}" r="2.8" fill="#fbbf24"/>` +
+            `<svg class="prov-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` +
+              `${d ? `<path d="${d}" fill="${vFill}" stroke="${vStroke}" stroke-width="0.9"/>` : ""}` +
+              `<line x1="${sx(x.min).toFixed(1)}" y1="${mid}" x2="${sx(x.max).toFixed(1)}" y2="${mid}" stroke="#5b6f84" stroke-width="1"/>` +
+              `<line x1="${sx(x.q1).toFixed(1)}" y1="${mid}" x2="${sx(x.q3).toFixed(1)}" y2="${mid}" stroke="#cbd5e1" stroke-width="2.6"/>` +
+              `<line x1="${sx(x.q2).toFixed(1)}" y1="${mid - 4.5}" x2="${sx(x.q2).toFixed(1)}" y2="${mid + 4.5}" stroke="#ffffff" stroke-width="1.5"/>` +
             `</svg>` +
             `<div class="prov-stats">` +
-              `<div>Min<b>${escHtml(fmtNum(x.min))}</b></div>` +
-              `<div>Q1<b>${escHtml(fmtNum(x.q1))}</b></div>` +
-              `<div>Q2<b>${escHtml(fmtNum(x.q2))}</b></div>` +
-              `<div>Q3<b>${escHtml(fmtNum(x.q3))}</b></div>` +
-              `<div>Max<b>${escHtml(fmtNum(x.max))}</b></div>` +
+              `<span>Min<b>${escHtml(fmtNum(x.min))}</b></span>` +
+              `<span>Q1<b>${escHtml(fmtNum(x.q1))}</b></span>` +
+              `<span>Q2<b>${escHtml(fmtNum(x.q2))}</b></span>` +
+              `<span>Q3<b>${escHtml(fmtNum(x.q3))}</b></span>` +
+              `<span>Max<b>${escHtml(fmtNum(x.max))}</b></span>` +
             `</div>` +
-            `${yoyFoot ? `<div class="prov-yoy-foot">${yoyFoot}</div>` : ""}` +
+            `${yoyFoot ? `<div class="prov-yoy">${yoyFoot}</div>` : ""}` +
           `</div>`
         );
       }).join("");
 
-      container.querySelectorAll(".prov-item").forEach((el) => {
+      container.querySelectorAll(".prov-row").forEach((el) => {
         const choose = () => {
           const pname = el.dataset.prov;
           selectProvince(selectedProvince === pname ? null : pname, true);
@@ -1077,33 +1290,32 @@
       });
 
       if (!meta || !meta.periods?.[key]) {
-        document.getElementById("stat-mean").textContent = "Menunggu data";
-        document.getElementById("stat-max").textContent = "—";
         statusNote.style.display = "block";
-        statusNote.textContent = "Data peta (.webp & metadata.json) belum tersedia. Jalankan proses_klimatologi.py setelah unduhan ERA5-Land selesai.";
+        statusNote.textContent = "Data peta (.webp & metadata.json) belum tersedia.";
+        updateKpi();
         renderRanking();
         return;
       }
 
       statusNote.style.display = "none";
       const p = meta.periods[key];
-      const unit = meta.unit || "Wh/hari";
-      document.getElementById("stat-mean").textContent = `${fmtNum(p.mean)} ${unit}`;
-      document.getElementById("stat-max").textContent = `${fmtNum(p.max)} ${unit}`;
-
       const [west, south, east, north] = meta.bounds;
       const bounds = [[south, west], [north, east]];
       if (overlayLayer) map.removeLayer(overlayLayer);
-      overlayLayer = L.imageOverlay(`data/klimatologi/${p.image}`, bounds, { opacity: 0.82 }).addTo(map);
+      overlayLayer = L.imageOverlay(`data/klimatologi/${p.image}`, bounds, { opacity: 0.84 }).addTo(map);
+      if (selectedProvLayer) selectedProvLayer.bringToFront();
+      updateKpi();
       renderRanking();
     }
 
-    // Event pencarian & kontrol panel
+    tabRank.addEventListener("click", () => setTab("rank"));
+    tabYearly.addEventListener("click", () => setTab("yearly"));
+    jumpYearlyBtn.addEventListener("click", () => setTab("yearly"));
+
     provSearchInput.addEventListener("input", () => {
       provSearchClear.style.display = provSearchInput.value ? "block" : "none";
       renderRanking();
     });
-
     provSearchInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && currentFilteredProvs.length) {
         e.preventDefault();
@@ -1114,24 +1326,19 @@
         renderRanking();
       }
     });
-
     provSearchClear.addEventListener("click", () => {
       provSearchInput.value = "";
       provSearchClear.style.display = "none";
       renderRanking();
       provSearchInput.focus();
     });
-
     provResetBtn.addEventListener("click", () => selectProvince(null, true));
 
     yearlySelect.addEventListener("change", () => {
       selectProvince(yearlySelect.value || null, true);
     });
 
-    yearlyToggle.addEventListener("click", () => {
-      const collapsed = yearlyPanel.classList.toggle("collapsed");
-      yearlyToggle.textContent = collapsed ? "Tampilkan" : "Sembunyikan";
-    });
+    window.addEventListener("resize", () => map.invalidateSize());
 
     fetch("data/klimatologi/metadata.json", { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : null))
@@ -1146,7 +1353,7 @@
           document.getElementById("tick-max").textContent = fmtNum(vmax);
           populateYearlySelect();
           const [west, south, east, north] = meta.bounds;
-          map.fitBounds([[south, west], [north, east]], getFitOpts(7));
+          map.fitBounds([[south, west], [north, east]], { padding: [22, 22], maxZoom: 7 });
         }
         showPeriod("annual");
         renderYearly(null);

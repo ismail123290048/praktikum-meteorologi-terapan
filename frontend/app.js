@@ -2352,7 +2352,7 @@ async function openPointForecast(lat, lon, customName = null) {
     <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:7px 10px;"><span style="font-size:10px;color:#cbd5e1;font-weight:700;letter-spacing:0.05em;">PRAKIRAAN PER JAM (24 JAM)</span><button type="button" id="cc-hourly-toggle" style="border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.18);color:#7dd3fc;font-family:inherit;font-size:10px;font-weight:700;padding:3px 9px;border-radius:6px;cursor:pointer;white-space:nowrap;">Tutup Panel</button></div>
     <div id="cc-multimodel-box" style="margin-top:8px;font-size:10.5px;color:#94a3b8;">Memuat perbandingan GFS vs ECMWF vs ICON...</div>
   `;
-  $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; });
+  $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; const hp = $("cc-hourly-panel"); if (hp) hp.style.display = "none"; });
   loadHourlyForecast(lat, lon, daerahNama, card);
   $("cc-hourly-toggle")?.addEventListener("click", () => {
     const hp = $("cc-hourly-panel");

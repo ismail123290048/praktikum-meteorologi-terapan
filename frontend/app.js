@@ -2205,7 +2205,7 @@ async function openPointForecast(lat, lon, customName = null) {
     </div>
     <div style="color:#94a3b8;font-size:12px;">Menghitung nilai parameter &amp; kurva daya turbin DM-1500...</div>
   `;
-  $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; });
+  $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; const hp = $("cc-hourly-panel"); if (hp) hp.style.display = "none"; });
 
   // 1. Ambil data kecepatan & arah angin pada jam aktif + estimasi energi 24 jam (Pers. 3.1 - 3.8)
   let windInfo = null;
@@ -2349,11 +2349,20 @@ async function openPointForecast(lat, lon, customName = null) {
       <div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PERINGATAN DINI CUACA (KRITERIA BMKG)</div>
       ${alertHtml}
     </div>
-    <div id="cc-hourly-box" style="margin-top:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:8px 10px;"><div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</div><div style="margin-top:4px;font-size:10.5px;color:#94a3b8;">Memuat prakiraan per jam...</div></div>
+    <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.28);border-radius:8px;padding:7px 10px;"><span style="font-size:10px;color:#cbd5e1;font-weight:700;letter-spacing:0.05em;">PRAKIRAAN PER JAM (24 JAM)</span><button type="button" id="cc-hourly-toggle" style="border:1px solid rgba(56,189,248,0.45);background:rgba(14,165,233,0.18);color:#7dd3fc;font-family:inherit;font-size:10px;font-weight:700;padding:3px 9px;border-radius:6px;cursor:pointer;white-space:nowrap;">Tutup Panel</button></div>
     <div id="cc-multimodel-box" style="margin-top:8px;font-size:10.5px;color:#94a3b8;">Memuat perbandingan GFS vs ECMWF vs ICON...</div>
   `;
   $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; });
-  loadHourlyForecast(lat, lon);
+  loadHourlyForecast(lat, lon, daerahNama, card);
+  $("cc-hourly-toggle")?.addEventListener("click", () => {
+    const hp = $("cc-hourly-panel");
+    if (!hp) return;
+    const hide = hp.style.display !== "none";
+    hp.style.display = hide ? "none" : "block";
+    const bt = $("cc-hourly-toggle");
+    if (bt) bt.textContent = hide ? "Buka Panel" : "Tutup Panel";
+    if (!hide && typeof positionHourlyPanel === "function") positionHourlyPanel(card);
+  });
   loadMultiModelCompare(lat, lon)
     .then((d) => {
       const box = $("cc-multimodel-box");
@@ -4394,6 +4403,7 @@ let ausmiBase = null, ausmiCari = null;
 
 // ---- Perbandingan Multi-Model Real-Time (Open-Meteo: GFS vs ECMWF) ----
 let _ccHourlySeq = 0;
+let _ccHourlyCardRef = null;
 
 function _escHourly(s) {
   return String(s ?? "")
@@ -4417,16 +4427,124 @@ function wmoToConditionId(code, rainMm, windMs) {
   return { label: "Cerah", lv: "#fbbf24" };
 }
 
-async function loadHourlyForecast(lat, lon) {
-  const box = $("cc-hourly-box");
-  if (!box) return;
+function ensureHourlyPanel() {
+  let panel = $("cc-hourly-panel");
+  if (panel) return panel;
+  panel = document.createElement("aside");
+  panel.id = "cc-hourly-panel";
+  panel.setAttribute("aria-label", "Prakiraan Cuaca Per Jam");
+  panel.style.cssText = [
+    "position:fixed",
+    "z-index:1250",
+    "display:none",
+    "background:rgba(13,22,38,0.92)",
+    "backdrop-filter:blur(12px)",
+    "-webkit-backdrop-filter:blur(12px)",
+    "border:1px solid rgba(56,189,248,0.34)",
+    "border-radius:12px",
+    "box-shadow:0 12px 32px rgba(0,0,0,0.48)",
+    "padding:10px 12px",
+    "color:#f8fafc",
+    "box-sizing:border-box",
+    "font-family:inherit"
+  ].join(";");
+  document.body.appendChild(panel);
+  window.addEventListener("resize", () => {
+    if (panel.style.display !== "none" && _ccHourlyCardRef) {
+      positionHourlyPanel(_ccHourlyCardRef);
+    }
+  });
+  return panel;
+}
+
+function positionHourlyPanel(cardEl) {
+  const panel = $("cc-hourly-panel");
+  if (!panel) return;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  let bottomPx = 96;
+  document.querySelectorAll(".ui-bottom, #timeline, .timeline, #legend, .legend, .colorbar").forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.top > vh * 0.65 && r.top < vh) {
+      bottomPx = Math.max(bottomPx, Math.round(vh - r.top + 10));
+    }
+  });
+
+  if (vw < 900) {
+    panel.style.left = "10px";
+    panel.style.right = "10px";
+    panel.style.width = "auto";
+    panel.style.maxWidth = "none";
+    panel.style.bottom = `${Math.min(bottomPx, 130)}px`;
+    return;
+  }
+
+  let rightPx = 376;
+  if (cardEl && cardEl.style.display !== "none") {
+    const cr = cardEl.getBoundingClientRect();
+    if (cr.width > 0 && cr.left > vw * 0.35) {
+      rightPx = Math.max(16, Math.round(vw - cr.left + 12));
+    }
+  }
+  const availW = Math.max(300, vw - rightPx - 58);
+  panel.style.left = "auto";
+  panel.style.right = `${rightPx}px`;
+  panel.style.bottom = `${Math.min(bottomPx, 140)}px`;
+  panel.style.width = `${Math.min(760, availW)}px`;
+  panel.style.maxWidth = `${availW}px`;
+}
+
+function bindHourlyPanelControls(panel) {
+  const closeBtn = panel.querySelector("#cc-hourly-close");
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => {
+      panel.style.display = "none";
+      const bt = $("cc-hourly-toggle");
+      if (bt) bt.textContent = "Buka Panel";
+    });
+  }
+  const strip = panel.querySelector("#cc-hourly-strip");
+  if (strip) {
+    strip.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        strip.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    }, { passive: false });
+  }
+}
+
+async function loadHourlyForecast(lat, lon, regionName, cardEl) {
+  const panel = ensureHourlyPanel();
+  _ccHourlyCardRef = cardEl || _ccHourlyCardRef;
+  const label = regionName || "Titik Koordinat";
   const seq = ++_ccHourlySeq;
+
+  panel.style.display = "block";
+  positionHourlyPanel(_ccHourlyCardRef);
+  setTimeout(() => positionHourlyPanel(_ccHourlyCardRef), 0);
+  const btInit = $("cc-hourly-toggle");
+  if (btInit) btInit.textContent = "Tutup Panel";
+
+  panel.innerHTML =
+    `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;">` +
+      `<div style="min-width:0;">` +
+        `<div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</div>` +
+        `<div style="font-size:12px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_escHourly(label)}</div>` +
+      `</div>` +
+      `<button type="button" id="cc-hourly-close" title="Tutup panel" style="flex-shrink:0;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);color:#cbd5e1;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;">&times;</button>` +
+    `</div>` +
+    `<div style="font-size:10.5px;color:#94a3b8;padding:4px 0;">Memuat prakiraan 24 jam...</div>`;
+  bindHourlyPanelControls(panel);
+
   const url =
     "https://api.open-meteo.com/v1/forecast" +
     `?latitude=${encodeURIComponent(lat.toFixed(4))}` +
     `&longitude=${encodeURIComponent(lon.toFixed(4))}` +
     "&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m" +
     "&wind_speed_unit=ms&timezone=Asia%2FJakarta&forecast_days=2";
+
   try {
     const r = await fetch(url, { cache: "no-store" });
     if (seq !== _ccHourlySeq) return;
@@ -4437,8 +4555,8 @@ async function loadHourlyForecast(lat, lon) {
     if (!h || !Array.isArray(h.time) || !h.time.length) throw new Error("Data kosong");
 
     const nowMs = Date.now() - 60 * 60 * 1000;
-    const rows = [];
-    for (let i = 0; i < h.time.length && rows.length < 24; i++) {
+    const cards = [];
+    for (let i = 0; i < h.time.length && cards.length < 24; i++) {
       const tStr = h.time[i];
       const tMs = Date.parse(tStr + "+07:00");
       if (Number.isFinite(tMs) && tMs < nowMs) continue;
@@ -4447,37 +4565,43 @@ async function loadHourlyForecast(lat, lon) {
       const wind = Number(h.wind_speed_10m?.[i] ?? 0);
       const code = h.weather_code?.[i];
       const cond = wmoToConditionId(code, rain, wind);
-      const waktu = `${tStr.slice(8, 10)}/${tStr.slice(5, 7)} ${tStr.slice(11, 16)}`;
-      const alertRow = rain >= 5 || wind >= 10.8 || Number(code) >= 95;
-      rows.push(
-        `<div style="display:grid;grid-template-columns:66px minmax(0,1fr) 28px 42px 44px;gap:4px;align-items:center;padding:4px 5px;border-radius:4px;font-size:10px;${alertRow ? "background:rgba(249,115,22,0.14);border-left:2px solid #f97316;" : "border-bottom:1px solid rgba(148,163,184,0.10);"}">` +
-          `<span style="color:#cbd5e1;font-variant-numeric:tabular-nums;">${_escHourly(waktu)}</span>` +
-          `<span style="color:${cond.lv};font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_escHourly(cond.label)}</span>` +
-          `<span style="color:#f8fafc;text-align:right;font-variant-numeric:tabular-nums;">${Number.isFinite(temp) ? temp.toFixed(0) + "°" : "—"}</span>` +
-          `<span style="color:#7dd3fc;text-align:right;font-variant-numeric:tabular-nums;">${rain > 0.05 ? rain.toFixed(1) + "mm" : "0"}</span>` +
-          `<span style="color:#94a3b8;text-align:right;font-variant-numeric:tabular-nums;">${Number.isFinite(wind) ? wind.toFixed(1) + "m/s" : "—"}</span>` +
+      const tgl = `${tStr.slice(8, 10)}/${tStr.slice(5, 7)}`;
+      const jam = `${tStr.slice(11, 16)}`;
+      const alertCol = rain >= 5 || wind >= 10.8 || Number(code) >= 95;
+      cards.push(
+        `<div style="flex:0 0 92px;padding:7px 7px;border-radius:8px;box-sizing:border-box;text-align:center;` +
+        `${alertCol ? "background:rgba(249,115,22,0.16);border:1px solid rgba(249,115,22,0.55);" : "background:rgba(15,23,42,0.78);border:1px solid rgba(148,163,184,0.18);"}">` +
+          `<div style="font-size:9px;color:#94a3b8;font-variant-numeric:tabular-nums;">${_escHourly(tgl)}</div>` +
+          `<div style="font-size:11.5px;font-weight:700;color:#f8fafc;font-variant-numeric:tabular-nums;margin-bottom:3px;">${_escHourly(jam)}</div>` +
+          `<div style="font-size:9.5px;font-weight:600;color:${cond.lv};line-height:1.25;min-height:24px;display:flex;align-items:center;justify-content:center;">${_escHourly(cond.label)}</div>` +
+          `<div style="font-size:12.5px;font-weight:700;color:#ffffff;font-variant-numeric:tabular-nums;margin-top:3px;">${Number.isFinite(temp) ? temp.toFixed(0) + "°C" : "—"}</div>` +
+          `<div style="font-size:9.5px;color:#7dd3fc;font-variant-numeric:tabular-nums;margin-top:2px;">${rain > 0.05 ? rain.toFixed(1) + " mm" : "0 mm"}</div>` +
+          `<div style="font-size:9.5px;color:#94a3b8;font-variant-numeric:tabular-nums;">${Number.isFinite(wind) ? wind.toFixed(1) + " m/s" : "—"}</div>` +
         `</div>`
       );
     }
 
-    const activeBox = $("cc-hourly-box");
-    if (!activeBox) return;
-    activeBox.innerHTML =
-      `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">` +
-        `<span style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</span>` +
-        `<span style="font-size:9px;color:#64748b;">Open-Meteo</span>` +
+    positionHourlyPanel(_ccHourlyCardRef);
+    panel.innerHTML =
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;">` +
+        `<div style="display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap;">` +
+          `<span style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</span>` +
+          `<span style="font-size:12px;font-weight:700;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_escHourly(label)}</span>` +
+          `<span style="font-size:9.5px;color:#64748b;">Open-Meteo · geser ke samping</span>` +
+        `</div>` +
+        `<button type="button" id="cc-hourly-close" title="Tutup panel" style="flex-shrink:0;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);color:#cbd5e1;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;">&times;</button>` +
       `</div>` +
-      `<div style="display:grid;grid-template-columns:66px minmax(0,1fr) 28px 42px 44px;gap:4px;padding:0 5px 3px;font-size:9px;color:#64748b;border-bottom:1px solid rgba(148,163,184,0.18);">` +
-        `<span>Jam</span><span>Kondisi</span><span style="text-align:right;">T</span><span style="text-align:right;">Hujan</span><span style="text-align:right;">Angin</span>` +
-      `</div>` +
-      `<div style="max-height:200px;overflow-y:auto;padding-right:2px;">${rows.join("")}</div>`;
+      `<div id="cc-hourly-strip" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;">${cards.join("")}</div>`;
+    bindHourlyPanelControls(panel);
   } catch (e) {
     if (seq !== _ccHourlySeq) return;
-    const activeBox = $("cc-hourly-box");
-    if (!activeBox) return;
-    activeBox.innerHTML =
-      `<div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</div>` +
-      `<div style="margin-top:4px;font-size:10.5px;color:#94a3b8;">Belum dapat dimuat (${_escHourly(e.message || "jaringan")}).</div>`;
+    panel.innerHTML =
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;">` +
+        `<span style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</span>` +
+        `<button type="button" id="cc-hourly-close" title="Tutup panel" style="flex-shrink:0;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.7);color:#cbd5e1;width:24px;height:24px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;">&times;</button>` +
+      `</div>` +
+      `<div style="font-size:10.5px;color:#94a3b8;">Belum dapat dimuat (${_escHourly(e.message || "jaringan")}).</div>`;
+    bindHourlyPanelControls(panel);
   }
 }
 

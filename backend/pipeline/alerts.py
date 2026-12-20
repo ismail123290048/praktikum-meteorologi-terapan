@@ -268,7 +268,8 @@ def _evaluasi_model(model: str, places: list[dict]) -> tuple[dict, list[dict]]:
                 })
 
             # 2. Akumulasi hujan harian (GFS 24 jam)
-            if ra is not None and ra >= 50.0:
+            # Dinonaktifkan sementara di pemindai alert sampai konversi satuan APCP/PRATE di run.py beres
+            if False and ra is not None and ra >= 50.0:
                 if ra >= 150.0:
                     lv, phen = "AWAS", "hujan_harian_ekstrem"
                     haz = ["banjir", "longsor"]

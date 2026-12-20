@@ -325,7 +325,7 @@
     }).addTo(map);
 
     // Tambahkan batas administrasi jika file GeoJSON tersedia
-    fetch("data/admin/idn_kabkota.geojson")
+    fetch("data/idn_kabkota.geojson")
       .then((r) => (r.ok ? r.json() : null))
       .then((geo) => {
         if (!geo) return;

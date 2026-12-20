@@ -544,9 +544,257 @@
       .ctrl-right, .ctrl-input { width: 100%; }
       .ctrl-select { flex: 1; }
     }
+  
+/* CC_SPLASH_CSS_START */
+.spec-list dt:last-of-type,
+.spec-list dd:last-of-type,
+.spec-list > div:last-child {
+  border-bottom: 0;
+}
+
+/* Splash screen logo singkat */
+#cc-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, #13385b 0%, #0b2239 58%, #071726 100%);
+  color: #f8fafc;
+  cursor: pointer;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.48s ease;
+  animation: ccSplashFailsafe 0.35s ease 1.75s forwards;
+}
+#cc-splash.is-leaving {
+  opacity: 0;
+  transform: translateY(-10px);
+  visibility: hidden;
+  pointer-events: none;
+}
+.cc-splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+}
+.cc-splash-emblem {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 16px 42px rgba(2, 132, 199, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.16);
+  animation: ccLogoPop 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.cc-splash-emblem::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  animation: ccRingPulse 1.15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.cc-splash-emblem::after {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+  border: 1px dashed rgba(125, 211, 252, 0.28);
+  animation: ccRingSpin 9s linear infinite;
+}
+.cc-splash-title {
+  margin-top: 22px;
+  font-size: 1.48rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  animation: ccSplashUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+.cc-splash-sub {
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  animation: ccSplashUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+.cc-splash-bar {
+  margin-top: 18px;
+  width: 148px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  animation: ccSplashUp 0.45s ease 0.26s both;
+}
+.cc-splash-bar > span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8, #bae6fd);
+  animation: ccBarFill 0.82s cubic-bezier(0.4, 0, 0.2, 1) 0.08s forwards;
+}
+
+@keyframes ccLogoPop {
+  0%   { opacity: 0; transform: scale(0.72) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes ccRingPulse {
+  0%   { transform: scale(0.92); opacity: 0.75; }
+  100% { transform: scale(1.24); opacity: 0; }
+}
+@keyframes ccRingSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes ccSplashUp {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes ccBarFill {
+  0%   { width: 0%; }
+  100% { width: 100%; }
+}
+@keyframes ccSplashFailsafe {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+/* Garis kontur isobar tipis di latar hero */
+.intro {
+  position: relative;
+  overflow: hidden;
+}
+.intro > :not(.cc-hero-contours) {
+  position: relative;
+  z-index: 1;
+}
+.cc-hero-contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.34;
+}
+.cc-hero-contours path {
+  fill: none;
+  stroke: #0284c7;
+  stroke-width: 1.25;
+  stroke-dasharray: 12 10;
+  animation: ccFlowDrift 20s linear infinite;
+}
+.cc-hero-contours path.alt {
+  stroke: #94a3b8;
+  stroke-width: 1;
+  stroke-dasharray: 6 12;
+  animation-duration: 28s;
+  animation-direction: reverse;
+}
+@keyframes ccFlowDrift {
+  to { stroke-dashoffset: -220; }
+}
+
+/* Masuk bertahap (staggered entrance) setelah splash terangkat */
+html.cc-anim .intro .kicker,
+html.cc-anim .intro h1,
+html.cc-anim .intro p,
+html.cc-anim .intro .actions,
+html.cc-anim .spec-box,
+html.cc-anim #alerts-board {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+html.cc-anim.cc-ready .intro .kicker   { opacity: 1; transform: none; transition-delay: 0.02s; }
+html.cc-anim.cc-ready .intro h1        { opacity: 1; transform: none; transition-delay: 0.10s; }
+html.cc-anim.cc-ready .intro p         { opacity: 1; transform: none; transition-delay: 0.18s; }
+html.cc-anim.cc-ready .intro .actions  { opacity: 1; transform: none; transition-delay: 0.26s; }
+html.cc-anim.cc-ready .spec-box        { opacity: 1; transform: none; transition-delay: 0.20s; }
+html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition-delay: 0.32s; }
+
+/* Mikro-interaksi halus */
+.btn {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(11, 34, 57, 0.12);
+}
+.btn:active {
+  transform: translateY(0);
+}
+.brand .logo-web {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.brand:hover .logo-web {
+  transform: scale(1.07);
+}
+.spec-box {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.spec-box:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+}
+.tab-btn {
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.data-table tbody tr {
+  transition: background-color 0.18s ease;
+}
+
+/* Hormati pengaturan kurangi animasi pada perangkat */
+@media (prefers-reduced-motion: reduce) {
+  #cc-splash { display: none !important; }
+  .cc-hero-contours path { animation: none !important; }
+  html.cc-anim .intro .kicker,
+  html.cc-anim .intro h1,
+  html.cc-anim .intro p,
+  html.cc-anim .intro .actions,
+  html.cc-anim .spec-box,
+  html.cc-anim #alerts-board {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .btn:hover, .brand:hover .logo-web { transform: none !important; }
+}
+/* CC_SPLASH_CSS_END */
+
   </style>
 </head>
 <body>
+  <!-- CC_SPLASH_HTML_START -->
+  <div id="cc-splash" role="status" aria-label="Memuat Cakrawala Cuaca">
+    <div class="cc-splash-inner">
+      <div class="cc-splash-emblem"><svg class="cc-splash-svg" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true" style="flex-shrink:0;">
+        <circle cx="32" cy="32" r="30" fill="#ffffff" />
+        <path d="M21 23a8 8 0 0 1 15-3 6 6 0 0 1 3 11H22a6 6 0 0 1-1-12z" fill="none" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M16 40c-2-8 3-15 11-17M22 44c-3-7 2-14 11-16" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="33" cy="35" r="6" fill="none" stroke="#f59e0b" stroke-width="3"/>
+        <path d="M36 29l11-11m0 0h-6m6 0v6" fill="none" stroke="#0f2942" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13 48c12-5 26-5 38 0" fill="none" stroke="#0f2942" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M19 47a15 15 0 0 0 26 0" fill="none" stroke="#0f2942" stroke-width="2.8"/>
+        </svg></div>
+      <div class="cc-splash-title">Cakrawala Cuaca</div>
+      <div class="cc-splash-sub">Meteorologi &amp; Prediksi &middot; ITERA</div>
+      <div class="cc-splash-bar"><span></span></div>
+    </div>
+  </div>
+  <!-- CC_SPLASH_HTML_END -->
+
   <header class="masthead">
     <div class="masthead-inner">
       <a class="brand" href="index.html">
@@ -582,6 +830,13 @@
 
   <main class="wrap">
     <section class="intro">
+      <!-- CC_SPLASH_CONTOUR_START -->
+      <svg class="cc-hero-contours" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path d="M-40 90 C 180 20, 340 160, 560 95 S 940 20, 1260 110" />
+        <path class="alt" d="M-60 185 C 160 120, 380 250, 620 175 S 980 110, 1260 205" />
+        <path d="M-20 265 C 210 210, 420 310, 700 245 S 1020 205, 1250 280" />
+      </svg>
+      <!-- CC_SPLASH_CONTOUR_END -->
       <div>
         <div class="kicker" data-i18n="heroEyebrow">Praktikum Meteorologi Terapan &middot; ITERA</div>
         <h1 data-i18n="heroTitle">Pemantauan Prakiraan Cuaca &amp; Potensi Energi Angin Indonesia</h1>
@@ -605,8 +860,6 @@
           <dd data-i18n="spLayerV">10 GFS / 8 ECMWF</dd>
           <dt data-i18n="spWindK">Basis energi angin</dt>
           <dd data-i18n="spWindV">ERA5-Land (2015&ndash;2025)</dd>
-          <dt data-i18n="spUpdK">Pembaruan</dt>
-          <dd data-i18n="spUpdV">Otomatis (GitHub Actions)</dd>
         </dl>
       </aside>
     </section>
@@ -738,8 +991,6 @@
           spLayerV: "10 GFS / 8 ECMWF",
           spWindK: "Basis energi angin",
           spWindV: "ERA5-Land (2015&ndash;2025)",
-          spUpdK: "Pembaruan",
-          spUpdV: "Otomatis (GitHub Actions)",
           secFeatures: "Cakupan Fitur",
           f1Title: "Peta Prakiraan Multi-Model",
           f1Desc: "Animasi angin permukaan, curah hujan, suhu, kelembapan, tutupan awan, tekanan muka laut, dan indeks konvektif dengan pencarian kota atau kabupaten.",
@@ -782,8 +1033,6 @@
           spLayerV: "10 GFS / 8 ECMWF",
           spWindK: "Wind energy base",
           spWindV: "ERA5-Land (2015&ndash;2025)",
-          spUpdK: "Updates",
-          spUpdV: "Automated (GitHub Actions)",
           secFeatures: "Platform Scope",
           f1Title: "Multi-Model Forecast Map",
           f1Desc: "Animated surface winds, precipitation, temperature, humidity, cloud cover, sea-level pressure, and convective indices with city and regency search.",
@@ -1063,5 +1312,110 @@
         .catch(function () { payload = null; renderAlerts(); });
     })();
   </script>
+
+  <!-- CC_SPLASH_JS_START -->
+  <script>
+  (function () {
+    var root = document.documentElement;
+    var splash = document.getElementById("cc-splash");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduce) {
+      if (splash) splash.remove();
+      return;
+    }
+
+    root.classList.add("cc-anim");
+    var revealed = false;
+
+    function revealPage() {
+      if (revealed) return;
+      revealed = true;
+      if (splash && !splash.classList.contains("is-leaving")) {
+        splash.classList.add("is-leaving");
+        window.setTimeout(function () {
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 560);
+      }
+      window.requestAnimationFrame(function () {
+        root.classList.add("cc-ready");
+        startCountUpIfReady();
+      });
+    }
+
+    if (splash) {
+      splash.addEventListener("click", revealPage, { once: true });
+      window.setTimeout(revealPage, 920);
+    } else {
+      revealPage();
+    }
+    // Failsafe agar isi halaman selalu tampil
+    window.setTimeout(function () {
+      root.classList.add("cc-ready");
+      if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+    }, 1900);
+
+    // Count-up halus pada angka ringkasan #al-stats (mis. 16 AWAS, 21 SIAGA, 127 WASPADA, 350 Aman)
+    var lastStatsSig = "";
+    var counting = false;
+
+    function animateStats(container) {
+      if (!container || counting) return;
+      var sig = (container.textContent || "").trim();
+      if (!sig || sig === lastStatsSig) return;
+
+      var targets = [];
+      var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+      var node;
+      while ((node = walker.nextNode())) {
+        var raw = node.nodeValue || "";
+        var m = raw.match(/^(\s*)(\d{1,4})([\s\S]*)$/);
+        if (m) {
+          var num = parseInt(m[2], 10);
+          if (Number.isFinite(num) && num > 0) {
+            targets.push({ node: node, pre: m[1], val: num, post: m[3], orig: raw });
+          }
+        }
+      }
+      if (!targets.length) return;
+
+      lastStatsSig = sig;
+      counting = true;
+      var dur = 760;
+      var t0 = performance.now();
+
+      function tick(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        var ease = 1 - Math.pow(1 - p, 3);
+        for (var i = 0; i < targets.length; i++) {
+          var t = targets[i];
+          t.node.nodeValue = t.pre + Math.round(t.val * ease) + t.post;
+        }
+        if (p < 1) {
+          window.requestAnimationFrame(tick);
+        } else {
+          for (var j = 0; j < targets.length; j++) {
+            targets[j].node.nodeValue = targets[j].orig;
+          }
+          counting = false;
+        }
+      }
+      window.requestAnimationFrame(tick);
+    }
+
+    var statsEl = document.getElementById("al-stats");
+    function startCountUpIfReady() {
+      if (revealed && statsEl) animateStats(statsEl);
+    }
+
+    if (statsEl && window.MutationObserver) {
+      var obs = new MutationObserver(function () {
+        if (!counting && revealed) animateStats(statsEl);
+      });
+      obs.observe(statsEl, { childList: true, subtree: true });
+    }
+  })();
+  </script>
+  <!-- CC_SPLASH_JS_END -->
 </body>
 </html>

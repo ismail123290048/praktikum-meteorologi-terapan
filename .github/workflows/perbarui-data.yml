@@ -58,9 +58,9 @@ jobs:
         run: python -m backend.pipeline.ecmwf_run
 
       - name: Jalankan pipeline DWD ICON
-        continue-on-error: true
-        timeout-minutes: 5
-        run: python -m backend.pipeline.icon_run
+        timeout-minutes: 2
+        run: |
+          python -m backend.pipeline.icon_run || echo "::notice::DWD ICON dilewati (sumber opendata tidak tersedia)"
 
       # Yang diunggah SELURUH folder frontend, sebab di dalamnya sudah ada
       # data/output hasil langkah di atas.

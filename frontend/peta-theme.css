@@ -1011,3 +1011,12 @@ body.cc-peta #stage .legend-cell {
   margin-bottom: 6px !important;
 }
 /* === CC_POLISH_DARK2_END === */
+
+/* === CC_SRC_DARK3_START === */
+.cc-pt-src {
+  margin-top: 6px;
+  font-size: 9.8px;
+  line-height: 1.35;
+  color: #64748b;
+}
+/* === CC_SRC_DARK3_END === */

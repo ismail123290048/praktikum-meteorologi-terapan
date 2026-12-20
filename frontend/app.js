@@ -2338,25 +2338,27 @@ async function openPointForecast(lat, lon, customName = null) {
       </div>
       <div class="cc-pt-row">
         <span class="cc-pt-row-k">Hujan (3 jam)</span>
-        <span class="cc-pt-row-v">${escHtml(rainText)}</span>
+        <span id="cc-pt-rain" class="cc-pt-row-v">${escHtml(rainText)}</span>
       </div>
       <div class="cc-pt-row">
         <span class="cc-pt-row-k">Suhu</span>
-        <span class="cc-pt-row-v">${tempVal ? escHtml(tempVal.label + " °C") : "—"}</span>
+        <span id="cc-pt-temp" class="cc-pt-row-v">${tempVal ? escHtml(tempVal.label + " °C") : "—"}</span>
       </div>
       <div class="cc-pt-row">
         <span class="cc-pt-row-k">Kelembapan</span>
-        <span class="cc-pt-row-v">${rhVal ? escHtml(rhVal.label + " %") : "—"}</span>
+        <span id="cc-pt-rh" class="cc-pt-row-v">${rhVal ? escHtml(rhVal.label + " %") : "—"}</span>
       </div>
       <div class="cc-pt-row">
         <span class="cc-pt-row-k">Tekanan</span>
-        <span class="cc-pt-row-v">${pressVal ? escHtml(pressVal.label + " hPa") : "—"}</span>
+        <span id="cc-pt-press" class="cc-pt-row-v">${pressVal ? escHtml(pressVal.label + " hPa") : "—"}</span>
       </div>
       <div class="cc-pt-row">
         <span class="cc-pt-row-k">Daya DM-1500</span>
         <span class="cc-pt-row-v">${windInfo ? windInfo.pOut.toFixed(1) + " W" : "—"}${statusTurbin ? `<span class="cc-pt-row-sub">${statusTurbin}</span>` : ""}</span>
       </div>
     </div>
+
+    <div id="cc-pt-src" class="cc-pt-src">Memuat nilai numerik Open-Meteo...</div>
 
     ${alertHtml}
 
@@ -4488,8 +4490,8 @@ async function loadHourlyForecast(lat, lon, regionName, cardEl) {
     "https://api.open-meteo.com/v1/forecast" +
     `?latitude=${encodeURIComponent(lat.toFixed(4))}` +
     `&longitude=${encodeURIComponent(lon.toFixed(4))}` +
-    "&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m" +
-    "&wind_speed_unit=ms&timezone=Asia%2FJakarta&forecast_days=2";
+    "&hourly=temperature_2m,relative_humidity_2m,pressure_msl,precipitation,weather_code,wind_speed_10m" +
+    "&wind_speed_unit=ms&timezone=Asia%2FJakarta&forecast_days=7";
 
   try {
     const r = await fetch(url, { cache: "no-store" });
@@ -4499,6 +4501,64 @@ async function loadHourlyForecast(lat, lon, regionName, cardEl) {
     if (seq !== _ccHourlySeq) return;
     const h = d && d.hourly;
     if (!h || !Array.isArray(h.time) || !h.time.length) throw new Error("Data kosong");
+
+    // Cocokkan jam timeline aktif ke data numerik Open-Meteo
+    const targetValidTime =
+      typeof frames !== "undefined" && typeof current !== "undefined"
+        ? frames?.[current]?.valid_time || null
+        : null;
+    const targetMs = targetValidTime ? Date.parse(targetValidTime) : Date.now();
+    const refMs = Number.isFinite(targetMs) ? targetMs : Date.now();
+
+    let bestIdx = -1;
+    let minDiff = Infinity;
+    for (let i = 0; i < h.time.length; i++) {
+      const tMs = Date.parse(h.time[i] + "+07:00");
+      if (!Number.isFinite(tMs)) continue;
+      const diff = Math.abs(tMs - refMs);
+      if (diff < minDiff) {
+        minDiff = diff;
+        bestIdx = i;
+      }
+    }
+
+    if (bestIdx >= 0 && minDiff <= 2 * 3600 * 1000) {
+      const tNow = Number(h.temperature_2m?.[bestIdx]);
+      const rhNow = Number(h.relative_humidity_2m?.[bestIdx]);
+      const pNow = Number(h.pressure_msl?.[bestIdx]);
+      const r1 = Number(h.precipitation?.[bestIdx]);
+      let rSum = 0;
+      let rCnt = 0;
+      for (let k = Math.max(0, bestIdx - 2); k <= bestIdx; k++) {
+        const rv = Number(h.precipitation?.[k]);
+        if (Number.isFinite(rv)) {
+          rSum += rv;
+          rCnt++;
+        }
+      }
+
+      const elTemp = $("cc-pt-temp");
+      const elRh = $("cc-pt-rh");
+      const elPress = $("cc-pt-press");
+      const elRain = $("cc-pt-rain");
+      const elSrc = $("cc-pt-src");
+
+      if (elTemp && Number.isFinite(tNow)) elTemp.textContent = `${tNow.toFixed(1)} °C`;
+      if (elRh && Number.isFinite(rhNow)) elRh.textContent = `${Math.round(rhNow)} %`;
+      if (elPress && Number.isFinite(pNow)) elPress.textContent = `${pNow.toFixed(1)} hPa`;
+      if (elRain && rCnt > 0) {
+        const sub = rCnt > 1 && Number.isFinite(r1)
+          ? `<span class="cc-pt-row-sub">akum. ${rCnt}j &middot; 1j: ${r1.toFixed(1)} mm</span>`
+          : "";
+        elRain.innerHTML = `${rSum.toFixed(1)} mm${sub}`;
+      }
+      if (elSrc) {
+        elSrc.textContent = `Hujan/Suhu/RH/P: Open-Meteo (${h.time[bestIdx].slice(11, 16)} WIB) · Angin: grid model`;
+      }
+    } else {
+      const elSrc = $("cc-pt-src");
+      if (elSrc) elSrc.textContent = "Nilai skalar dari kelas legenda peta (di luar jangkauan jam Open-Meteo)";
+    }
 
     const nowMs = Date.now() - 60 * 60 * 1000;
     const cols = [];
@@ -4531,6 +4591,8 @@ async function loadHourlyForecast(lat, lon, regionName, cardEl) {
     bindHourlyPanelControls(slot);
   } catch (e) {
     if (seq !== _ccHourlySeq) return;
+    const elSrc = $("cc-pt-src");
+    if (elSrc) elSrc.textContent = "Nilai skalar dari kelas legenda peta (Open-Meteo tidak terjangkau)";
     slot.innerHTML = `<div class="cc-hr-msg">Belum dapat dimuat (${_escHourly(e.message || "jaringan")}).</div>`;
   }
 }

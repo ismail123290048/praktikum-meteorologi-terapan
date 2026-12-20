@@ -63,6 +63,7 @@
       padding: 6px;
     }
     .nav-btn {
+      white-space: nowrap;
       text-decoration: none;
       color: #cbd5e1;
       font-size: 12px;
@@ -226,9 +227,10 @@
       <div class="brand-title">CAKRAWALA <span>CUACA</span></div>
       <div class="brand-sub">Klimatologi Potensi Energi Angin &bull; ERA5-Land (Des 2015 – Nov 2025) &bull; Turbin DIMON DM-1500</div>
     </div>
-    <nav class="nav-pills">
-      <a class="nav-btn" href="index.html">HOME &bull; PRAKIRAAN GFS</a>
-      <a class="nav-btn active" href="klimatologi.html">KLIMATOLOGI ANGIN</a>
+    <nav class="nav-pills" aria-label="Navigasi utama">
+      <a class="nav-btn" href="index.html">BERANDA</a>
+      <a class="nav-btn" href="peta.html">PETA CUACA</a>
+      <a class="nav-btn active" aria-current="page" href="klimatologi.html">ESTIMASI ENERGI ANGIN</a>
     </nav>
   </div>
 

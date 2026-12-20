@@ -2,319 +2,583 @@
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>CAKRAWALA CUACA — Meteorologi &amp; Prediksi</title>
-  <meta name="description" content="Peta cuaca interaktif Indonesia: angin, hujan, suhu, kelembapan, awan, dan tekanan dari model GFS. Klik lokasimu untuk prakiraan detail per jam." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAKRAWALA CUACA — Beranda</title>
+  <meta name="description" content="Platform pemantauan dan prakiraan cuaca Indonesia berbasis model GFS dan ECMWF IFS Open Data, dilengkapi perbandingan Open-Meteo, peringatan dini kriteria BMKG, serta estimasi energi angin ERA5-Land 2015–2025." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23ffffff%27/%3E%3Cpath d=%27M21 23a8 8 0 0 1 15-3 6 6 0 0 1 3 11H22a6 6 0 0 1-1-12z%27 fill=%27none%27 stroke=%27%230284c7%27 stroke-width=%273.2%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M16 40c-2-8 3-15 11-17M22 44c-3-7 2-14 11-16%27 fill=%27none%27 stroke=%27%230284c7%27 stroke-width=%273%27 stroke-linecap=%27round%27/%3E%3Ccircle cx=%2733%27 cy=%2735%27 r=%276%27 fill=%27none%27 stroke=%27%23f59e0b%27 stroke-width=%273.2%27/%3E%3Cpath d=%27M36 29l11-11m0 0h-6m6 0v6%27 fill=%27none%27 stroke=%27%230f2942%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M13 48c12-5 26-5 38 0%27 fill=%27none%27 stroke=%27%230f2942%27 stroke-width=%273.5%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M19 47a15 15 0 0 0 26 0%27 fill=%27none%27 stroke=%27%230f2942%27 stroke-width=%273%27/%3E%3C/svg%3E" />
-  <!-- Open Graph / kartu preview saat link dibagikan.
-       Alamatnya DIPINDAH 5 Sep 2026 dari GitHub Pages ke domain sendiri.
-       Bukan cuma kosmetik. og:url memberi tahu mesin pencari mana alamat
-       RESMI halaman ini, dan yang lama menyuruhnya menganggap alamat
-       GitHub yang asli sedangkan domain sendiri cuma salinan. og:image
-       yang menunjuk ke sana juga membuat kartu pratinjaunya bergantung
-       pada repo lama tetap hidup. -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Template Praktikum" />
-  <meta property="og:title" content="Template Praktikum" />
-  <meta property="og:description" content="Angin, hujan, suhu, awan, dan tekanan untuk seluruh Indonesia. Klik lokasimu untuk prakiraan detail per jam." />
-  <meta property="og:image:width" content="1400" />
-  <meta property="og:image:height" content="875" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Template Praktikum" />
-  <meta name="twitter:description" content="Angin, hujan, suhu, awan, dan tekanan untuk seluruh Indonesia. Klik lokasimu untuk prakiraan detail per jam." />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet-velocity@1.7.0/dist/leaflet-velocity.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Geologica, satu keluarga untuk seluruh app. Archivo Black, Space Grotesk,
-       dan JetBrains Mono DIBUANG 8 Sep 2026 bersama gaya neubrutalism-nya. -->
-  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@100..900&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet" />
-  <!-- Ajakan main Adu Cuaca. Satu berkas gaya dan satu berkas
-       skrip, dipakai bersama semua halaman. Markahnya ditanam
-       sendiri oleh ajak.js, jangan ditulis tangan di sini. -->
-  <link rel="stylesheet" href="../ajak.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Jaga tautan lama (?model=... atau #l=...&t=...) agar langsung membuka peta interaktif
+    (function () {
+      var s = window.location.search || "";
+      var h = window.location.hash || "";
+      if (/[?&](model|lat|lon)=/i.test(s) || /^#.*(l|t)=/i.test(h)) {
+        window.location.replace("peta.html" + s + h);
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #070e1b;
+      --bg-card: rgba(13, 22, 38, 0.84);
+      --border: rgba(56, 189, 248, 0.25);
+      --border-strong: rgba(56, 189, 248, 0.48);
+      --sky: #0ea5e9;
+      --cyan: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --soft: #cbd5e1;
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Geologica", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08), transparent 40%),
+        linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+      background-size: auto, auto, auto, 42px 42px, 42px 42px;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* Header & Navigasi */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 24px;
+      background: rgba(7, 14, 27, 0.78);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      justify-self: start;
+    }
+    .brand img {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+    }
+    .brand-title span { color: var(--cyan); }
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px;
+      background: rgba(13, 22, 38, 0.90);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .nav-link {
+      text-decoration: none;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 7px 12px;
+      border-radius: 7px;
+      color: var(--soft);
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .nav-link:hover {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--text);
+    }
+    .nav-link.active {
+      background: var(--sky);
+      color: #0b1220;
+    }
+
+    .lang-toggle {
+      justify-self: end;
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      background: rgba(13, 22, 38, 0.90);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 8px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      color: var(--cyan);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 46px 22px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto 40px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.6vw, 3.3rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: var(--cyan); }
+    .hero p {
+      font-size: 15.5px;
+      color: var(--soft);
+      font-weight: 300;
+      margin-bottom: 26px;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 12px 22px;
+      border-radius: 10px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--sky);
+      color: #0b1220;
+      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.32);
+    }
+    .btn-primary:hover { background: var(--cyan); }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover { background: rgba(56, 189, 248, 0.14); }
+
+    /* Stats strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Feature Grid */
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 34px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .card p {
+      font-size: 13.5px;
+      color: var(--soft);
+      font-weight: 300;
+    }
+    .card .tag {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* Parameter availability table */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+      margin-bottom: 34px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 520px;
+    }
+    th, td {
+      padding: 11px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    tr:last-child td { border-bottom: 0; }
+    th {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(7, 14, 27, 0.55);
+    }
+    td.center, th.center { text-align: center; }
+    .badge-ok {
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .badge-no {
+      color: #64748b;
+      font-weight: 600;
+    }
+    .param-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 22px 24px 30px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    footer strong { color: var(--soft); }
+
+    @media (max-width: 900px) {
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 12px 14px;
+      }
+      .top-nav {
+        order: 3;
+        width: 100%;
+        justify-content: flex-start;
+      }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .container { padding: 30px 16px 48px; }
+    }
+  </style>
 </head>
 <body>
-  <div id="stage">
-    <div id="map"></div>
-
-    <!-- Overlay UI (pointer-events none; panel di-enable) -->
-    <div id="ui">
-      <!-- ============ TOP ============ -->
-      <div class="ui-top">
-        <!-- ============ IDENTITAS, POJOK KIRI ATAS ============
-             DIKELUARKAN dari kartu Parameter 9 Sep 2026 atas permintaan user.
-             Tidak ada kotak, tidak ada bingkai, tidak ada bayangan. Yang
-             menaunginya cuma scrim di bawahnya.
-
-             Scrim itu bidang selebar header yang MENGGELAPKAN apa pun di
-             belakangnya lewat backdrop-filter, lalu dipudarkan ke bawah pakai
-             mask. Jadi dia mengikuti latar, bukan menimpanya dengan satu
-             warna mati. Peta bisa biru laut, bisa hijau daratan, bisa putih
-             awan, dan tulisan putih di atasnya tetap terbaca di ketiganya.
-             Sengaja pointer-events none, dia cuma naungan. -->
-        <div class="scrim" aria-hidden="true"></div>
-        <!-- Kembaran scrim header, cuma dibalik ke atas. Menaungi jam berlaku,
-             kotak slider, dan legenda yang sekarang berdiri langsung di atas
-             peta tanpa bidang putih di bawahnya. -->
-        <div class="scrim scrim--bawah" aria-hidden="true"></div>
-        <!-- ============ STATUS DATA ============
-             Badge "Last update" dan "Akurasi" DIPINDAH dari bilah bawah ke
-             sini 9 Sep 2026, diminta user. Tempatnya di ruang kosong antara
-             identitas dan kartu Parameter.
-             Tanpa isian, cuma garis, sebab dua duanya cuma keterangan, bukan
-             tombol, dan bidang pekat di sini akan menyaingi identitas tepat
-             di atasnya.
-             CATATAN, app.js punya placeFreshBadge() yang MEMINDAHKAN badge ini
-             sendiri tiap layar berubah ukuran. Tujuan desktopnya sudah diubah
-             ke ".status", kalau tidak dia akan ditarik balik ke bilah bawah. -->
-        <div class="status">
-          <div id="data-fresh" class="fresh-badge" title="Waktu inisiasi model GFS terakhir">
-            <span class="material-symbols-outlined fresh-ico">error</span>
-            <span class="mono" id="fresh-text"></span>
-            <!-- Asal data + tanda segar. Dot HIJAU berarti datanya dimasak hari
-                 ini, MERAH berarti belum ada kiriman baru hari ini. Labelnya
-                 menyebut asalnya: "cirrus" itu server ITERA lewat hostingan ini
-                 sendiri, "GitAction" berarti kiriman cirrus sudah lebih dari 24
-                 jam tidak masuk sehingga situs memakai cadangan yang dimasak
-                 GitHub Actions. Dot KUNING menandai keadaan cadangan itu. -->
-            <span class="fresh-src" id="fresh-src">
-              <i class="fresh-dot" aria-hidden="true"></i>
-              <span id="fresh-src-text">GitAction</span>
-            </span>
-            <span class="material-symbols-outlined fresh-chev">chevron_right</span>
-          </div>
-          <!-- Parameter yang sedang tampil. Dipindah ke sini 19 Oktober 2026
-               atas permintaan pemilik, dulu namanya menempel di kepala legenda
-               tepat di atas bilah warna. Gayanya sengaja sama persis dengan
-               badge Last update di atasnya, dan dia IKUT BERPINDAH bersama
-               badge itu waktu layar menyempit, lihat penempat badge di app.js. -->
-          <div id="par-badge" class="fresh-badge par-badge" hidden>
-            <span class="material-symbols-outlined fresh-ico" id="par-badge-ico">tune</span>
-            <span id="par-badge-text"></span>
-          </div>
-        </div>
-
-        <div class="ident">
-          <div class="brand-row">
-            <div class="panel brand">
-              <img class="itera-logo" src="img/logo-itera.png" width="217" height="263" alt="Institut Teknologi Sumatera" />
-              <span class="itera-pisah" aria-hidden="true"></span>
-              <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true" style="flex-shrink:0;">
-                <circle cx="32" cy="32" r="30" fill="#ffffff" />
-                <path d="M21 23a8 8 0 0 1 15-3 6 6 0 0 1 3 11H22a6 6 0 0 1-1-12z" fill="none" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M16 40c-2-8 3-15 11-17M22 44c-3-7 2-14 11-16" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round"/>
-                <circle cx="33" cy="35" r="6" fill="none" stroke="#f59e0b" stroke-width="3"/>
-                <path d="M36 29l11-11m0 0h-6m6 0v6" fill="none" stroke="#0f2942" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M13 48c12-5 26-5 38 0" fill="none" stroke="#0f2942" stroke-width="3.2" stroke-linecap="round"/>
-                <path d="M19 47a15 15 0 0 0 26 0" fill="none" stroke="#0f2942" stroke-width="2.8"/>
-              </svg>
-              <div class="brand-text" style="display:flex;flex-direction:column;line-height:1.15;">
-                <strong style="letter-spacing:0.04em;">CAKRAWALA <span style="color:#38bdf8;">CUACA</span></strong>
-                <span style="font-size:10px;letter-spacing:0.14em;opacity:0.85;font-weight:500;">METEOROLOGI &amp; PREDIKSI</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Wadah catatan siklon + ITCZ. Keduanya mengalir dalam kolom flex agar
-               saat satu banner memuai (dropdown), yang lain terdorong turun.
-               Desktop: absolute (mengambang tengah-atas). HP: mengalir di bawah brand. -->
-        </div>
-
-        <!-- Banner siklon dan ITCZ. DIPINDAH keluar dari kolom kiri 8 Sep 2026,
-             sebab kolom itu sekarang tinggal di dalam kartu Parameter yang bisa
-             tertutup, sedangkan banner ini harus tetap terlihat. -->
-
-        <!-- kiri: layer + model -->
-        <!-- ============ KARTU TEPI KIRI, PARAMETER ============
-             Pola "Stock Information" dari raja.co.id. Tulang punggung tipis
-             menempel di tepi layar, labelnya diputar 90 derajat, badannya
-             melebar keluar waktu ditekan. Peta tetap penuh, tidak ada panel
-             yang menahan ruang waktu tertutup.
-             Kartu identitas IKUT DI DALAM sini, jadi
-             tepi kiri layar benar benar bersih. -->
-        <!-- Rel kiri. Dua kartu bertumpuk tegak dengan jarak di antaranya. -->
-        <div class="rel rel--kiri">
-        <aside class="sisi sisi--kiri" id="sisi-param">
-          <button type="button" class="sisi-spine" id="spine-param"
-                  aria-controls="sisi-param" aria-expanded="false">
-            <span class="material-symbols-outlined sisi-ico">tune</span>
-            <span class="sisi-lbl">Parameter</span>
-          </button>
-          <div class="sisi-body">
-        <div class="col">
-          <!-- brand + panah pindah ke Smokewatch (kontainer saudara, geser ke kanan) -->
-          <div class="layer-bar">
-            <!-- HP: kepala dropdown "Parameter" (desktop disembunyikan) -->
-            <button id="param-toggle" class="param-toggle" aria-label="Parameter cuaca">
-              <span class="material-symbols-outlined param-ico">tune</span>
-              <span class="param-lbl">Parameter</span>
-              <span class="material-symbols-outlined param-caret">expand_more</span>
-            </button>
-            <div class="panel layers">
-              <button class="layer-btn" data-layer="wind_surface" data-tip="Angin">
-                <span class="material-symbols-outlined">air</span> <span class="lb-txt">Angin</span>
-              </button>
-              <button class="layer-btn active" data-layer="rain_surface" data-tip="Hujan"><span class="material-symbols-outlined">rainy</span> <span class="lb-txt">Hujan</span></button>
-              <button class="layer-btn" data-layer="rain_accum_surface" data-tip="Akum. Hujan 24J"><span class="material-symbols-outlined">water_drop</span> <span class="lb-txt">Akum. Hujan 24J</span></button>
-              <button class="layer-btn" data-layer="temp_surface" data-tip="Suhu"><span class="material-symbols-outlined">thermostat</span> <span class="lb-txt">Suhu</span></button>
-              <button class="layer-btn" data-layer="humidity_surface" data-tip="Kelembapan"><span class="material-symbols-outlined">humidity_percentage</span> <span class="lb-txt">Kelembapan</span></button>
-              <button class="layer-btn" data-layer="cloud_surface" data-tip="Awan"><span class="material-symbols-outlined">cloud</span> <span class="lb-txt">Tutupan Awan</span></button>
-              <button class="layer-btn" data-layer="pressure_surface" data-tip="Tekanan"><span class="material-symbols-outlined">speed</span> <span class="lb-txt">Tekanan</span></button>
-              <button class="layer-btn" data-layer="storm_potential" data-tip="Convective Available Potential Energy, bahan bakar badai"><span class="material-symbols-outlined">thunderstorm</span> <span class="lb-txt">CAPE</span></button>
-              <button class="layer-btn" data-layer="cin_surface" data-tip="Convective Inhibition, penahan naiknya udara"><span class="material-symbols-outlined">shield</span> <span class="lb-txt">CIN</span></button>
-              <button class="layer-btn" data-layer="wind_power" data-tip="Potensi Energi Angin (Turbin DIMON DM-1500, W)"><span class="material-symbols-outlined">wind_power</span> <span class="lb-txt">Potensi Angin</span></button>
-            </div>
-            <!-- Buka-tutup panel kiri (Parameter + Model). Menempel di sisi kontainer
-                 Parameter, sejajar tengahnya. Desktop saja; di HP sudah ada dropdown. -->
-            <button id="panel-toggle" class="panel-toggle" aria-label="Sembunyikan panel" title="Sembunyikan panel">
-              <span class="material-symbols-outlined">chevron_left</span>
-            </button>
-          </div>
-
-          <!-- HP-only: pemilih LEVEL, di bawah Parameter, mekanisme buka-tutup sama.
-               Desktop pakai dropdown LEVEL di panel .selects; kontainer ini display:none. -->
-        </div>
-
-          </div>
-        </aside>
-
-        <!-- Kartu MODEL, terpisah dari Parameter atas permintaan user.
-             Tombolnya sendiri, dan letaknya PERSIS DI BAWAH kartu Parameter.
-             Karena dua duanya duduk di satu rel berkolom, waktu Parameter
-             dibuka tinggi kartunya bertambah dan tombol Model ikut turun
-             sendiri, tidak pernah tertimpa. -->
-        <aside class="sisi sisi--kiri" id="sisi-model">
-          <button type="button" class="sisi-spine" id="spine-model"
-                  aria-controls="sisi-model" aria-expanded="false">
-            <span class="material-symbols-outlined sisi-ico">layers</span>
-            <span class="sisi-lbl">Model</span>
-          </button>
-          <div class="sisi-body">
-            <div class="col col-model">
-              <div class="panel selects">
-                <div class="field">
-                  <div class="label-caps">MODEL</div>
-                  <div class="select-wrap">
-                    <select id="model-select"></select>
-                    <span class="material-symbols-outlined">arrow_drop_down</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </aside>
-        </div>
-
-        <!-- Alat peta yang DIKELUARKAN dari kartu Fitur atas permintaan user.
-             Bahasa, pencarian, dan zoom itu perabot peta yang dipakai terus
-             menerus, bukan fitur yang sesekali dibuka, jadi tempatnya di luar
-             kartu. Kotak carinya langsung bisa diketik, tidak perlu ditekan
-             dulu. Tombol cari lamanya tetap ada di markup tapi disembunyikan,
-             app.js masih memasang pendengar di sana. -->
-        <div class="alat">
-          <div class="alat-baris">
-            <!-- Menu header. Dulu dua ikon bulat di sebelah identitas, sekarang
-                 tautan berlabel bergaris rambut di atasnya, pola yang sama
-                 persis dengan menu di landing. Diminta user.
-                 Kelas dan id LAMA DIPERTAHANKAN, app.js masih memasang
-                 pendengar di #nav-arrow. Panahnya sendiri sudah tidak menyimpan
-                 kartu apa apa lagi, dia langsung menuju Smokewatch. -->
-            <div class="search-wrap">
-              <button id="search-btn" class="icon-btn" aria-label="Cari kota / kabupaten" data-tip="Cari"><span class="material-symbols-outlined">search</span></button>
-              <div id="search-box" class="search-box">
-                <input id="search-input" type="text" placeholder="Cari kota atau kabupaten" autocomplete="off" />
-                <div id="search-results" class="search-results"></div>
-              </div>
-            </div>
-            <div class="lang">
-              <button class="active">ID</button>
-              <button disabled title="Segera">EN</button>
-            </div>
-          </div>
-          <!-- Layar penuh, sejajar di kiri tombol zoom. Tanpa label,
-               cukup ikon, keterangannya di aria-label untuk pembaca layar. -->
-          <div class="zoom-baris">
-            <div class="zoom zoom--fs">
-              <button id="fs-btn" aria-label="Layar penuh" title="Layar penuh"><span class="material-symbols-outlined">fullscreen</span></button>
-            </div>
-            <div class="zoom">
-              <button id="zoom-in" aria-label="Perbesar"><span class="material-symbols-outlined">add</span></button>
-              <button id="zoom-out" aria-label="Perkecil"><span class="material-symbols-outlined">remove</span></button>
-            </div>
-          </div>
-        </div><!-- .alat -->
-      </div><!-- .ui-top -->
-
-      <!-- ============ BOTTOM: slider (kiri) + legenda (kanan) ============ -->
-      <div class="ui-bottom">
-        <!-- timeline / slider — bawah kiri -->
-        <div class="panel timeline">
-          <div class="tl-btns">
-            <button id="play-btn" class="tl-btn" title="Play/Pause"><span class="material-symbols-outlined" id="play-icon">play_arrow</span></button>
-          </div>
-          <div class="tl-main">
-            <div class="tl-cur"><span class="mono" id="valid-time">—</span></div>
-            <input type="range" id="time-slider" min="0" max="0" value="0" step="1" />
-            <div id="tl-ticks" class="tl-ticks"></div>
-          </div>
-        </div>
-
-        <!-- legenda — bawah kanan (legenda ikon kondisi di atas, muncul saat toggle) -->
-        <div class="legend-col">
-          <!-- Kredit sumber data. WAJIB, bukan hiasan. ECMWF open data itu
-               CC BY 4.0 yang mengharuskan kalimat penyebutannya DITAMPILKAN,
-               dan Esri juga minta alasnya disebut. Sebelum ini atribusinya
-               memang sudah ditulis di `attribution:` tileLayer, tapi petanya
-               dibuat dengan attributionControl: false sehingga tidak pernah
-               ada satu pun yang dirender. Teksnya diisi app.js, sebab syarat
-               tiap model berbeda dan ganti model memuat ulang halaman. -->
-          <div class="kredit">
-            <span id="kredit-data"></span>
-            <span class="kredit-alas" id="kredit-alas"></span>
-          </div>
-          <!-- Tombol memunculkan lagi panel titik, DI ATAS bar legenda dan
-               rata kanan, diminta pemilik. Sebelumnya mengambang bebas di
-               pojok kanan bawah dan tertimpa bar legenda ini, jadi tidak
-               pernah ketemu. Hanya tampil sesudah ada titik dipilih. -->
-          <button id="pt-reopen" title="Tampilkan lagi panel titik"><span class="material-symbols-outlined">expand_less</span>Panel titik</button>
-          <!-- Legenda ALAS. Cuma muncul waktu sebuah layer digambar di atas
-               layer lain, dan untuk sekarang itu cuma AMV yang duduk di
-               atas Brightness Temperature. Dua sistem warna di satu layar
-               WAJIB dua keterangan, kalau tidak warna awannya jadi hiasan
-               yang tidak ada yang bisa membacanya. -->
-          <div class="legend-alas-baris" id="legend-alas" hidden>
-            <div class="legend-panel">
-              <div class="legend-head mono" id="legend-alas-head">°C</div>
-              <div class="legend" id="legend-alas-cells"></div>
-            </div>
-          </div>
-          <div class="legend-panel">
-            <div class="legend-head mono" id="legend-head">KNOTS</div>
-            <div class="legend" id="legend-cells"></div>
-          </div>
-        </div>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img src="img/logo-itera.png" alt="Logo ITERA" />
+      <div>
+        <div class="brand-title">CAKRAWALA <span>CUACA</span></div>
+        <div class="brand-sub" data-i18n="brandSub">Meteorologi &amp; Prediksi</div>
       </div>
+    </a>
+
+    <nav class="top-nav" aria-label="Navigasi utama">
+      <a class="nav-link active" aria-current="page" href="index.html" data-i18n="navHome">BERANDA</a>
+      <a class="nav-link" href="peta.html" data-i18n="navMap">PETA CUACA</a>
+      <a class="nav-link" href="klimatologi.html" data-i18n="navWind">ESTIMASI ENERGI ANGIN</a>
+    </nav>
+
+    <div class="lang-toggle" role="group" aria-label="Bahasa">
+      <button type="button" class="lang-btn active" data-lang="id">ID</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
     </div>
+  </header>
 
-    <!-- Toast kecil (mis. "Link disalin") -->
-    <!-- Pesan pemuatan dan mode kosong. showLoadMsg() menulis ke sini. -->
-    <div id="loading">Memuat data model...</div>
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  </div><!-- #stage -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet-velocity@1.7.0/dist/leaflet-velocity.min.js"></script>
-  <script src="sisi.js" defer></script>
-  <script src="app.js"></script>
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow" data-i18n="eyebrow">Platform Prakiraan Multi-Model &amp; Energi Angin</div>
+      <h1>CAKRAWALA <span>CUACA</span></h1>
+      <p data-i18n="heroDesc">
+        Peta cuaca interaktif Indonesia yang menggabungkan data prakiraan numerik <strong>GFS (NOAA)</strong> dan <strong>ECMWF IFS Open Data (0,25°)</strong>, dilengkapi perbandingan lokasi langsung via Open-Meteo, peringatan dini berbasis kriteria BMKG, serta peta klimatologi potensi energi angin 2015–2025.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="peta.html" data-i18n="ctaMap">Buka Peta Cuaca &rarr;</a>
+        <a class="btn btn-secondary" href="klimatologi.html" data-i18n="ctaWind">Lihat Estimasi Energi Angin</a>
+      </div>
+    </section>
 
-  <!-- Navigasi ke halaman Klimatologi Energi Angin 2015-2025 -->
-  <nav id="cc-top-nav" style="position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:1300;display:flex;gap:6px;padding:5px;background:rgba(13,22,38,0.88);backdrop-filter:blur(10px);border:1px solid rgba(56,189,248,0.38);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.4);">
-    <a href="index.html" style="text-decoration:none;font-size:11.5px;font-weight:700;letter-spacing:0.04em;padding:6px 12px;border-radius:7px;background:#0ea5e9;color:#0b1220;">HOME &bull; GFS</a>
-    <a href="klimatologi.html" style="text-decoration:none;font-size:11.5px;font-weight:700;letter-spacing:0.04em;padding:6px 12px;border-radius:7px;color:#cbd5e1;">ESTIMASI ENERGI ANGIN</a>
-  </nav>
+    <section class="stats" aria-label="Ringkasan sistem">
+      <div class="stat-card">
+        <div class="stat-val">2 Model</div>
+        <div class="stat-lbl" data-i18n="stat1">GFS &amp; ECMWF IFS (0,25°)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">10 Layer</div>
+        <div class="stat-lbl" data-i18n="stat2">Parameter Peta (8 di ECMWF)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">10 Tahun</div>
+        <div class="stat-lbl" data-i18n="stat3">ERA5-Land (2015–2025)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">Otomatis</div>
+        <div class="stat-lbl" data-i18n="stat4">Pembaruan via GitHub Actions</div>
+      </div>
+    </section>
 
+    <div class="section-title" data-i18n="secFeatures">Fitur Utama</div>
+    <section class="grid-3">
+      <article class="card">
+        <h2 data-i18n="f1Title">Peta Prakiraan Multi-Model</h2>
+        <p data-i18n="f1Desc">
+          Pantau dinamika angin permukaan, curah hujan, suhu, kelembapan, awan, tekanan muka laut, dan indeks konvektif pada peta animasi interaktif. Pencarian kota/kabupaten tersedia langsung di layar peta.
+        </p>
+        <span class="tag">GFS &bull; ECMWF IFS</span>
+      </article>
+
+      <article class="card">
+        <h2 data-i18n="f2Title">Perbandingan Live &amp; Peringatan Dini</h2>
+        <p data-i18n="f2Desc">
+          Klik titik mana pun di wilayah Indonesia untuk melihat prakiraan per wilayah, tabel perbandingan langsung GFS vs ECMWF lewat Open-Meteo API, serta indikator peringatan hujan lebat/angin kencang (kriteria BMKG).
+        </p>
+        <span class="tag">Open-Meteo &bull; BMKG</span>
+      </article>
+
+      <article class="card">
+        <h2 data-i18n="f3Title">Estimasi Energi Angin</h2>
+        <p data-i18n="f3Desc">
+          Analisis klimatologi potensi energi angin daratan berbasis reanalisis ERA5-Land (Des 2015 – Nov 2025) menggunakan kurva daya turbin <strong>DIMON DM-1500</strong> (<em>cut-in</em> 2,5 m/s, daya maks. 1.500 W).
+        </p>
+        <span class="tag">ERA5-Land &bull; DM-1500</span>
+      </article>
+    </section>
+
+    <div class="section-title" data-i18n="secParams">Ketersediaan Parameter Peta</div>
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-i18n="thParam">Parameter</th>
+            <th class="center">GFS (NOAA)</th>
+            <th class="center">ECMWF IFS (25 km)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td data-i18n="pWind">Angin Permukaan 10 m (m/s &amp; kt)</td><td class="center badge-ok">&check;</td><td class="center badge-ok">&check;</td></tr>
+          <tr><td data-i18n="pRain">Curah Hujan (mm)</td><td class="center badge-ok">&check;</td><td class="center badge-ok">&check;</td></tr>
+          <tr><td data-i18n="pRain24">Akumulasi Hujan 24 Jam (mm/hari)</td><td class="center badge-ok">&check;</td><td class="center badge-no">&mdash;</td></tr>
+          <tr><td data-i18n="pTemp">Suhu Udara 2 m (&deg;C)</td><td class="center badge-ok">&check;</td><td class="center badge-ok">&check;</td></tr>
+          <tr><td data-i18n="pRh">Kelembapan Relatif (%) <span class="param-note">2t &amp; 2d</span></td><td class="center badge-ok">&check;</td><td class="center badge-ok">&check;</td></tr>
+          <tr><td data-i18n="pCloud">Tutupan Awan (%)</td><td class="center badge-ok">&check;</td><td class="center badge-ok">&check;</td></tr>
+          <tr><td data-i18n="pPres">Tekanan Muka Laut (hPa)</td><td class="center badge-ok">&check;</td><td class="center badge-ok">&check;</td></tr>
+          <tr><td data-i18n="pCape">CAPE / Potensi Badai (J/kg) <span class="param-note">mucape</span></td><td class="center badge-ok">&check;</td><td class="center badge-ok">&check;</td></tr>
+          <tr><td data-i18n="pCin">CIN (J/kg)</td><td class="center badge-ok">&check;</td><td class="center badge-no">&mdash;</td></tr>
+          <tr><td data-i18n="pWp">Potensi Energi Angin Daratan (W)</td><td class="center badge-ok">&check;</td><td class="center badge-ok">&check;</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <div data-i18n="footSource">
+      <strong>Sumber Data:</strong> NOAA GFS &bull; ECMWF IFS Open Data (CC BY 4.0) &bull; Open-Meteo API &bull; ERA5-Land &bull; Peta dasar &copy; Esri.
+    </div>
+    <div data-i18n="footNote">
+      CAKRAWALA CUACA &mdash; Praktikum Meteorologi Terapan, Institut Teknologi Sumatera (ITERA).
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var dict = {
+        id: {
+          brandSub: "Meteorologi & Prediksi",
+          navHome: "BERANDA",
+          navMap: "PETA CUACA",
+          navWind: "ESTIMASI ENERGI ANGIN",
+          eyebrow: "Platform Prakiraan Multi-Model & Energi Angin",
+          heroDesc: "Peta cuaca interaktif Indonesia yang menggabungkan data prakiraan numerik <strong>GFS (NOAA)</strong> dan <strong>ECMWF IFS Open Data (0,25&deg;)</strong>, dilengkapi perbandingan lokasi langsung via Open-Meteo, peringatan dini berbasis kriteria BMKG, serta peta klimatologi potensi energi angin 2015&ndash;2025.",
+          ctaMap: "Buka Peta Cuaca &rarr;",
+          ctaWind: "Lihat Estimasi Energi Angin",
+          stat1: "GFS & ECMWF IFS (0,25&deg;)",
+          stat2: "Parameter Peta (8 di ECMWF)",
+          stat3: "ERA5-Land (2015&ndash;2025)",
+          stat4: "Pembaruan via GitHub Actions",
+          secFeatures: "Fitur Utama",
+          f1Title: "Peta Prakiraan Multi-Model",
+          f1Desc: "Pantau dinamika angin permukaan, curah hujan, suhu, kelembapan, awan, tekanan muka laut, dan indeks konvektif pada peta animasi interaktif. Pencarian kota/kabupaten tersedia langsung di layar peta.",
+          f2Title: "Perbandingan Live & Peringatan Dini",
+          f2Desc: "Klik titik mana pun di wilayah Indonesia untuk melihat prakiraan per wilayah, tabel perbandingan langsung GFS vs ECMWF lewat Open-Meteo API, serta indikator peringatan hujan lebat/angin kencang (kriteria BMKG).",
+          f3Title: "Estimasi Energi Angin",
+          f3Desc: "Analisis klimatologi potensi energi angin daratan berbasis reanalisis ERA5-Land (Des 2015 &ndash; Nov 2025) menggunakan kurva daya turbin <strong>DIMON DM-1500</strong> (<em>cut-in</em> 2,5 m/s, daya maks. 1.500 W).",
+          secParams: "Ketersediaan Parameter Peta",
+          thParam: "Parameter",
+          pWind: "Angin Permukaan 10 m (m/s &amp; kt)",
+          pRain: "Curah Hujan (mm)",
+          pRain24: "Akumulasi Hujan 24 Jam (mm/hari)",
+          pTemp: "Suhu Udara 2 m (&deg;C)",
+          pRh: "Kelembapan Relatif (%) <span class='param-note'>2t &amp; 2d</span>",
+          pCloud: "Tutupan Awan (%)",
+          pPres: "Tekanan Muka Laut (hPa)",
+          pCape: "CAPE / Potensi Badai (J/kg) <span class='param-note'>mucape</span>",
+          pCin: "CIN (J/kg)",
+          pWp: "Potensi Energi Angin Daratan (W)",
+          footSource: "<strong>Sumber Data:</strong> NOAA GFS &bull; ECMWF IFS Open Data (CC BY 4.0) &bull; Open-Meteo API &bull; ERA5-Land &bull; Peta dasar &copy; Esri.",
+          footNote: "CAKRAWALA CUACA &mdash; Praktikum Meteorologi Terapan, Institut Teknologi Sumatera (ITERA)."
+        },
+        en: {
+          brandSub: "Meteorology & Forecasting",
+          navHome: "HOME",
+          navMap: "WEATHER MAP",
+          navWind: "WIND ENERGY ESTIMATE",
+          eyebrow: "Multi-Model Forecast & Wind Energy Platform",
+          heroDesc: "Interactive weather map for Indonesia combining <strong>GFS (NOAA)</strong> and <strong>ECMWF IFS Open Data (0.25&deg;)</strong> numerical forecasts, live Open-Meteo point comparison, BMKG-criteria early warnings, and 2015&ndash;2025 wind energy climatology.",
+          ctaMap: "Open Weather Map &rarr;",
+          ctaWind: "View Wind Energy Estimate",
+          stat1: "GFS & ECMWF IFS (0.25&deg;)",
+          stat2: "Map Parameters (8 on ECMWF)",
+          stat3: "ERA5-Land (2015&ndash;2025)",
+          stat4: "Updated via GitHub Actions",
+          secFeatures: "Key Features",
+          f1Title: "Multi-Model Forecast Map",
+          f1Desc: "Track surface winds, precipitation, temperature, humidity, cloud cover, sea-level pressure, and convective indices on an animated interactive map with built-in city and regency search.",
+          f2Title: "Live Comparison & Early Warnings",
+          f2Desc: "Click any point across Indonesia for local forecasts, a live GFS vs ECMWF comparison table powered by Open-Meteo API, and heavy rain/strong wind indicators using BMKG thresholds.",
+          f3Title: "Wind Energy Climatology",
+          f3Desc: "Onshore wind energy potential based on ERA5-Land reanalysis (Dec 2015 &ndash; Nov 2025) modeled with the <strong>DIMON DM-1500</strong> turbine curve (2.5 m/s cut-in, 1,500 W rated max).",
+          secParams: "Map Parameter Availability",
+          thParam: "Parameter",
+          pWind: "10 m Surface Wind (m/s &amp; kt)",
+          pRain: "Precipitation (mm)",
+          pRain24: "24-Hour Accumulated Rain (mm/day)",
+          pTemp: "2 m Air Temperature (&deg;C)",
+          pRh: "Relative Humidity (%) <span class='param-note'>2t &amp; 2d</span>",
+          pCloud: "Total Cloud Cover (%)",
+          pPres: "Mean Sea-Level Pressure (hPa)",
+          pCape: "CAPE / Storm Potential (J/kg) <span class='param-note'>mucape</span>",
+          pCin: "CIN (J/kg)",
+          pWp: "Onshore Wind Power Potential (W)",
+          footSource: "<strong>Data Sources:</strong> NOAA GFS &bull; ECMWF IFS Open Data (CC BY 4.0) &bull; Open-Meteo API &bull; ERA5-Land &bull; Basemap &copy; Esri.",
+          footNote: "CAKRAWALA CUACA &mdash; Applied Meteorology Practicum, Institut Teknologi Sumatera (ITERA)."
+        }
+      };
+
+      function applyLang(lang) {
+        if (!dict[lang]) lang = "id";
+        document.documentElement.lang = lang;
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var key = el.getAttribute("data-i18n");
+          if (dict[lang][key]) el.innerHTML = dict[lang][key];
+        });
+        document.querySelectorAll(".lang-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+        });
+        try { localStorage.setItem("cc_home_lang", lang); } catch (e) {}
+      }
+
+      document.querySelectorAll(".lang-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyLang(btn.getAttribute("data-lang"));
+        });
+      });
+
+      var saved = "id";
+      try { saved = localStorage.getItem("cc_home_lang") || "id"; } catch (e) {}
+      applyLang(saved);
+    })();
+  </script>
 </body>
 </html>

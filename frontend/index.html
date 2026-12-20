@@ -1005,6 +1005,104 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
   }
   .btn:hover, .brand:hover .logo-web { transform: none !important; }
 }
+
+/* CC_SAT_SVG_CSS_START */
+.cc-orbit {
+  z-index: 5;
+}
+.cc-orbit-outer {
+  width: 192px;
+  height: 192px;
+  border: 1px dashed rgba(125, 211, 252, 0.30);
+}
+.cc-orbit-outer::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 272deg,
+    rgba(56, 189, 248, 0.28) 334deg,
+    rgba(186, 230, 253, 0.88) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.6px), #000 calc(100% - 1.4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.6px), #000 calc(100% - 1.4px));
+  pointer-events: none;
+}
+
+.cc-orbit-inner {
+  width: 146px;
+  height: 146px;
+  border: 1px solid rgba(251, 191, 36, 0.16);
+}
+.cc-orbit-inner::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 179deg,
+    rgba(251, 191, 36, 0.82) 181deg,
+    rgba(245, 158, 11, 0.24) 222deg,
+    transparent 258deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.4px), #000 calc(100% - 1.2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.4px), #000 calc(100% - 1.2px));
+  pointer-events: none;
+}
+
+.cc-sat-wrap {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.cc-sat-outer-pos {
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -44%);
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.72));
+}
+.cc-sat-inner-pos {
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 44%) rotate(180deg);
+  filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.68));
+}
+.cc-sat-svg {
+  display: block;
+  overflow: visible;
+}
+.cc-sat-beam {
+  animation: ccBeamPulse 1.3s ease-in-out infinite alternate;
+}
+.cc-sat-beacon {
+  animation: ccBeaconBlink 0.9s ease-in-out infinite;
+}
+
+/* Beri ruang agar satelit di sisi bawah orbit tidak menyentuh judul */
+.cc-splash-title {
+  margin-top: 14px;
+}
+
+@keyframes ccBeamPulse {
+  0%   { opacity: 0.28; }
+  100% { opacity: 0.82; }
+}
+@keyframes ccBeaconBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-sat-beam, .cc-sat-beacon { animation: none !important; }
+}
+/* CC_SAT_SVG_CSS_END */
+
 /* CC_SPLASH_CSS_END */
 
   </style>
@@ -1025,12 +1123,70 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
         <div class="cc-radar-sweep" aria-hidden="true"></div>
         <div class="cc-pulse-ring" aria-hidden="true"></div>
         <div class="cc-pulse-ring p2" aria-hidden="true"></div>
+        <!-- CC_ORBIT_SATS_START -->
         <div class="cc-orbit cc-orbit-outer" aria-hidden="true">
-          <span class="cc-sat-dot cc-sat-cyan"></span>
+          <div class="cc-sat-wrap cc-sat-outer-pos">
+            <svg class="cc-sat-svg" viewBox="0 0 54 44" width="42" height="34" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ccBeamCyan" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="ccSatBody" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#f8fafc" />
+                  <stop offset="100%" stop-color="#94a3b8" />
+                </linearGradient>
+              </defs>
+              <!-- Berkas scan mengarah ke logo -->
+              <polygon class="cc-sat-beam" points="23,25 31,25 40,44 14,44" fill="url(#ccBeamCyan)" />
+              <!-- Penyangga & panel surya kiri -->
+              <line x1="17" y1="14" x2="21" y2="14" stroke="#cbd5e1" stroke-width="1.6" />
+              <rect x="2" y="9" width="15" height="10" rx="1.6" fill="#0284c7" stroke="#bae6fd" stroke-width="0.9" />
+              <line x1="7" y1="9" x2="7" y2="19" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <line x1="12" y1="9" x2="12" y2="19" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <line x1="2" y1="14" x2="17" y2="14" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <!-- Penyangga & panel surya kanan -->
+              <line x1="33" y1="14" x2="37" y2="14" stroke="#cbd5e1" stroke-width="1.6" />
+              <rect x="37" y="9" width="15" height="10" rx="1.6" fill="#0284c7" stroke="#bae6fd" stroke-width="0.9" />
+              <line x1="42" y1="9" x2="42" y2="19" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <line x1="47" y1="9" x2="47" y2="19" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <line x1="37" y1="14" x2="52" y2="14" stroke="#7dd3fc" stroke-width="0.65" opacity="0.8" />
+              <!-- Bodi utama satelit -->
+              <rect x="21" y="8" width="12" height="12" rx="2.2" fill="url(#ccSatBody)" stroke="#0f2942" stroke-width="0.9" />
+              <rect x="23.5" y="10.5" width="7" height="4.5" rx="0.8" fill="#0b2239" />
+              <!-- Antena atas & lampu suar -->
+              <line x1="27" y1="8" x2="27" y2="3.5" stroke="#e2e8f0" stroke-width="1.2" stroke-linecap="round" />
+              <circle class="cc-sat-beacon" cx="27" cy="2.8" r="2" fill="#38bdf8" />
+              <!-- Dish sensor nadir mengarah ke pusat -->
+              <path d="M22 21.5 Q27 26.8 32 21.5" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="27" cy="24.8" r="1.4" fill="#fbbf24" />
+            </svg>
+          </div>
         </div>
         <div class="cc-orbit cc-orbit-inner" aria-hidden="true">
-          <span class="cc-sat-dot cc-sat-amber"></span>
+          <div class="cc-sat-wrap cc-sat-inner-pos">
+            <svg class="cc-sat-svg" viewBox="0 0 46 38" width="32" height="26" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ccBeamAmber" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.62" />
+                  <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <polygon class="cc-sat-beam" points="19.5,22 26.5,22 33,38 13,38" fill="url(#ccBeamAmber)" />
+              <line x1="14" y1="12" x2="18" y2="12" stroke="#e2e8f0" stroke-width="1.4" />
+              <rect x="2" y="8" width="12" height="8" rx="1.4" fill="#d97706" stroke="#fde68a" stroke-width="0.8" />
+              <line x1="8" y1="8" x2="8" y2="16" stroke="#fef3c7" stroke-width="0.6" opacity="0.8" />
+              <line x1="28" y1="12" x2="32" y2="12" stroke="#e2e8f0" stroke-width="1.4" />
+              <rect x="32" y="8" width="12" height="8" rx="1.4" fill="#d97706" stroke="#fde68a" stroke-width="0.8" />
+              <line x1="38" y1="8" x2="38" y2="16" stroke="#fef3c7" stroke-width="0.6" opacity="0.8" />
+              <rect x="18" y="7" width="10" height="10" rx="2" fill="#f8fafc" stroke="#0f2942" stroke-width="0.85" />
+              <circle class="cc-sat-beacon" cx="23" cy="3" r="1.7" fill="#fbbf24" />
+              <path d="M18.5 18.8 Q23 23.2 27.5 18.8" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" />
+              <circle cx="23" cy="21.5" r="1.2" fill="#38bdf8" />
+            </svg>
+          </div>
         </div>
+        <!-- CC_ORBIT_SATS_END -->
         <div class="cc-splash-emblem"><svg class="cc-splash-svg" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" style="flex-shrink:0;">
         <circle cx="32" cy="32" r="30" fill="#ffffff" />
         <path d="M21 23a8 8 0 0 1 15-3 6 6 0 0 1 3 11H22a6 6 0 0 1-1-12z" fill="none" stroke="#0284c7" stroke-width="3" stroke-linejoin="round"/>

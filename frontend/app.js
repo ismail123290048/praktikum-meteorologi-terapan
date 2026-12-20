@@ -2349,9 +2349,11 @@ async function openPointForecast(lat, lon, customName = null) {
       <div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PERINGATAN DINI CUACA (KRITERIA BMKG)</div>
       ${alertHtml}
     </div>
+    <div id="cc-hourly-box" style="margin-top:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.22);border-radius:8px;padding:8px 10px;"><div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</div><div style="margin-top:4px;font-size:10.5px;color:#94a3b8;">Memuat prakiraan per jam...</div></div>
     <div id="cc-multimodel-box" style="margin-top:8px;font-size:10.5px;color:#94a3b8;">Memuat perbandingan GFS vs ECMWF vs ICON...</div>
   `;
   $("cc-pt-close")?.addEventListener("click", () => { card.style.display = "none"; });
+  loadHourlyForecast(lat, lon);
   loadMultiModelCompare(lat, lon)
     .then((d) => {
       const box = $("cc-multimodel-box");
@@ -4391,6 +4393,94 @@ let ausmiBase = null, ausmiCari = null;
 
 
 // ---- Perbandingan Multi-Model Real-Time (Open-Meteo: GFS vs ECMWF) ----
+let _ccHourlySeq = 0;
+
+function _escHourly(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function wmoToConditionId(code, rainMm, windMs) {
+  const c = Number(code);
+  if (c >= 95) return { label: "Badai Petir", lv: "#ef4444" };
+  if (rainMm >= 10 || c === 65 || c === 82) return { label: "Hujan Lebat", lv: "#f97316" };
+  if (rainMm >= 2.5 || c === 63 || c === 81) return { label: "Hujan Sedang", lv: "#38bdf8" };
+  if (rainMm > 0.1 || c === 61 || c === 80) return { label: "Hujan Ringan", lv: "#7dd3fc" };
+  if (c >= 51 && c <= 57) return { label: "Gerimis", lv: "#7dd3fc" };
+  if (c === 45 || c === 48) return { label: "Berkabut", lv: "#94a3b8" };
+  if (c === 3) return { label: "Berawan", lv: "#cbd5e1" };
+  if (c === 1 || c === 2) return { label: "Cerah Berawan", lv: "#fde68a" };
+  if (windMs >= 10.8) return { label: "Angin Kencang", lv: "#f97316" };
+  return { label: "Cerah", lv: "#fbbf24" };
+}
+
+async function loadHourlyForecast(lat, lon) {
+  const box = $("cc-hourly-box");
+  if (!box) return;
+  const seq = ++_ccHourlySeq;
+  const url =
+    "https://api.open-meteo.com/v1/forecast" +
+    `?latitude=${encodeURIComponent(lat.toFixed(4))}` +
+    `&longitude=${encodeURIComponent(lon.toFixed(4))}` +
+    "&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m" +
+    "&wind_speed_unit=ms&timezone=Asia%2FJakarta&forecast_days=2";
+  try {
+    const r = await fetch(url, { cache: "no-store" });
+    if (seq !== _ccHourlySeq) return;
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    if (seq !== _ccHourlySeq) return;
+    const h = d && d.hourly;
+    if (!h || !Array.isArray(h.time) || !h.time.length) throw new Error("Data kosong");
+
+    const nowMs = Date.now() - 60 * 60 * 1000;
+    const rows = [];
+    for (let i = 0; i < h.time.length && rows.length < 24; i++) {
+      const tStr = h.time[i];
+      const tMs = Date.parse(tStr + "+07:00");
+      if (Number.isFinite(tMs) && tMs < nowMs) continue;
+      const temp = Number(h.temperature_2m?.[i]);
+      const rain = Number(h.precipitation?.[i] ?? 0);
+      const wind = Number(h.wind_speed_10m?.[i] ?? 0);
+      const code = h.weather_code?.[i];
+      const cond = wmoToConditionId(code, rain, wind);
+      const waktu = `${tStr.slice(8, 10)}/${tStr.slice(5, 7)} ${tStr.slice(11, 16)}`;
+      const alertRow = rain >= 5 || wind >= 10.8 || Number(code) >= 95;
+      rows.push(
+        `<div style="display:grid;grid-template-columns:66px minmax(0,1fr) 28px 42px 44px;gap:4px;align-items:center;padding:4px 5px;border-radius:4px;font-size:10px;${alertRow ? "background:rgba(249,115,22,0.14);border-left:2px solid #f97316;" : "border-bottom:1px solid rgba(148,163,184,0.10);"}">` +
+          `<span style="color:#cbd5e1;font-variant-numeric:tabular-nums;">${_escHourly(waktu)}</span>` +
+          `<span style="color:${cond.lv};font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_escHourly(cond.label)}</span>` +
+          `<span style="color:#f8fafc;text-align:right;font-variant-numeric:tabular-nums;">${Number.isFinite(temp) ? temp.toFixed(0) + "°" : "—"}</span>` +
+          `<span style="color:#7dd3fc;text-align:right;font-variant-numeric:tabular-nums;">${rain > 0.05 ? rain.toFixed(1) + "mm" : "0"}</span>` +
+          `<span style="color:#94a3b8;text-align:right;font-variant-numeric:tabular-nums;">${Number.isFinite(wind) ? wind.toFixed(1) + "m/s" : "—"}</span>` +
+        `</div>`
+      );
+    }
+
+    const activeBox = $("cc-hourly-box");
+    if (!activeBox) return;
+    activeBox.innerHTML =
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">` +
+        `<span style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</span>` +
+        `<span style="font-size:9px;color:#64748b;">Open-Meteo</span>` +
+      `</div>` +
+      `<div style="display:grid;grid-template-columns:66px minmax(0,1fr) 28px 42px 44px;gap:4px;padding:0 5px 3px;font-size:9px;color:#64748b;border-bottom:1px solid rgba(148,163,184,0.18);">` +
+        `<span>Jam</span><span>Kondisi</span><span style="text-align:right;">T</span><span style="text-align:right;">Hujan</span><span style="text-align:right;">Angin</span>` +
+      `</div>` +
+      `<div style="max-height:200px;overflow-y:auto;padding-right:2px;">${rows.join("")}</div>`;
+  } catch (e) {
+    if (seq !== _ccHourlySeq) return;
+    const activeBox = $("cc-hourly-box");
+    if (!activeBox) return;
+    activeBox.innerHTML =
+      `<div style="font-size:10px;color:#38bdf8;font-weight:700;letter-spacing:0.06em;">PRAKIRAAN PER JAM (WIB)</div>` +
+      `<div style="margin-top:4px;font-size:10.5px;color:#94a3b8;">Belum dapat dimuat (${_escHourly(e.message || "jaringan")}).</div>`;
+  }
+}
+
 async function loadMultiModelCompare(lat, lon) {
   const models = [
     { key: "gfs", label: "GFS (28km)", id: "gfs_seamless", color: "#38bdf8" },

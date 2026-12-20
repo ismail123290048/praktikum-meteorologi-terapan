@@ -82,7 +82,11 @@ const MODELS = {
     disabled: false,
   },
   icon: {
+    base: "data/output/icon/",
     label: "DWD ICON Global - 13 km",
+    ekstra: false,
+    dx: 0.125,
+    warna: "#0F9D58",
     kredit: "Data: DWD ICON Open Data.",
     disabled: false,
   },
@@ -113,6 +117,7 @@ const MODELS = {
 // dan tidak ada yang akan mengisinya. Kodenya masih utuh di repo Kertas Cuaca
 // kalau suatu saat diperlukan lagi.
 const MODEL_AKTIF = {
+  icon: true,
   ecmwf: true,
   gfs: true,
   /* ECMWF DINYALAKAN 21 Oktober 2026. Datanya belum ada di hostingan, yang

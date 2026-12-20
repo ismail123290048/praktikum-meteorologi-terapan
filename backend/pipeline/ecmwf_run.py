@@ -1,7 +1,9 @@
 """
 Pipeline ECMWF IFS Open Data (0.25°) untuk Cakrawala Cuaca.
-Menjalankan setiap mirror (Google -> Azure -> AWS -> ECMWF) di subprocess terpisah
-supaya retry 120 detik bawaan library langsung dihentikan dan otomatis lompat mirror.
+1. Mengunduh GRIB2 via isolasi subprocess multi-mirror (Google -> Azure -> AWS -> ECMWF)
+   supaya retry 120 detik bawaan library langsung dihentikan dan otomatis lompat mirror.
+2. Merender lapisan wind_surface, temp_surface, rain_surface, dan pressure_surface
+   ke format .webp / .png / .json menggunakan palet & fungsi dari render.py.
 """
 from __future__ import annotations
 
@@ -13,6 +15,21 @@ import sys
 import threading
 import time
 from pathlib import Path
+
+import eccodes as ec
+import numpy as np
+
+from .render import (
+    MS_KE_KNOT,
+    PALET_ANGIN,
+    PALET_HUJAN,
+    PALET_SUHU,
+    PALET_TEKANAN,
+    ke_warna,
+    kemas_vektor_png,
+    simpan_gambar,
+    tulis_velocity_json,
+)
 
 AKAR = Path(__file__).resolve().parents[2]
 RAW_DIR = AKAR / "backend" / "data" / "raw_ecmwf"
@@ -31,6 +48,9 @@ ABORT_MARKERS = (
     "HTTP error [502",
     "HTTP error [504",
 )
+
+# Domain sama persis dengan GFS: [barat, selatan, timur, utara]
+BOUNDS = [62.0, -33.0, 180.0, 33.0]
 
 
 def fetch_one(src: str, target_str: str) -> None:
@@ -54,13 +74,14 @@ def run_mirror(src: str, target: Path, timeout_s: int) -> tuple[bool, str]:
     target.unlink(missing_ok=True)
     env = os.environ.copy()
     env["PYTHONUNBUFFERED"] = "1"
-    cmd = [sys.executable, "-u", str(Path(__file__).resolve()), "--fetch", src, str(target)]
+    cmd = [sys.executable, "-u", "-m", "backend.pipeline.ecmwf_run", "--fetch", src, str(target)]
 
     proc = subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         env=env,
+        cwd=str(AKAR),
     )
 
     tail = ""
@@ -134,6 +155,205 @@ def run_mirror(src: str, target: Path, timeout_s: int) -> tuple[bool, str]:
     return True, f"{target.stat().st_size / 1e6:.2f} MB"
 
 
+def _crop_grid(arr: np.ndarray, lats: np.ndarray, lons: np.ndarray) -> tuple[np.ndarray, dict]:
+    """Pastikan baris atas = UTARA, kolom kiri = BARAT, lalu potong ke BOUNDS."""
+    # Konversi lon 0..360 ke -180..180 bila perlu
+    if lons.max() > 180.0:
+        lons = ((lons + 180.0) % 360.0) - 180.0
+        order = np.argsort(lons)
+        lons = lons[order]
+        arr = arr[:, order]
+
+    # Pastikan lat menurun (utara -> selatan)
+    if lats[0] < lats[-1]:
+        lats = lats[::-1]
+        arr = arr[::-1, :]
+
+    west, south, east, north = BOUNDS
+    lat_mask = (lats >= south) & (lats <= north)
+    lon_mask = (lons >= west) & (lons <= east)
+
+    lats_c = lats[lat_mask]
+    lons_c = lons[lon_mask]
+    arr_c = arr[np.ix_(lat_mask, lon_mask)]
+
+    nx_c = int(len(lons_c))
+    ny_c = int(len(lats_c))
+    kisi = {
+        "bounds": [float(lons_c[0]), float(lats_c[-1]), float(lons_c[-1]), float(lats_c[0])],
+        "west": float(lons_c[0]),
+        "south": float(lats_c[-1]),
+        "east": float(lons_c[-1]),
+        "north": float(lats_c[0]),
+        "nx": nx_c,
+        "ny": ny_c,
+        "width": nx_c,
+        "height": ny_c,
+        "dx": float(abs(lons_c[1] - lons_c[0])) if nx_c > 1 else 0.25,
+        "dy": float(abs(lats_c[0] - lats_c[1])) if ny_c > 1 else 0.25,
+    }
+    return arr_c.astype(np.float32), kisi
+
+
+def render_grib(grib_path: Path, used_source: str) -> dict:
+    """Baca pesan GRIB2 langsung dengan eccodes lalu render ke OUT_DIR."""
+    # Bersihkan keluaran lama supaya tidak menumpuk
+    for old in OUT_DIR.iterdir():
+        if old.is_file() and old.name != ".gitkeep":
+            old.unlink(missing_ok=True)
+
+    # Kumpulkan data per (step, shortName)
+    data: dict[int, dict[str, tuple[np.ndarray, dict]]] = {}
+    run_dt: dt.datetime | None = None
+
+    with grib_path.open("rb") as f:
+        while True:
+            gid = ec.codes_grib_new_from_file(f)
+            if gid is None:
+                break
+            try:
+                short = ec.codes_get(gid, "shortName")
+                step = int(ec.codes_get(gid, "step"))
+                if run_dt is None:
+                    d_str = str(ec.codes_get(gid, "dataDate"))
+                    t_int = int(ec.codes_get(gid, "dataTime"))
+                    hh, mm = divmod(t_int, 100)
+                    run_dt = dt.datetime.strptime(d_str, "%Y%m%d").replace(
+                        hour=hh, minute=mm, tzinfo=dt.timezone.utc
+                    )
+
+                ni = int(ec.codes_get(gid, "Ni"))
+                nj = int(ec.codes_get(gid, "Nj"))
+                vals = ec.codes_get_values(gid).reshape((nj, ni))
+                lats = ec.codes_get_array(gid, "distinctLatitudes")
+                lons = ec.codes_get_array(gid, "distinctLongitudes")
+
+                arr_c, kisi = _crop_grid(vals, lats, lons)
+                data.setdefault(step, {})[short] = (arr_c, kisi)
+            finally:
+                ec.codes_release(gid)
+
+    if run_dt is None:
+        raise RuntimeError("Tidak ada pesan GRIB2 yang terbaca dari file ECMWF.")
+
+    tag_run = run_dt.strftime("%Y%m%d_%H")
+    layers: dict[str, dict] = {
+        "wind_surface": {"kind": "vector", "level": "surface", "units": "m/s", "frames": []},
+        "temp_surface": {"kind": "scalar", "level": "surface", "units": "°C", "frames": []},
+        "rain_surface": {"kind": "scalar", "level": "surface", "units": "mm", "frames": []},
+        "pressure_surface": {"kind": "scalar", "level": "surface", "units": "hPa", "frames": []},
+    }
+
+    prev_tp: np.ndarray | None = None
+
+    for step in sorted(data.keys()):
+        d = data[step]
+        valid_dt = run_dt + dt.timedelta(hours=step)
+        valid_iso = valid_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+        f_tag = f"f{step:03d}"
+
+        # 1. ANGIN (10u, 10v)
+        if "10u" in d and "10v" in d:
+            u, kisi = d["10u"]
+            v, _ = d["10v"]
+            spd_knot = np.hypot(u, v) * MS_KE_KNOT
+            rgba = ke_warna(spd_knot, PALET_ANGIN)
+
+            stem = f"wind_surface_{tag_run}_{f_tag}"
+            simpan_gambar(rgba, OUT_DIR / f"{stem}_preview.webp")
+
+            u_min, u_max = float(np.nanmin(u)), float(np.nanmax(u))
+            v_min, v_max = float(np.nanmin(v)), float(np.nanmax(v))
+            unscale = [min(u_min, v_min), max(u_max, v_max)]
+            kemas_vektor_png(u, v, unscale, OUT_DIR / f"{stem}.png")
+            tulis_velocity_json(u, v, kisi, run_dt, step, OUT_DIR / f"{stem}_velocity.json")
+
+            meta = {
+                "valid_time": valid_iso,
+                "forecast_step_hours": step,
+                "preview_image": f"{stem}_preview.webp",
+                "data_image": f"{stem}.png",
+                "velocity_json": f"{stem}_velocity.json",
+                "image_bounds": kisi["bounds"],
+                "unscale": unscale,
+                "speed_knots_max": round(float(np.nanmax(spd_knot)), 1),
+            }
+            (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            layers["wind_surface"]["frames"].append(meta)
+
+        # 2. SUHU (2t: Kelvin -> Celsius)
+        if "2t" in d:
+            t_k, kisi = d["2t"]
+            t_c = t_k - 273.15
+            rgba = ke_warna(t_c, PALET_SUHU)
+            stem = f"temp_surface_{tag_run}_{f_tag}"
+            simpan_gambar(rgba, OUT_DIR / f"{stem}_preview.webp")
+            meta = {
+                "valid_time": valid_iso,
+                "forecast_step_hours": step,
+                "preview_image": f"{stem}_preview.webp",
+                "image_bounds": kisi["bounds"],
+                "max": round(float(np.nanmax(t_c)), 2),
+                "min": round(float(np.nanmin(t_c)), 2),
+            }
+            (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            layers["temp_surface"]["frames"].append(meta)
+
+        # 3. HUJAN (tp: meter akumulasi -> mm per jam)
+        if "tp" in d:
+            tp_m, kisi = d["tp"]
+            tp_mm = tp_m * 1000.0
+            if prev_tp is None:
+                rain_rate = np.maximum(tp_mm, 0.0)
+            else:
+                rain_rate = np.maximum((tp_mm - prev_tp) / 6.0, 0.0)
+            prev_tp = tp_mm
+            rgba = ke_warna(rain_rate, PALET_HUJAN)
+            stem = f"rain_surface_{tag_run}_{f_tag}"
+            simpan_gambar(rgba, OUT_DIR / f"{stem}_preview.webp")
+            meta = {
+                "valid_time": valid_iso,
+                "forecast_step_hours": step,
+                "preview_image": f"{stem}_preview.webp",
+                "image_bounds": kisi["bounds"],
+                "max": round(float(np.nanmax(rain_rate)), 2),
+            }
+            (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            layers["rain_surface"]["frames"].append(meta)
+
+        # 4. TEKANAN (msl: Pa -> hPa)
+        if "msl" in d:
+            msl_pa, kisi = d["msl"]
+            msl_hpa = msl_pa / 100.0
+            rgba = ke_warna(msl_hpa, PALET_TEKANAN)
+            stem = f"pressure_surface_{tag_run}_{f_tag}"
+            simpan_gambar(rgba, OUT_DIR / f"{stem}_preview.webp")
+            meta = {
+                "valid_time": valid_iso,
+                "forecast_step_hours": step,
+                "preview_image": f"{stem}_preview.webp",
+                "image_bounds": kisi["bounds"],
+                "max": round(float(np.nanmax(msl_hpa)), 2),
+                "min": round(float(np.nanmin(msl_hpa)), 2),
+            }
+            (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            layers["pressure_surface"]["frames"].append(meta)
+
+    # Hapus layer yang kebetulan kosong
+    layers = {k: v for k, v in layers.items() if v["frames"]}
+    now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    catalog = {
+        "generated_at": now_iso,
+        "model": "ECMWF",
+        "model_label": "ECMWF IFS Open Data - 25 km",
+        "source_mirror": used_source,
+        "run_time": run_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "region": {"bounds": BOUNDS},
+        "layers": layers,
+    }
+    return catalog
+
+
 def main() -> None:
     target = RAW_DIR / "ecmwf_ifs_latest.grib2"
     used_source = None
@@ -154,18 +374,17 @@ def main() -> None:
     if not used_source or not target.exists():
         raise RuntimeError(f"Semua mirror ECMWF gagal. Detail terakhir: {last_err}")
 
-    now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    catalog = {
-        "model": "ecmwf",
-        "label": "ECMWF IFS Open Data - 25 km",
-        "source_mirror": used_source,
-        "generated_at": now_iso,
-        "steps": STEPS,
-        "layers": {},
-    }
-    (OUT_DIR / "catalog.json").write_text(json.dumps(catalog, indent=2), encoding="utf-8")
-    print(f"[ECMWF] Sukses via {used_source} & catalog.json ditulis.", flush=True)
-    target.unlink(missing_ok=True)
+    try:
+        catalog = render_grib(target, used_source)
+        (OUT_DIR / "catalog.json").write_text(json.dumps(catalog, indent=2), encoding="utf-8")
+        total_frames = sum(len(v["frames"]) for v in catalog["layers"].values())
+        print(
+            f"[ECMWF] Render selesai via {used_source}: "
+            f"{len(catalog['layers'])} lapisan, {total_frames} bingkai -> catalog.json ditulis.",
+            flush=True,
+        )
+    finally:
+        target.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

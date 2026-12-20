@@ -73,7 +73,11 @@ const MODELS = {
     kredit: "Data: NOAA/NCEP GFS, domain publik.",
   },
   ecmwf: {
+    base: "data/output/ecmwf/",
     label: "ECMWF IFS Open Data - 25 km",
+    ekstra: false,
+    dx: 0.25,
+    warna: "#D95F02",
     kredit: "Data: ECMWF IFS Open Data (CC BY 4.0).",
     disabled: false,
   },

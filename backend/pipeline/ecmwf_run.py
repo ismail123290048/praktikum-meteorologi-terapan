@@ -2,7 +2,8 @@
 Pipeline ECMWF IFS Open Data (0.25°) untuk Cakrawala Cuaca.
 1. Mengunduh GRIB2 via isolasi subprocess multi-mirror (Google -> Azure -> AWS -> ECMWF)
    supaya retry 120 detik bawaan library langsung dihentikan dan otomatis lompat mirror.
-2. Merender lapisan wind_surface, temp_surface, rain_surface, dan pressure_surface
+2. Merender lapisan wind_surface, temp_surface, rain_surface, pressure_surface,
+   humidity_surface, cloud_surface, storm_potential (mucape), dan wind_power
    ke format .webp / .png / .json menggunakan palet & fungsi dari render.py.
 """
 from __future__ import annotations
@@ -21,10 +22,15 @@ import numpy as np
 
 from .render import (
     MS_KE_KNOT,
+    PALET,
     PALET_ANGIN,
+    PALET_AWAN,
+    PALET_CAPE,
     PALET_HUJAN,
+    PALET_KELEMBAPAN,
     PALET_SUHU,
     PALET_TEKANAN,
+    _masker_daratan,
     ke_warna,
     kemas_vektor_png,
     simpan_gambar,
@@ -38,9 +44,9 @@ RAW_DIR.mkdir(parents=True, exist_ok=True)
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 STEPS = [0, 6, 12, 18, 24]
-PARAMS = ["10u", "10v", "2t", "tp", "msl"]
+PARAMS = ["10u", "10v", "2t", "2d", "tcc", "tp", "msl", "mucape"]
 SOURCES = ["google", "azure", "aws", "ecmwf"]
-PER_MIRROR_TIMEOUT = int(os.environ.get("ECMWF_MIRROR_TIMEOUT", "45"))
+PER_MIRROR_TIMEOUT = int(os.environ.get("ECMWF_MIRROR_TIMEOUT", "90"))
 ABORT_MARKERS = (
     "Retrying in ",
     "HTTP error [503",
@@ -242,6 +248,10 @@ def render_grib(grib_path: Path, used_source: str) -> dict:
         "temp_surface": {"kind": "scalar", "level": "surface", "units": "°C", "frames": []},
         "rain_surface": {"kind": "scalar", "level": "surface", "units": "mm", "frames": []},
         "pressure_surface": {"kind": "scalar", "level": "surface", "units": "hPa", "frames": []},
+        "humidity_surface": {"kind": "scalar", "level": "surface", "units": "%", "frames": []},
+        "cloud_surface": {"kind": "scalar", "level": "surface", "units": "%", "frames": []},
+        "storm_potential": {"kind": "scalar", "level": "surface", "units": "J/kg", "frames": []},
+        "wind_power": {"kind": "scalar", "level": "surface", "units": "W", "frames": []},
     }
 
     prev_tp: np.ndarray | None = None
@@ -338,6 +348,108 @@ def render_grib(grib_path: Path, used_source: str) -> dict:
             }
             (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
             layers["pressure_surface"]["frames"].append(meta)
+
+        # 5. KELEMBAPAN RELATIF (2t & 2d -> RH %, rumus Magnus)
+        if "2t" in d and "2d" in d:
+            t_k, kisi = d["2t"]
+            td_k, _ = d["2d"]
+            t_c = t_k - 273.15
+            td_c = td_k - 273.15
+            with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                rh = 100.0 * np.exp(
+                    (17.625 * td_c) / (243.04 + td_c)
+                    - (17.625 * t_c) / (243.04 + t_c)
+                )
+            rh = np.clip(rh, 0.0, 100.0)
+            has_val = bool(np.any(np.isfinite(rh)))
+            rh_max = round(float(np.nanmax(rh)), 2) if has_val else 0.0
+            rh_min = round(float(np.nanmin(rh)), 2) if has_val else 0.0
+            rgba = ke_warna(rh, PALET_KELEMBAPAN)
+            stem = f"humidity_surface_{tag_run}_{f_tag}"
+            simpan_gambar(rgba, OUT_DIR / f"{stem}_preview.webp")
+            meta = {
+                "valid_time": valid_iso,
+                "forecast_step_hours": step,
+                "units": "%",
+                "preview_image": f"{stem}_preview.webp",
+                "image_bounds": kisi["bounds"],
+                "max": rh_max,
+                "min": rh_min,
+                "value_max": rh_max,
+            }
+            (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            layers["humidity_surface"]["frames"].append(meta)
+
+        # 6. TUTUPAN AWAN (tcc: 0-1 -> %)
+        if "tcc" in d:
+            tcc, kisi = d["tcc"]
+            cloud_pct = np.clip(tcc * 100.0, 0.0, 100.0)
+            has_val = bool(np.any(np.isfinite(cloud_pct)))
+            cl_max = round(float(np.nanmax(cloud_pct)), 2) if has_val else 0.0
+            cl_min = round(float(np.nanmin(cloud_pct)), 2) if has_val else 0.0
+            rgba = ke_warna(cloud_pct, PALET_AWAN)
+            stem = f"cloud_surface_{tag_run}_{f_tag}"
+            simpan_gambar(rgba, OUT_DIR / f"{stem}_preview.webp")
+            meta = {
+                "valid_time": valid_iso,
+                "forecast_step_hours": step,
+                "units": "%",
+                "preview_image": f"{stem}_preview.webp",
+                "image_bounds": kisi["bounds"],
+                "max": cl_max,
+                "min": cl_min,
+                "value_max": cl_max,
+            }
+            (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            layers["cloud_surface"]["frames"].append(meta)
+
+        # 7. CAPE / POTENSI BADAI (mucape: J/kg)
+        if "mucape" in d:
+            cape, kisi = d["mucape"]
+            cape_val = np.maximum(cape, 0.0)
+            has_val = bool(np.any(np.isfinite(cape_val)))
+            cp_max = round(float(np.nanmax(cape_val)), 2) if has_val else 0.0
+            rgba = ke_warna(cape_val, PALET_CAPE)
+            stem = f"storm_potential_{tag_run}_{f_tag}"
+            simpan_gambar(rgba, OUT_DIR / f"{stem}_preview.webp")
+            meta = {
+                "valid_time": valid_iso,
+                "forecast_step_hours": step,
+                "units": "J/kg",
+                "preview_image": f"{stem}_preview.webp",
+                "image_bounds": kisi["bounds"],
+                "max": cp_max,
+                "value_max": cp_max,
+            }
+            (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            layers["storm_potential"]["frames"].append(meta)
+
+        # 8. POTENSI ANGIN (turunan 10u/10v, Turbin DIMON DM-1500, daratan saja)
+        if "10u" in d and "10v" in d:
+            u, kisi = d["10u"]
+            v, _ = d["10v"]
+            v10 = np.sqrt(u ** 2 + v ** 2)
+            p_t = 0.768075 * (v10 ** 3)
+            p_out = np.where(v10 < 2.5, 0.0, np.minimum(p_t, 1500.0)).astype("float32")
+            p_out = np.where(np.isfinite(v10), p_out, np.nan)
+            mask_darat = _masker_daratan(kisi)
+            p_out = np.where(mask_darat, p_out, np.nan)
+            has_val = bool(np.any(np.isfinite(p_out)))
+            wp_max = round(float(np.nanmax(p_out)), 2) if has_val else 0.0
+            rgba = ke_warna(p_out, PALET["wind_power"])
+            stem = f"wind_power_{tag_run}_{f_tag}"
+            simpan_gambar(rgba, OUT_DIR / f"{stem}_preview.webp")
+            meta = {
+                "valid_time": valid_iso,
+                "forecast_step_hours": step,
+                "units": "W",
+                "preview_image": f"{stem}_preview.webp",
+                "image_bounds": kisi["bounds"],
+                "max": wp_max,
+                "value_max": wp_max,
+            }
+            (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            layers["wind_power"]["frames"].append(meta)
 
     # Hapus layer yang kebetulan kosong
     layers = {k: v for k, v in layers.items() if v["frames"]}

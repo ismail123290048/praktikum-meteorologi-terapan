@@ -83,6 +83,7 @@
     activeModel: "gfs",
     activeRegion: "Semua",
     capQuery: "",
+    activeCapTime: null,
     loadingWx: true
   };
 
@@ -138,6 +139,33 @@
     } catch (_) {
       return String(iso);
     }
+  }
+
+  function fmtShortWib(iso) {
+    if (!iso) return "";
+    try {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta"
+      }).format(d) + " WIB";
+    } catch (_) {
+      return String(iso);
+    }
+  }
+
+  function pickNearestTime(times) {
+    if (!Array.isArray(times) || !times.length) return null;
+    const now = Date.now();
+    let best = times[0];
+    let bestDiff = Infinity;
+    for (const t of times) {
+      const ms = new Date(t).getTime();
+      if (!Number.isFinite(ms)) continue;
+      const diff = Math.abs(ms - now);
+      if (diff < bestDiff) { bestDiff = diff; best = t; }
+    }
+    return best;
   }
 
   function dirText(deg) {
@@ -510,6 +538,7 @@
           total_regions: rk.total_regions || 514,
           rain_method: m.rain_method || "sum_3h",
           extremes: m.extremes || {},
+          capitals_times: Array.isArray(m.capitals_times) ? m.capitals_times : [],
           capitals: m.capitals
         };
       }
@@ -632,6 +661,40 @@
 
     // Filter 38 ibu kota provinsi
     const allCaps = (ds && Array.isArray(ds.capitals)) ? ds.capitals : [];
+    const capTimes = (ds && Array.isArray(ds.capitals_times) && ds.capitals_times.length)
+      ? ds.capitals_times
+      : (allCaps[0] && allCaps[0].steps ? Object.keys(allCaps[0].steps).sort() : []);
+    if (capTimes.length && (!state.activeCapTime || capTimes.indexOf(state.activeCapTime) === -1)) {
+      state.activeCapTime = pickNearestTime(capTimes);
+    }
+    const selTime = capTimes.length ? state.activeCapTime : null;
+    const firstCapObj = allCaps.find((c) => c && c.valid_time);
+    const activeTimeLabel = selTime ? fmtWib(selTime) : (firstCapObj ? fmtWib(firstCapObj.valid_time) : "");
+    const capTimeText = !ds
+      ? ""
+      : capTimes.length
+        ? (lang === "en"
+            ? `Showing ${ds.label} forecast for ${activeTimeLabel} · 24h rain & min–max temp cover the 24-hour window`
+            : `Menampilkan prakiraan ${ds.label} untuk ${activeTimeLabel} · Hujan 24j & rentang suhu mencakup jendela 24 jam`)
+        : ds.source === "openmeteo"
+          ? (lang === "en"
+              ? "Snapshot: latest Open-Meteo conditions · 24h rain & temp range cover the next 24 hours"
+              : "Kondisi saat ini (Open-Meteo) · Hujan 24j & rentang suhu berlaku 24 jam ke depan")
+          : activeTimeLabel
+            ? (lang === "en"
+                ? `Valid: ${activeTimeLabel} (initial ${ds.label} step)`
+                : `Berlaku: ${activeTimeLabel} (awal run ${ds.label})`)
+            : "";
+
+    const timeStripHtml = capTimes.length
+      ? `<div class="cc-cap-times" role="tablist" aria-label="Pilih jam prakiraan">` +
+          `<span class="cc-ct-lbl">${lang === "en" ? "Time:" : "Jam:"}</span>` +
+          capTimes.map((ts) =>
+            `<button type="button" class="cc-ct-btn${ts === selTime ? " active" : ""}" data-ts="${escHtml(ts)}">${escHtml(fmtShortWib(ts))}</button>`
+          ).join("") +
+        `</div>`
+      : "";
+
     const q = state.capQuery.trim().toLowerCase();
     const filteredCaps = allCaps.filter((c) => {
       if (state.activeRegion !== "Semua" && c.wilayah !== state.activeRegion) return false;
@@ -644,22 +707,48 @@
       : !filteredCaps.length
         ? `<tr><td colspan="7" class="cc-wx-empty-td">${lang === "en" ? "No provincial capitals match the filter." : "Tidak ada ibu kota provinsi yang cocok dengan filter ini."}</td></tr>`
         : filteredCaps.map((c) => {
-            const cond = classifyCondition(c);
-            const r24v = c.rain_24h != null ? `${fmtNum(c.rain_24h, 1)} mm` : "—";
-            const rSub = (c.rain_3h_peak != null && c.rain_3h_peak >= 2) ? `<div class="cc-td-sub">${lang === "en" ? "Peak" : "Puncak"} ${fmtNum(c.rain_3h_peak, 1)}/3j</div>` : "";
-            const wMain = c.wind_ms != null ? `${fmtNum(c.wind_ms, 1)} m/s` : "—";
-            const wSub = [c.wind_kt != null ? `${fmtNum(c.wind_kt, 0)} kt` : "", c.wind_dir != null ? dirText(c.wind_dir) : ""].filter(Boolean).join(" · ");
-            const tMain = c.temp_c != null ? `${fmtNum(c.temp_c, 1)}°C` : "—";
+            const st = (selTime && c.steps && c.steps[selTime]) ? c.steps[selTime] : null;
+            const curObj = st ? {
+              valid_time: selTime,
+              temp_c: st.t != null ? st.t : c.temp_c,
+              rain_3h: st.r != null ? st.r : c.rain_3h,
+              wind_ms: st.w != null ? st.w : c.wind_ms,
+              wind_kt: st.w != null ? st.w * 1.94384 : c.wind_kt,
+              wind_dir: st.wd != null ? st.wd : c.wind_dir,
+              rh: st.rh != null ? st.rh : c.rh,
+              cloud: st.cl != null ? st.cl : c.cloud,
+              pressure: st.p != null ? st.p : c.pressure,
+              cape: st.cp != null ? st.cp : c.cape,
+              wmo: st.wmo != null ? st.wmo : c.wmo
+            } : c;
+
+            const cond = classifyCondition(curObj);
+            const rStepVal = curObj.rain_3h;
+            const rMain = selTime && rStepVal != null
+              ? `${fmtNum(rStepVal, 1)} mm`
+              : (c.rain_24h != null ? `${fmtNum(c.rain_24h, 1)} mm` : "—");
+            const rSub = selTime
+              ? (c.rain_24h != null ? `<div class="cc-td-sub">24j: ${fmtNum(c.rain_24h, 1)} mm</div>` : "")
+              : ((c.rain_3h_peak != null && c.rain_3h_peak >= 2) ? `<div class="cc-td-sub">${lang === "en" ? "Peak" : "Puncak"} ${fmtNum(c.rain_3h_peak, 1)}/3j</div>` : "");
+            const wMain = curObj.wind_ms != null ? `${fmtNum(curObj.wind_ms, 1)} m/s` : "—";
+            const wSub = [curObj.wind_kt != null ? `${fmtNum(curObj.wind_kt, 0)} kt` : "", curObj.wind_dir != null ? dirText(curObj.wind_dir) : ""].filter(Boolean).join(" · ");
+            const tMain = curObj.temp_c != null ? `${fmtNum(curObj.temp_c, 1)}°C` : "—";
             const tSub = (c.temp_min != null && c.temp_max != null) ? `<div class="cc-td-sub">${fmtNum(c.temp_min, 0)}–${fmtNum(c.temp_max, 0)}°</div>` : "";
-            const rhStr = c.rh != null ? `${Math.round(Number(c.rh))}%` : "—";
-            const href = c.map_url || `peta.html?lat=${c.lat}&lon=${c.lon}#l=rain_surface`;
-            const rainCls = Number(c.rain_24h || 0) >= 50 ? "is-heavy" : Number(c.rain_24h || 0) >= 20 ? "is-mod" : "";
+            const rhStr = curObj.rh != null ? `${Math.round(Number(curObj.rh))}%` : "—";
+            const modQ = state.activeModel === "ecmwf" ? "model=ecmwf&" : "";
+            const href = selTime
+              ? `peta.html?${modQ}lat=${c.lat}&lon=${c.lon}#l=${(rStepVal || 0) >= 0.5 ? "rain_surface" : "temp_surface"}&t=${selTime}`
+              : (c.map_url || `peta.html?lat=${c.lat}&lon=${c.lon}#l=rain_surface`);
+            const checkRain = selTime ? Number(rStepVal || 0) : Number(c.rain_24h || 0);
+            const rainCls = selTime
+              ? (checkRain >= 20 ? "is-heavy" : checkRain >= 5 ? "is-mod" : "")
+              : (checkRain >= 50 ? "is-heavy" : checkRain >= 20 ? "is-mod" : "");
             return (
               `<tr>` +
                 `<td><div class="cc-cap-city">${escHtml(c.kota)}</div><div class="cc-td-sub">${escHtml(c.prov)}</div></td>` +
-                `<td><div class="cc-cond-cell">${wxIconSvg(cond.kind)}<span>${escHtml(cond.label)}</span></div>${c.pressure != null ? `<div class="cc-td-sub">${fmtNum(c.pressure, 0)} hPa</div>` : ""}</td>` +
+                `<td><div class="cc-cond-cell">${wxIconSvg(cond.kind)}<span>${escHtml(cond.label)}</span></div>${curObj.pressure != null ? `<div class="cc-td-sub">${fmtNum(curObj.pressure, 0)} hPa</div>` : ""}</td>` +
                 `<td class="cc-num"><div class="cc-val-main">${tMain}</div>${tSub}</td>` +
-                `<td class="cc-num ${rainCls}"><div class="cc-val-main">${r24v}</div>${rSub}</td>` +
+                `<td class="cc-num ${rainCls}"><div class="cc-val-main">${rMain}</div>${rSub}</td>` +
                 `<td class="cc-num"><div class="cc-val-main">${wMain}</div>${wSub ? `<div class="cc-td-sub">${escHtml(wSub)}</div>` : ""}</td>` +
                 `<td class="cc-num"><div class="cc-val-main">${rhStr}</div></td>` +
                 `<td class="cc-act"><a class="cc-tbl-link" href="${escHtml(href)}">${lang === "en" ? "Map" : "Peta"}</a></td>` +
@@ -695,6 +784,7 @@
             `<span class="cc-cap-count">${filteredCaps.length} ${lang === "en" ? "capitals" : "ibu kota"}</span>` +
           `</div>` +
         `</div>` +
+        timeStripHtml +
         `<div class="cc-cap-toolbar">` +
           `<div class="cc-reg-tabs" role="tablist">${regTabsHtml}</div>` +
           `<input type="search" id="cc-cap-search" class="cc-cap-search" value="${escHtml(state.capQuery)}" placeholder="${lang === "en" ? "Search province or city..." : "Cari provinsi atau ibu kota..."}" aria-label="Cari ibu kota provinsi" />` +
@@ -705,7 +795,7 @@
               `<th>${lang === "en" ? "Capital / Province" : "Ibu Kota / Provinsi"}</th>` +
               `<th>${lang === "en" ? "Condition" : "Kondisi"}</th>` +
               `<th class="cc-num">${lang === "en" ? "Temp" : "Suhu"}</th>` +
-              `<th class="cc-num">${lang === "en" ? "24h Rain" : "Hujan 24j"}</th>` +
+              `<th class="cc-num">${selTime ? (lang === "en" ? "Rain (3h)" : "Hujan 3j") : (lang === "en" ? "24h Rain" : "Hujan 24j")}</th>` +
               `<th class="cc-num">${lang === "en" ? "Wind" : "Angin"}</th>` +
               `<th class="cc-num">RH</th>` +
               `<th class="cc-act">${lang === "en" ? "Map" : "Peta"}</th>` +
@@ -719,6 +809,13 @@
     sec.querySelectorAll(".cc-ms-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeModel = btn.dataset.mod;
+        state.activeCapTime = null;
+        renderWxOverview();
+      });
+    });
+    sec.querySelectorAll(".cc-ct-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeCapTime = btn.dataset.ts;
         renderWxOverview();
       });
     });

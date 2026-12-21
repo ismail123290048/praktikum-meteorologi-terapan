@@ -497,6 +497,10 @@ def _evaluasi_model(
     c_rain_scale = _rain_factor(c_rain_24_ts)
     c_wind_24_ts = _filter_24h(list(cap_spd_map.keys()), run_time)
     c_temp_24_ts = _filter_24h(list(c_temp_m.keys()), run_time)
+    all_cap_ts = _filter_24h(
+        list(set(c_temp_m.keys()) | set(cap_spd_map.keys()) | set(c_rain_m.keys()) | set(c_hum_m.keys()) | set(c_cld_m.keys())),
+        run_time,
+    )
 
     capitals_out: list[dict[str, Any]] = []
     for ci, cap in enumerate(cap_resolved):
@@ -561,6 +565,27 @@ def _evaluasi_model(
             "valid_time": t_now_temp or t_now_wind or t_now_rain3 or run_time,
             "map_url": _map_url(model, "rain_surface" if (rain_now or 0) >= 0.5 else "temp_surface",
                                 t_now_rain3 or t_now_temp, cap["lat"], cap["lon"]),
+            "steps": {
+                ts: {
+                    "t": round(get_val(c_temp_m, ts, c_temp_exact, max_abs=60.0), 1)
+                    if get_val(c_temp_m, ts, c_temp_exact, max_abs=60.0) is not None else None,
+                    "r": round(get_val(c_rain_m, ts, c_rain_exact, max_abs=600.0), 1)
+                    if get_val(c_rain_m, ts, c_rain_exact, max_abs=600.0) is not None else None,
+                    "w": round(_safe_num(cap_spd_map.get(ts), ci, max_abs=100.0), 1)
+                    if _safe_num(cap_spd_map.get(ts), ci, max_abs=100.0) is not None else None,
+                    "wd": int(round(_safe_num(cap_dir_map.get(ts), ci))) % 360
+                    if _safe_num(cap_dir_map.get(ts), ci) is not None else None,
+                    "rh": round(get_val(c_hum_m, ts, c_hum_exact, max_abs=105.0))
+                    if get_val(c_hum_m, ts, c_hum_exact, max_abs=105.0) is not None else None,
+                    "cl": round(get_val(c_cld_m, ts, c_cld_exact, max_abs=105.0))
+                    if get_val(c_cld_m, ts, c_cld_exact, max_abs=105.0) is not None else None,
+                    "p": round(get_val(c_prs_m, ts, c_prs_exact, max_abs=1100.0), 1)
+                    if get_val(c_prs_m, ts, c_prs_exact, max_abs=1100.0) is not None else None,
+                    "cp": round(get_val(c_cpe_m, ts, c_cpe_exact, max_abs=10000.0))
+                    if get_val(c_cpe_m, ts, c_cpe_exact, max_abs=10000.0) is not None else None,
+                }
+                for ts in all_cap_ts
+            },
         })
 
     return {
@@ -586,6 +611,7 @@ def _evaluasi_model(
             "temp_min": temp_min_best,
             "cape_max": cape_best,
         },
+        "capitals_times": all_cap_ts,
         "capitals": capitals_out,
     }
 

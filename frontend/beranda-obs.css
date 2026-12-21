@@ -898,3 +898,15 @@ body.cc-obs.cc-wm-off section.intro > canvas.cc-wm-canvas {
   opacity: 0 !important;
 }
 /* CC_OBS_LAYOUT_FIX_END */
+
+/* CC_OBS_NO_TOGGLE_START */
+#cc-wm-toggle,
+.cc-wm-toggle {
+  display: none !important;
+}
+body.cc-obs.cc-wm-off .cc-wm-canvas,
+body.cc-obs.cc-wm-off .cc-wm-svg-wrap,
+body.cc-obs.cc-wm-off section.intro > div.cc-wm-svg-wrap > img.cc-wm-map-img {
+  opacity: 1 !important;
+}
+/* CC_OBS_NO_TOGGLE_END */

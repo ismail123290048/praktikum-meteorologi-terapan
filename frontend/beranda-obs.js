@@ -410,7 +410,7 @@
       const ctrl = document.createElement("div");
       ctrl.className = "cc-header-ctrl";
       headerInner.insertBefore(ctrl, langSwitch);
-      ctrl.appendChild(wmBtn);
+      /* tombol watermark dihapus */
       ctrl.appendChild(langSwitch);
     }
 
@@ -437,9 +437,9 @@
 
     const windCtl = startWindCanvas(canvas, intro, () => wmEnabled);
 
-    function applyWmState(on) {
+    function applyWmState() { var on = true;
       wmEnabled = on;
-      document.body.classList.toggle("cc-wm-off", !on);
+      document.body.classList.remove("cc-wm-off");
       windCtl.setRunning(on);
       syncLocaleUI();
       try { localStorage.setItem(WM_STORAGE_KEY, on ? "1" : "0"); } catch (_) {}

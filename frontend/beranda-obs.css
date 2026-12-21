@@ -1,0 +1,794 @@
+/* ==========================================================================
+   CAKRAWALA CUACA — BERANDA (KONSEP 1: OBSERVATORIUM MARITIM)
+   Palet matte institusional, IBM Plex Sans + Mono, hero satu layar penuh
+   ========================================================================== */
+
+:root {
+  --obs-navy: #122332;
+  --obs-navy-deep: #0e1c28;
+  --obs-card: #172b3d;
+  --obs-brass: #b68a3e;
+  --obs-brass-soft: #d4b170;
+  --obs-chalk: #f3f4f1;
+  --obs-chalk-dim: #c3cfd9;
+  --obs-slate: #97a8b8;
+  --obs-hair: rgba(243, 244, 241, 0.14);
+  --obs-hair-strong: rgba(243, 244, 241, 0.28);
+
+  --obs-paper: #f5f5f2;
+  --obs-paper-alt: #eceee9;
+  --obs-white: #ffffff;
+  --obs-rule: #d3d7dc;
+  --obs-rule-soft: #e4e7ea;
+  --obs-ink: #13202c;
+  --obs-ink-2: #3d4e5e;
+  --obs-muted: #62707e;
+
+  --obs-awas: #991b1b;
+  --obs-awas-bg: #fbf1f1;
+  --obs-awas-line: #e4c1c1;
+  --obs-siaga: #9a3412;
+  --obs-siaga-bg: #fcf4ee;
+  --obs-siaga-line: #e8ccb7;
+  --obs-waspada: #854d0e;
+  --obs-waspada-bg: #fcf8ec;
+  --obs-waspada-line: #e3d6b0;
+  --obs-ok: #1b5e3c;
+
+  --obs-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --obs-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Mask ikon turbin angin 3 bilah airfoil (terverifikasi, aman dari i18n textContent) */
+  --cc-turbine-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cg transform='translate(1.85 0)'%3E%3Cpath d='M11.70 11.55L12.70 11.55L13.35 21.80L11.05 21.80Z'/%3E%3Cpath d='M12.82 7.82L12.72 5.93L14.71 3.93L16.30 2.50L15.40 4.55L14.24 7.03L13.43 8.17Z'/%3E%3Cpath d='M13.43 11.03L15.11 11.89L15.86 14.61L16.30 16.70L14.97 14.90L13.41 12.65L12.82 11.38Z'/%3E%3Cpath d='M10.35 9.95L8.76 10.98L6.03 10.26L4.00 9.60L6.22 9.35L8.95 9.12L10.35 9.25Z'/%3E%3Cpath fill-rule='evenodd' d='M12.2 8.25A1.35 1.35 0 1 0 12.2 10.95A1.35 1.35 0 1 0 12.2 8.25ZM12.2 9.05A0.55 0.55 0 1 1 12.2 10.15A0.55 0.55 0 1 1 12.2 9.05Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+html.cc-obs-html,
+body.cc-obs {
+  background: var(--obs-paper) !important;
+  color: var(--obs-ink) !important;
+  font-family: var(--obs-sans) !important;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Transisi mulus dari splash ke hero observatorium */
+body.cc-obs #cc-splash {
+  background: var(--obs-navy) !important;
+}
+
+/* ---------- Masthead institusional ---------- */
+body.cc-obs .masthead {
+  position: relative;
+  z-index: 40;
+  background: var(--obs-navy) !important;
+  border-bottom: 1px solid var(--obs-hair) !important;
+  box-shadow: none !important;
+}
+
+body.cc-obs .masthead-inner {
+  max-width: 1240px !important;
+  padding: 0 clamp(16px, 3vw, 32px) !important;
+  min-height: 64px !important;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+body.cc-obs .brand {
+  gap: 11px !important;
+  flex-shrink: 0;
+}
+body.cc-obs .brand-name {
+  font-family: var(--obs-sans) !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--obs-chalk) !important;
+}
+body.cc-obs .brand-sub {
+  font-family: var(--obs-mono) !important;
+  font-size: 10px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.04em !important;
+  color: var(--obs-slate) !important;
+}
+body.cc-obs .brand .logo-sep {
+  background: rgba(243, 244, 241, 0.22) !important;
+}
+
+body.cc-obs .nav {
+  gap: 4px !important;
+  margin-left: auto;
+}
+body.cc-obs .nav-link {
+  font-family: var(--obs-sans) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: var(--obs-chalk-dim) !important;
+  padding: 21px 12px 19px !important;
+  border-radius: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  background: transparent !important;
+  transition: color .14s ease, border-color .14s ease !important;
+}
+body.cc-obs .nav-link:hover {
+  color: #ffffff !important;
+  background: transparent !important;
+}
+body.cc-obs .nav-link.active {
+  color: #ffffff !important;
+  border-bottom-color: var(--obs-brass) !important;
+}
+
+/* Grup kontrol kanan (Watermark toggle + ID/EN) */
+body.cc-obs .cc-header-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+body.cc-obs .cc-wm-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 29px;
+  padding: 0 10px;
+  border-radius: 2px;
+  border: 1px solid var(--obs-hair-strong);
+  background: var(--obs-card);
+  color: var(--obs-chalk);
+  font-family: var(--obs-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .14s ease, border-color .14s ease, color .14s ease;
+}
+body.cc-obs .cc-wm-toggle:hover {
+  background: #1d354b;
+  border-color: var(--obs-brass-soft);
+}
+body.cc-obs .cc-wm-toggle .wm-swatch {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--obs-brass-soft);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+  transition: background .14s ease, opacity .14s ease;
+}
+body.cc-obs.cc-wm-off .cc-wm-toggle {
+  background: transparent;
+  color: var(--obs-slate);
+  border-color: var(--obs-hair);
+}
+body.cc-obs.cc-wm-off .cc-wm-toggle .wm-swatch {
+  background: transparent;
+  border-color: var(--obs-slate);
+  opacity: 0.6;
+}
+
+body.cc-obs .lang-switch {
+  background: var(--obs-navy-deep) !important;
+  border: 1px solid var(--obs-hair) !important;
+  border-radius: 2px !important;
+  padding: 2px !important;
+}
+body.cc-obs .lang-btn {
+  font-family: var(--obs-mono) !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  color: var(--obs-slate) !important;
+  border-radius: 1px !important;
+  padding: 4px 8px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+body.cc-obs .lang-btn.active {
+  background: var(--obs-chalk) !important;
+  color: var(--obs-navy) !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- Main container ---------- */
+body.cc-obs main.wrap {
+  max-width: 1240px !important;
+  padding: 0 clamp(16px, 3vw, 32px) 64px !important;
+  margin: 0 auto !important;
+}
+
+/* ---------- HERO SATU LAYAR PENUH (Observatorium Maritim) ---------- */
+body.cc-obs section.intro {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  width: 100vw !important;
+  margin-left: calc(50% - 50vw) !important;
+  margin-right: calc(50% - 50vw) !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  min-height: clamp(580px, calc(100svh - 64px), 840px) !important;
+  padding: clamp(44px, 7vh, 84px) clamp(20px, 4vw, 48px) clamp(22px, 3vh, 30px) !important;
+  background:
+    radial-gradient(ellipse 90% 80% at 72% 42%, rgba(28, 54, 77, 0.48) 0%, rgba(18, 35, 50, 0) 68%),
+    linear-gradient(180deg, #122332 0%, #10202e 100%) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(182, 138, 62, 0.55) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  gap: 0 !important;
+}
+
+/* Sembunyikan contour lama bawaan index.html */
+body.cc-obs section.intro > svg.cc-hero-contours {
+  display: none !important;
+}
+
+/* Layer watermark meteorologi (canvas wind + SVG kartografis) */
+.cc-wm-canvas,
+.cc-wm-svg-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity .35s ease;
+}
+
+.cc-wm-svg-wrap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+body.cc-obs.cc-wm-off .cc-wm-canvas,
+body.cc-obs.cc-wm-off .cc-wm-svg-wrap {
+  opacity: 0;
+}
+
+/* Inner grid hero */
+.cc-hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(28px, 5vh, 52px);
+}
+
+.cc-hero-lead {
+  max-width: 1060px;
+  padding-top: clamp(6px, 2.5vh, 28px);
+}
+
+.cc-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--obs-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--obs-slate);
+  margin-bottom: clamp(16px, 2.4vh, 26px);
+}
+.cc-hero-eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--obs-brass);
+  flex-shrink: 0;
+}
+
+body.cc-obs section.intro h1 {
+  font-family: var(--obs-sans) !important;
+  font-size: clamp(2.15rem, 5.1vw, 4.35rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.07 !important;
+  letter-spacing: -0.028em !important;
+  color: var(--obs-chalk) !important;
+  max-width: 20ch !important;
+  margin: 0 !important;
+  text-wrap: balance;
+}
+
+body.cc-obs section.intro h1::after {
+  content: "";
+  display: block;
+  width: 78px;
+  height: 2px;
+  background: var(--obs-brass);
+  margin-top: clamp(18px, 2.8vh, 28px);
+}
+
+/* Dek bawah: Deskripsi + CTA kiri | Spesifikasi Sistem 2x2 kanan */
+.cc-hero-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 460px);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: end;
+  width: 100%;
+}
+
+.cc-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+body.cc-obs section.intro p {
+  font-family: var(--obs-sans) !important;
+  font-size: clamp(14.5px, 1.15vw, 16px) !important;
+  font-weight: 400 !important;
+  line-height: 1.66 !important;
+  color: var(--obs-chalk-dim) !important;
+  max-width: 56ch !important;
+  margin: 0 !important;
+}
+
+body.cc-obs section.intro .actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin: 0 !important;
+}
+
+body.cc-obs section.intro .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 44px !important;
+  padding: 0 20px !important;
+  border-radius: 2px !important;
+  font-family: var(--obs-sans) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  transition: background .14s ease, border-color .14s ease, color .14s ease, transform .14s ease !important;
+}
+
+body.cc-obs section.intro .btn-primary {
+  background: var(--obs-chalk) !important;
+  color: var(--obs-navy) !important;
+  border: 1px solid var(--obs-chalk) !important;
+}
+body.cc-obs section.intro .btn-primary:hover {
+  background: #e2e5df !important;
+  border-color: #e2e5df !important;
+  transform: translateY(-1px);
+}
+
+body.cc-obs section.intro .btn-outline {
+  background: rgba(18, 35, 50, 0.55) !important;
+  color: var(--obs-chalk) !important;
+  border: 1px solid rgba(243, 244, 241, 0.36) !important;
+}
+body.cc-obs section.intro .btn-outline:hover {
+  background: var(--obs-card) !important;
+  border-color: var(--obs-brass-soft) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+/* Ikon turbin angin 3 bilah airfoil pada tombol CTA Estimasi Energi Angin */
+body.cc-obs section.intro .btn-outline::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  background-color: var(--obs-brass-soft);
+  -webkit-mask-image: var(--cc-turbine-mask);
+  mask-image: var(--cc-turbine-mask);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* Kartu SPESIFIKASI SISTEM 2x2 */
+body.cc-obs section.intro aside.spec-box {
+  background: rgba(23, 43, 61, 0.90) !important;
+  border: 1px solid var(--obs-hair) !important;
+  border-top: 2px solid var(--obs-brass) !important;
+  border-radius: 2px !important;
+  padding: 16px 18px 14px !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  transform: none !important;
+}
+body.cc-obs section.intro aside.spec-box:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: var(--obs-hair-strong) !important;
+  border-top-color: var(--obs-brass) !important;
+}
+
+body.cc-obs section.intro .spec-title {
+  font-family: var(--obs-mono) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: var(--obs-brass-soft) !important;
+  margin: 0 0 12px !important;
+  padding-bottom: 8px !important;
+  border-bottom: 1px solid var(--obs-hair) !important;
+}
+
+body.cc-obs section.intro .spec-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.cc-obs section.intro .cc-spec-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px 10px 0;
+  min-width: 0;
+}
+body.cc-obs section.intro .cc-spec-cell:nth-child(2n) {
+  padding-left: 14px;
+  padding-right: 0;
+  border-left: 1px solid rgba(243, 244, 241, 0.10);
+}
+body.cc-obs section.intro .cc-spec-cell:nth-child(n+3) {
+  padding-top: 11px;
+  padding-bottom: 2px;
+  border-top: 1px solid rgba(243, 244, 241, 0.10);
+}
+
+body.cc-obs section.intro .spec-list dt {
+  font-family: var(--obs-sans) !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  color: var(--obs-slate) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  line-height: 1.25 !important;
+}
+body.cc-obs section.intro .spec-list dd {
+  font-family: var(--obs-mono) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--obs-chalk) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  line-height: 1.3 !important;
+  text-align: left !important;
+}
+
+/* Strip koordinat kartografis tipis di dasar hero */
+.cc-hero-foot {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px;
+  margin: clamp(18px, 3vh, 28px) auto 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(243, 244, 241, 0.10);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  font-family: var(--obs-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(151, 168, 184, 0.78);
+}
+
+/* ---------- Papan Peringatan Dini (#alerts-board) ---------- */
+body.cc-obs .panel#alerts-board {
+  margin-top: 38px !important;
+  background: var(--obs-white) !important;
+  border: 1px solid var(--obs-rule) !important;
+  border-top: 2px solid var(--obs-navy) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+body.cc-obs .panel-head {
+  padding: 20px 24px 16px !important;
+  border-bottom: 1px solid var(--obs-rule-soft) !important;
+  background: var(--obs-white) !important;
+}
+body.cc-obs .panel-head h2 {
+  font-family: var(--obs-sans) !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--obs-ink) !important;
+}
+body.cc-obs .panel-sub {
+  font-family: var(--obs-mono) !important;
+  font-size: 11.5px !important;
+  color: var(--obs-muted) !important;
+  margin-top: 4px !important;
+}
+body.cc-obs .stat-strip {
+  font-family: var(--obs-mono) !important;
+  font-variant-numeric: tabular-nums;
+  gap: 14px !important;
+}
+
+body.cc-obs .tab-btn {
+  font-family: var(--obs-sans) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: var(--obs-ink-2) !important;
+  border-radius: 2px !important;
+  border-color: var(--obs-rule) !important;
+  background: var(--obs-white) !important;
+}
+body.cc-obs .tab-btn:hover {
+  background: var(--obs-paper) !important;
+  color: var(--obs-ink) !important;
+}
+body.cc-obs .tab-btn.active {
+  background: var(--obs-navy) !important;
+  border-color: var(--obs-navy) !important;
+  color: var(--obs-chalk) !important;
+  box-shadow: inset 0 -2px 0 var(--obs-brass) !important;
+}
+
+body.cc-obs .ctrl-select,
+body.cc-obs .ctrl-input {
+  font-family: var(--obs-sans) !important;
+  font-size: 12.5px !important;
+  border-radius: 2px !important;
+  border: 1px solid var(--obs-rule) !important;
+  background-color: var(--obs-white) !important;
+  color: var(--obs-ink) !important;
+}
+body.cc-obs .ctrl-select:focus,
+body.cc-obs .ctrl-input:focus {
+  outline: none !important;
+  border-color: var(--obs-navy) !important;
+}
+
+body.cc-obs .data-table th {
+  font-family: var(--obs-mono) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--obs-muted) !important;
+  background: var(--obs-paper) !important;
+  border-bottom: 1px solid var(--obs-rule) !important;
+}
+body.cc-obs .data-table td {
+  font-family: var(--obs-sans) !important;
+  font-size: 13px !important;
+  color: var(--obs-ink) !important;
+  border-bottom: 1px solid var(--obs-rule-soft) !important;
+  vertical-align: top;
+}
+body.cc-obs .data-table tbody tr:hover {
+  background: #fafaf7 !important;
+}
+
+body.cc-obs .btn-more {
+  font-family: var(--obs-sans) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  border-radius: 2px !important;
+  border: 1px solid var(--obs-navy) !important;
+  color: var(--obs-navy) !important;
+  background: transparent !important;
+}
+body.cc-obs .btn-more:hover {
+  background: var(--obs-navy) !important;
+  color: var(--obs-chalk) !important;
+}
+
+body.cc-obs .panel-note {
+  font-family: var(--obs-sans) !important;
+  color: var(--obs-muted) !important;
+  background: var(--obs-paper) !important;
+  border-top: 1px solid var(--obs-rule-soft) !important;
+}
+
+/* ---------- Bagian Cakupan Fitur & Tabel Parameter ---------- */
+body.cc-obs h2.section-head {
+  font-family: var(--obs-sans) !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--obs-ink) !important;
+  margin-top: 44px !important;
+  margin-bottom: 16px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid var(--obs-rule) !important;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+body.cc-obs h2.section-head::before {
+  content: "";
+  width: 14px;
+  height: 2px;
+  background: var(--obs-brass);
+  flex-shrink: 0;
+}
+
+body.cc-obs section.cols-3 {
+  gap: 18px !important;
+}
+body.cc-obs section.cols-3 .col-item {
+  background: var(--obs-white) !important;
+  border: 1px solid var(--obs-rule) !important;
+  border-top: 2px solid var(--obs-navy) !important;
+  border-radius: 2px !important;
+  padding: 20px 22px !important;
+  box-shadow: none !important;
+}
+body.cc-obs section.cols-3 .col-item:nth-child(3) {
+  border-top-color: var(--obs-brass) !important;
+}
+body.cc-obs section.cols-3 .col-item h3 {
+  font-family: var(--obs-sans) !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  color: var(--obs-ink) !important;
+  margin: 0 0 8px !important;
+}
+body.cc-obs section.cols-3 .col-item p {
+  font-family: var(--obs-sans) !important;
+  font-size: 13px !important;
+  line-height: 1.62 !important;
+  color: var(--obs-ink-2) !important;
+  margin: 0 !important;
+}
+
+body.cc-obs table.param-table {
+  background: var(--obs-white) !important;
+  border: 1px solid var(--obs-rule) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  border-collapse: collapse !important;
+}
+body.cc-obs table.param-table th {
+  font-family: var(--obs-mono) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  background: var(--obs-paper-alt) !important;
+  color: var(--obs-ink-2) !important;
+  border-bottom: 1px solid var(--obs-rule) !important;
+}
+body.cc-obs table.param-table td {
+  font-family: var(--obs-sans) !important;
+  font-size: 13px !important;
+  color: var(--obs-ink) !important;
+  border-bottom: 1px solid var(--obs-rule-soft) !important;
+}
+body.cc-obs table.param-table td .p-note {
+  font-family: var(--obs-mono) !important;
+  font-size: 10.5px !important;
+  color: var(--obs-muted) !important;
+}
+body.cc-obs table.param-table td.st-avail {
+  font-family: var(--obs-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: var(--obs-ok) !important;
+}
+body.cc-obs table.param-table td.st-na {
+  font-family: var(--obs-mono) !important;
+  color: #8b95a0 !important;
+}
+
+/* ---------- Footer full-bleed penutup ---------- */
+body.cc-obs footer {
+  background: var(--obs-navy) !important;
+  color: var(--obs-slate) !important;
+  border-top: 1px solid rgba(182, 138, 62, 0.45) !important;
+  font-family: var(--obs-sans) !important;
+  font-size: 12px !important;
+  padding: 22px clamp(16px, 3vw, 32px) !important;
+  margin-top: 0 !important;
+}
+body.cc-obs footer strong {
+  color: var(--obs-chalk) !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- Responsif Tablet & HP ---------- */
+@media (max-width: 960px) {
+  body.cc-obs .cc-hero-deck {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  body.cc-obs section.intro aside.spec-box {
+    max-width: 560px;
+  }
+}
+
+@media (max-width: 780px) {
+  body.cc-obs .masthead-inner {
+    flex-wrap: wrap;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    gap: 10px 12px;
+  }
+  body.cc-obs .nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    border-top: 1px solid rgba(243, 244, 241, 0.08);
+    padding-top: 4px;
+    overflow-x: auto;
+  }
+  body.cc-obs .nav-link {
+    padding: 8px 10px !important;
+    white-space: nowrap;
+  }
+  body.cc-obs .cc-header-ctrl {
+    margin-left: auto;
+  }
+  body.cc-obs section.intro {
+    min-height: auto !important;
+    padding: 40px 18px 22px !important;
+  }
+  body.cc-obs section.intro h1 {
+    font-size: clamp(1.85rem, 7.6vw, 2.5rem) !important;
+    max-width: 100% !important;
+  }
+  body.cc-obs .cc-wm-toggle span.wm-lbl-prefix {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  body.cc-obs section.intro .spec-list {
+    grid-template-columns: 1fr !important;
+  }
+  body.cc-obs section.intro .cc-spec-cell:nth-child(2n) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  body.cc-obs section.intro .cc-spec-cell + .cc-spec-cell {
+    border-top: 1px solid rgba(243, 244, 241, 0.10);
+    padding-top: 9px;
+  }
+  body.cc-obs section.intro .btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-wm-canvas,
+  .cc-wm-svg-wrap,
+  body.cc-obs section.intro .btn {
+    transition: none !important;
+  }
+}

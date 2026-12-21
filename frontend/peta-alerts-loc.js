@@ -150,57 +150,154 @@
     return 1;
   }
 
-  function findParamRect() {
+  function isVis(el) {
+    if (!el || el.nodeType !== 1) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  function isOwnUi(el) {
+    return !!(el && el.closest && el.closest("#cc-alerts-wrap, #cc-alerts-popover, #cc-loc-btn, #cc-loc-popover, .leaflet-popup, .leaflet-tooltip"));
+  }
+
+  function labelCount(txt) {
+    let n = 0;
+    if (/last\s*update/i.test(txt)) n++;
+    if (/gitaction/i.test(txt)) n++;
+    if (/parameter\s*:/i.test(txt)) n++;
+    return n;
+  }
+
+  function findStatusBarRect() {
+    const hits = [];
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = tw.nextNode())) {
+      const val = (node.nodeValue || "").replace(/\s+/g, " ").trim();
+      if (!val || val.length > 80) continue;
+      const p0 = node.parentElement;
+      if (!p0 || isOwnUi(p0) || !isVis(p0)) continue;
+
+      const grandTxt = (p0.parentElement && p0.parentElement.textContent) ? p0.parentElement.textContent : "";
+      const isHit = /(last\s*update|gitaction|parameter\s*:)/i.test(val) ||
+        (/^parameter$/i.test(val) && /parameter\s*:/i.test(grandTxt));
+      if (!isHit) continue;
+
+      const isParam = /parameter/i.test(val);
+      let best = p0;
+      let cur = p0;
+      for (let i = 0; i < 4 && cur && cur !== document.body; i++) {
+        if (isOwnUi(cur)) break;
+        const r = cur.getBoundingClientRect();
+        const t = (cur.textContent || "").replace(/\s+/g, " ").trim();
+        if (r.height > 46 || r.width > 420) break;
+        if (isParam && labelCount(t) >= 2) break;
+        if (labelCount(t) >= 3) break;
+        if (r.width >= 40 && r.height >= 16) best = cur;
+        cur = cur.parentElement;
+      }
+
+      const br = best.getBoundingClientRect();
+      if (br.top >= 36 && br.top <= 125 && br.left < window.innerWidth * 0.75 && br.width > 0 && br.height > 0) {
+        hits.push({
+          left: br.left,
+          right: br.right,
+          top: br.top,
+          bottom: br.bottom,
+          cy: (br.top + br.bottom) / 2,
+          isParam
+        });
+      }
+    }
+    if (!hits.length) return null;
+    const ref = hits.find((h) => h.isParam) || hits[0];
+    const row = hits.filter((h) => Math.abs(h.cy - ref.cy) < 18);
+    const left = Math.min(...row.map((h) => h.left));
+    const right = Math.max(...row.map((h) => h.right));
+    const top = Math.min(...row.map((h) => h.top));
+    const bottom = Math.max(...row.map((h) => h.bottom));
+    return { left, right, top, bottom, height: bottom - top, centerY: (top + bottom) / 2 };
+  }
+
+  function findLeftPanelRect() {
     let best = null;
-    const els = document.querySelectorAll("div, span, button, p");
-    for (const el of els) {
-      if (el.closest("#cc-alerts-wrap, #cc-alerts-popover, #cc-loc-popover")) continue;
-      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (!/^Parameter\s*:/i.test(txt) || txt.length > 56) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width < 60 || r.width > 340 || r.height < 14 || r.height > 46) continue;
-      if (r.top < 20 || r.top > 135 || r.left > window.innerWidth * 0.65) continue;
-      if (!best || r.width > best.width) best = r;
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = tw.nextNode())) {
+      const val = (node.nodeValue || "").replace(/\s+/g, " ").trim();
+      if (!val || val.length > 40 || !/\b(GFS|ECMWF)\b/i.test(val)) continue;
+      let cur = node.parentElement;
+      if (!cur || isOwnUi(cur) || !isVis(cur)) continue;
+      const r0 = cur.getBoundingClientRect();
+      if (r0.left > 320 || r0.top < 70 || r0.top > 250) continue;
+      for (let i = 0; i < 7 && cur && cur !== document.body; i++) {
+        if (isOwnUi(cur)) break;
+        const cr = cur.getBoundingClientRect();
+        if (cr.left < 40 && cr.width >= 130 && cr.width <= 360 && cr.height >= 120 && cr.height <= window.innerHeight) {
+          if (!best || cr.height > best.height) best = cr;
+        }
+        cur = cur.parentElement;
+      }
     }
     return best;
   }
 
-  function findLeftPanelRect() {
-    const els = document.querySelectorAll("button, div, span, aside, section");
-    for (const el of els) {
-      if (el.closest("#cc-alerts-wrap, #cc-alerts-popover, #cc-loc-popover")) continue;
-      const t = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (/^GFS(\s*28\s*km)?$/i.test(t) || /^ECMWF(\s*25\s*km)?$/i.test(t)) {
-        let cur = el;
-        for (let i = 0; i < 6 && cur; i++) {
-          const cr = cur.getBoundingClientRect();
-          if (cr.left < 50 && cr.width >= 150 && cr.width <= 360 && cr.height >= 120) {
-            return cr;
-          }
-          cur = cur.parentElement;
+  function findZoomFsAnchor() {
+    const btns = Array.from(document.querySelectorAll("button, [role='button']"));
+    const matched = [];
+    const allTopRight = [];
+
+    for (const el of btns) {
+      if (isOwnUi(el) || !isVis(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top < 36 || r.top > 130 || r.left < window.innerWidth * 0.35) continue;
+      if (r.width < 18 || r.width > 56 || r.height < 18 || r.height > 56) continue;
+
+      const meta = [
+        el.id || "",
+        typeof el.className === "string" ? el.className : "",
+        el.getAttribute("title") || "",
+        el.getAttribute("aria-label") || ""
+      ].join(" ");
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      const lowerAll = (meta + " " + txt).toLowerCase();
+      if (/(\bclose\b|\btutup\b|×|✕|✖)/i.test(lowerAll)) continue;
+
+      allTopRight.push({ el, r });
+      const isZoomOrFs =
+        /(zoom|fs-btn|full-?screen|layar\s*penuh|perbesar|perkecil|leaflet-control-zoom)/i.test(meta) ||
+        /^(\+|-|−|add|remove|fullscreen|fullscreen_exit|open_in_full|close_fullscreen)$/i.test(txt);
+      if (isZoomOrFs) matched.push({ el, r });
+    }
+
+    if (!matched.length) return null;
+    const refY = (matched[0].r.top + matched[0].r.bottom) / 2;
+    const cluster = matched.filter((m) => Math.abs(((m.r.top + m.r.bottom) / 2) - refY) < 22);
+
+    // Sertakan tombol ikon persegi tepat di kiri cluster (mis. fullscreen tanpa label)
+    let grew = true;
+    while (grew) {
+      grew = false;
+      const minL = Math.min(...cluster.map((c) => c.r.left));
+      for (const cand of allTopRight) {
+        if (cluster.some((c) => c.el === cand.el)) continue;
+        const cy = (cand.r.top + cand.r.bottom) / 2;
+        if (Math.abs(cy - refY) >= 14) continue;
+        const gap = minL - cand.r.right;
+        if (gap >= -2 && gap <= 18) {
+          cluster.push(cand);
+          grew = true;
         }
       }
     }
-    return null;
-  }
 
-  function findZoomFsAnchor() {
-    const fsBtn = document.getElementById("fs-btn");
-    const zoomIn = document.getElementById("zoom-in");
-    const ref = fsBtn || zoomIn;
-    if (!ref) return null;
-    const fr = fsBtn ? fsBtn.getBoundingClientRect() : null;
-    const zr = zoomIn ? zoomIn.getBoundingClientRect() : null;
-    const parent = ref.parentElement;
-    if (parent) {
-      const pr = parent.getBoundingClientRect();
-      if (pr.width >= 30 && pr.width <= 260 && pr.height >= 24 && pr.height <= 64) {
-        const left = fr && fr.width > 0 ? Math.min(pr.left, fr.left) : pr.left;
-        return { left, right: pr.right, top: pr.top, bottom: pr.bottom, height: pr.height };
-      }
-    }
-    const r = fr && fr.width > 0 ? fr : zr;
-    return r && r.width > 0 ? r : null;
+    const left = Math.min(...cluster.map((c) => c.r.left));
+    const right = Math.max(...cluster.map((c) => c.r.right));
+    const top = Math.min(...cluster.map((c) => c.r.top));
+    const bottom = Math.max(...cluster.map((c) => c.r.bottom));
+    return { left, right, top, bottom, height: bottom - top, width: right - left };
   }
 
   function positionPopover(pop, anchor, alignRight) {
@@ -352,12 +449,13 @@
     // ---------------------------------------------------------
     // 3. Penempatan dinamis anti-tumpuk
     // ---------------------------------------------------------
+    const placeBootAt = Date.now();
     function placeControls() {
-      // A. Posisi tombol Lokasi tepat di sebelah kiri [ ] / + / -
+      // A. Posisi tombol Lokasi tepat di kiri cluster [ ] / + / -
       const zr = findZoomFsAnchor();
-      let locLeft = window.innerWidth - 52;
+      let locLeft = window.innerWidth - 136;
       if (zr && zr.width > 0) {
-        const size = Math.max(30, Math.min(38, Math.round(zr.height)));
+        const size = Math.max(28, Math.min(36, Math.round(zr.height)));
         locBtn.style.width = `${size}px`;
         locBtn.style.height = `${size}px`;
         const top = Math.round(zr.top + (zr.height - size) / 2);
@@ -365,39 +463,42 @@
         locBtn.style.top = `${top}px`;
         locBtn.style.left = `${locLeft}px`;
         locBtn.style.right = "auto";
-      } else {
-        locBtn.style.top = "60px";
+        locBtn.style.visibility = "visible";
+      } else if (Date.now() - placeBootAt > 2000) {
+        locBtn.style.top = "58px";
         locBtn.style.left = "auto";
-        locBtn.style.right = "14px";
-        locLeft = window.innerWidth - 56;
+        locBtn.style.right = "136px";
+        locBtn.style.visibility = "visible";
+        locLeft = window.innerWidth - 172;
       }
 
-      // B. Posisi pill Peringatan di sebelah kanan "Parameter : ..." (tak pernah menimpa GFS/ECMWF)
-      const pr = findParamRect();
+      // B. Posisi pill Peringatan di sebelah kanan baris status (Last update / GITACTION / Parameter)
+      const sr = findStatusBarRect();
       const lp = findLeftPanelRect();
       const wr = alWrap.getBoundingClientRect();
-      const ww = wr.width || 180;
+      const ww = wr.width || 184;
       const wh = wr.height || 28;
       const rightLimit = locLeft - 10;
 
-      if (pr) {
-        let left = Math.round(pr.right + 10);
-        let top = Math.round(pr.top + (pr.height - wh) / 2);
+      if (sr) {
+        let left = Math.round(sr.right + 10);
+        let top = Math.round(sr.centerY - wh / 2);
         if (left + ww > rightLimit) {
-          top = Math.round(pr.bottom + 8);
+          top = Math.round(sr.bottom + 8);
           left = lp ? Math.round(lp.right + 10) : 16;
         }
         left = Math.max(12, Math.min(left, window.innerWidth - ww - 12));
-        // Cegah tumpang tindih dengan kotak GFS/ECMWF
-        if (lp && top + wh > lp.top && top < lp.bottom && left < lp.right + 6) {
+        if (lp && top + wh > lp.top && top < lp.bottom && left < lp.right + 8) {
           left = Math.round(lp.right + 10);
         }
         alWrap.style.top = `${Math.max(10, top)}px`;
         alWrap.style.left = `${left}px`;
-      } else {
-        const left = lp ? Math.round(lp.right + 10) : 16;
+        alWrap.style.visibility = "visible";
+      } else if (Date.now() - placeBootAt > 2000) {
+        const safeLeft = Math.max(lp ? Math.round(lp.right + 12) : 230, Math.min(480, window.innerWidth - ww - 16));
         alWrap.style.top = "58px";
-        alWrap.style.left = `${Math.max(12, Math.min(left, window.innerWidth - ww - 12))}px`;
+        alWrap.style.left = `${Math.max(12, Math.min(safeLeft, rightLimit - ww))}px`;
+        alWrap.style.visibility = "visible";
       }
 
       if (!alPop.hidden) positionPopover(alPop, alWrap, false);
@@ -412,6 +513,7 @@
 
     placeControls();
     [150, 500, 1200, 2500].forEach((ms) => setTimeout(placeControls, ms));
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(placeControls).catch(() => {}); }
     window.addEventListener("resize", schedulePlace);
     document.addEventListener("click", () => {
       setTimeout(placeControls, 70);

@@ -811,6 +811,8 @@ const map = L.map("map", {
   wheelPxPerZoomLevel: 120,// scroll-zoom lebih landai → terasa lebih mulus
   wheelDebounceTime: 30,
 });
+  /* CC_PETA_HOOK_MAP */ try { window.__ccPeta = Object.assign(window.__ccPeta || {}, { map }); } catch (_) {}
+
 
 /* Peta yang disematkan tidak boleh digeser atau di-zoom. Tudung tautan di
    landing sudah menadah klik, tapi ini lapis kedua yang penting: tanpa dia,
@@ -3194,6 +3196,7 @@ function highlightKabupaten(lat, lon, name) {
   return false;
 }
 
+/* CC_PETA_HOOK_PICK */ try { window.__ccPeta = Object.assign(window.__ccPeta || {}, { pickPlace }); } catch (_) {}
 function pickPlace(lat, lon, name) {
   const zoomed = highlightKabupaten(lat, lon, name);
   if (!zoomed) {

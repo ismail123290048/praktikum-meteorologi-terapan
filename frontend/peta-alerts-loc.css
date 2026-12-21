@@ -1,105 +1,162 @@
-/* Cakrawala Cuaca — Titik Peringatan Bencana & Lokasi Saya (peta.html) */
+/* Cakrawala Cuaca — Titik Peringatan Merah Darah & Lokasi Saya (peta.html) */
 
-/* --- Pill Peringatan di baris status kiri atas --- */
-.cc-al-pill {
+/* --- Pill Peringatan (Split: Toggle ON/OFF + Tombol Daftar) --- */
+.cc-al-wrap {
+  position: fixed;
+  top: 58px;
+  left: 396px;
+  z-index: 860;
+  display: inline-flex;
+  align-items: stretch;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 38, 38, 0.55);
+  background: rgba(13, 25, 39, 0.92);
+  color: #f1f5f9;
+  font-family: Inter, system-ui, sans-serif;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.36);
+  overflow: hidden;
+  pointer-events: auto;
+  transition: border-color 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+}
+.cc-al-wrap.is-off {
+  border-color: rgba(148, 163, 184, 0.30);
+  background: rgba(13, 25, 39, 0.84);
+}
+.cc-al-wrap:hover {
+  border-color: rgba(239, 68, 68, 0.82);
+}
+.cc-al-wrap.is-off:hover {
+  border-color: rgba(148, 163, 184, 0.52);
+}
+
+.cc-al-toggle-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 28px;
-  padding: 0 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  background: rgba(13, 25, 39, 0.88);
-  color: #e2e8f0;
-  font-family: Inter, system-ui, sans-serif;
+  gap: 6px;
+  height: 100%;
+  padding: 0 9px 0 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1;
-  cursor: pointer;
   white-space: nowrap;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.32);
-  transition: border-color 0.15s ease, background 0.15s ease;
-  pointer-events: auto;
+  cursor: pointer;
 }
-.cc-al-pill:hover {
-  border-color: rgba(248, 113, 113, 0.65);
-  background: rgba(20, 36, 56, 0.94);
+.cc-al-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
 }
-.cc-al-pill.is-fallback {
-  position: fixed;
-  top: 98px;
-  left: 16px;
-  z-index: 820;
-}
+
 .cc-al-pill-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #64748b;
+  background: #b91c1c;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28);
   flex-shrink: 0;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
 }
-.cc-al-pill.has-awas .cc-al-pill-dot {
-  background: #ef4444;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28);
+.cc-al-wrap.is-off .cc-al-pill-dot {
+  background: #64748b;
+  box-shadow: none;
 }
-.cc-al-pill.has-siaga .cc-al-pill-dot {
-  background: #f97316;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.26);
-}
-.cc-al-pill.has-waspada .cc-al-pill-dot {
-  background: #f59e0b;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.24);
-}
-.cc-al-pill.is-layer-off {
-  opacity: 0.62;
-}
+
 .cc-al-pill-count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 18px;
-  height: 18px;
+  height: 17px;
   padding: 0 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.10);
-  color: #f8fafc;
+  background: rgba(185, 28, 28, 0.34);
+  color: #fecaca;
   font-size: 10.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.cc-al-pill.has-awas .cc-al-pill-count {
-  background: rgba(239, 68, 68, 0.28);
-  color: #fecaca;
-}
-.cc-al-pill.has-siaga .cc-al-pill-count {
-  background: rgba(249, 115, 22, 0.28);
-  color: #fed7aa;
-}
-.cc-al-pill.has-waspada .cc-al-pill-count {
-  background: rgba(245, 158, 11, 0.28);
-  color: #fef08a;
+.cc-al-wrap.is-off .cc-al-pill-count {
+  background: rgba(148, 163, 184, 0.16);
+  color: #94a3b8;
 }
 
-/* --- Tombol GPS / Lokasi Saya di kanan atas --- */
-.cc-loc-btn {
+/* Sakelar mini ON/OFF di dalam pill */
+.cc-al-switch {
+  position: relative;
+  width: 26px;
+  height: 14px;
+  border-radius: 999px;
+  background: #b91c1c;
+  border: 1px solid rgba(252, 165, 165, 0.45);
+  flex-shrink: 0;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.cc-al-knob {
+  position: absolute;
+  top: 1px;
+  left: 13px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fef2f2;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  transition: left 0.18s ease, background 0.18s ease;
+}
+.cc-al-wrap.is-off .cc-al-switch {
+  background: rgba(51, 65, 85, 0.9);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+.cc-al-wrap.is-off .cc-al-knob {
+  left: 1px;
+  background: #cbd5e1;
+}
+
+/* Tombol panah buka daftar peringatan */
+.cc-al-list-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-width: 34px;
+  width: 24px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid rgba(148, 163, 184, 0.22);
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+.cc-al-list-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #f8fafc;
+}
+.cc-al-list-btn .material-symbols-outlined {
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* --- Tombol GPS / Lokasi Saya (ikon persegi rapi, tak menumpuk) --- */
+.cc-loc-btn {
+  position: fixed;
+  top: 56px;
+  right: 120px;
+  z-index: 860;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
   height: 34px;
-  padding: 0 9px;
+  padding: 0;
   border-radius: 8px;
   border: 1px solid rgba(148, 163, 184, 0.28);
-  background: rgba(13, 25, 39, 0.88);
+  background: rgba(13, 25, 39, 0.90);
   color: #e2e8f0;
-  font-family: Inter, system-ui, sans-serif;
-  font-size: 11.5px;
-  font-weight: 600;
   cursor: pointer;
   backdrop-filter: blur(8px);
-  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.30);
+  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.34);
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   pointer-events: auto;
 }
@@ -110,20 +167,15 @@
 }
 .cc-loc-btn.is-active {
   border-color: #38bdf8;
+  background: rgba(12, 74, 110, 0.55);
   color: #7dd3fc;
-}
-.cc-loc-btn.is-fallback {
-  position: fixed;
-  top: 64px;
-  right: 14px;
-  z-index: 820;
 }
 .cc-loc-btn .material-symbols-outlined {
   font-size: 18px;
   line-height: 1;
 }
 
-/* --- Popover Panel (Alerts & Lokasi) --- */
+/* --- Popover Panel (Daftar Alerts & Lokasi) --- */
 .cc-al-popover {
   position: fixed;
   z-index: 1200;
@@ -131,12 +183,12 @@
   max-height: min(440px, calc(100vh - 140px));
   display: flex;
   flex-direction: column;
-  background: rgba(11, 21, 34, 0.96);
+  background: rgba(11, 21, 34, 0.97);
   border: 1px solid rgba(148, 163, 184, 0.26);
   border-radius: 10px;
   color: #e2e8f0;
   font-family: Inter, system-ui, sans-serif;
-  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.56);
+  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.58);
   backdrop-filter: blur(12px);
   overflow: hidden;
 }
@@ -234,9 +286,9 @@
   cursor: pointer;
 }
 .cc-al-chip.is-active {
-  background: #e2e8f0;
-  border-color: #e2e8f0;
-  color: #0f172a;
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
   font-weight: 700;
 }
 
@@ -259,8 +311,8 @@
   transition: border-color 0.14s ease, background 0.14s ease;
 }
 .cc-al-item:hover {
-  border-color: rgba(148, 163, 184, 0.42);
-  background: rgba(29, 47, 70, 0.92);
+  border-color: rgba(220, 38, 38, 0.55);
+  background: rgba(45, 22, 30, 0.78);
 }
 .cc-al-item-top {
   display: flex;
@@ -281,9 +333,9 @@
   letter-spacing: 0.04em;
   flex-shrink: 0;
 }
-.cc-al-badge.awas { background: rgba(239, 68, 68, 0.24); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.55); }
-.cc-al-badge.siaga { background: rgba(249, 115, 22, 0.22); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.50); }
-.cc-al-badge.waspada { background: rgba(245, 158, 11, 0.20); color: #fde047; border: 1px solid rgba(245, 158, 11, 0.45); }
+.cc-al-badge.awas { background: rgba(220, 38, 38, 0.34); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.75); }
+.cc-al-badge.siaga { background: rgba(185, 28, 28, 0.30); color: #fecaca; border: 1px solid rgba(220, 38, 38, 0.60); }
+.cc-al-badge.waspada { background: rgba(153, 27, 27, 0.28); color: #fca5a5; border: 1px solid rgba(185, 28, 28, 0.52); }
 .cc-al-item-meta {
   font-size: 10.5px;
   color: #94a3b8;
@@ -318,7 +370,6 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.14s ease;
 }
 .cc-loc-primary:hover { background: #0369a1; }
 .cc-loc-primary:disabled { opacity: 0.6; cursor: wait; }
@@ -357,9 +408,7 @@
   font-variant-numeric: tabular-nums;
   outline: none;
 }
-.cc-loc-input:focus {
-  border-color: #38bdf8;
-}
+.cc-loc-input:focus { border-color: #38bdf8; }
 .cc-loc-go {
   height: 34px;
   padding: 0 12px;
@@ -371,9 +420,7 @@
   font-weight: 600;
   cursor: pointer;
 }
-.cc-loc-go:hover {
-  background: rgba(14, 116, 144, 0.58);
-}
+.cc-loc-go:hover { background: rgba(14, 116, 144, 0.58); }
 .cc-loc-hint {
   font-size: 10.5px;
   color: #94a3b8;
@@ -413,7 +460,7 @@
   color: #f8fafc;
 }
 
-/* --- Marker Berdenyut Titik Peringatan Bencana --- */
+/* --- Marker Berdenyut Merah Darah (Potensi Bencana) --- */
 .cc-alert-marker {
   background: transparent !important;
   border: 0 !important;
@@ -435,23 +482,44 @@
 }
 .cc-alert-dot {
   position: relative;
+  border-radius: 50%;
+  box-shadow: 0 1px 7px rgba(0, 0, 0, 0.72), 0 0 8px rgba(185, 28, 28, 0.55);
+}
+.cc-lv-awas .cc-alert-dot {
+  width: 13px;
+  height: 13px;
+  background: #dc2626;
+  border: 2px solid #fee2e2;
+}
+.cc-lv-awas .cc-alert-ring {
+  background: rgba(220, 38, 38, 0.65);
+  animation-duration: 1.3s;
+}
+.cc-lv-siaga .cc-alert-dot {
   width: 11px;
   height: 11px;
-  border-radius: 50%;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  background: #b91c1c;
+  border: 1.8px solid #fecaca;
 }
-.cc-lv-awas .cc-alert-dot { background: #ef4444; width: 12px; height: 12px; }
-.cc-lv-awas .cc-alert-ring { background: rgba(239, 68, 68, 0.52); animation-duration: 1.35s; }
-.cc-lv-siaga .cc-alert-dot { background: #f97316; }
-.cc-lv-siaga .cc-alert-ring { background: rgba(249, 115, 22, 0.45); animation-duration: 1.8s; }
-.cc-lv-waspada .cc-alert-dot { background: #f59e0b; width: 10px; height: 10px; }
-.cc-lv-waspada .cc-alert-ring { background: rgba(245, 158, 11, 0.36); animation-duration: 2.3s; }
+.cc-lv-siaga .cc-alert-ring {
+  background: rgba(185, 28, 28, 0.58);
+  animation-duration: 1.8s;
+}
+.cc-lv-waspada .cc-alert-dot {
+  width: 9.5px;
+  height: 9.5px;
+  background: #991b1b;
+  border: 1.5px solid #fca5a5;
+}
+.cc-lv-waspada .cc-alert-ring {
+  background: rgba(153, 27, 27, 0.50);
+  animation-duration: 2.3s;
+}
 
 @keyframes ccAlertPulse {
-  0% { transform: scale(0.9); opacity: 0.9; }
-  75% { transform: scale(2.15); opacity: 0; }
-  100% { transform: scale(2.15); opacity: 0; }
+  0% { transform: scale(0.88); opacity: 0.92; }
+  75% { transform: scale(2.25); opacity: 0; }
+  100% { transform: scale(2.25); opacity: 0; }
 }
 
 /* --- Marker Lokasi Pengguna --- */
@@ -498,9 +566,7 @@
   border-radius: 9px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
 }
-.cc-dark-popup .leaflet-popup-tip {
-  background: rgba(11, 21, 34, 0.96);
-}
+.cc-dark-popup .leaflet-popup-tip { background: rgba(11, 21, 34, 0.96); }
 .cc-dark-popup .leaflet-popup-content {
   margin: 10px 12px;
   font-family: Inter, system-ui, sans-serif;
@@ -508,36 +574,19 @@
   line-height: 1.48;
   min-width: 195px;
 }
-.cc-pop-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: #f8fafc;
-  margin-bottom: 4px;
-}
-.cc-pop-row {
-  color: #cbd5e1;
-  font-size: 11px;
-  margin-top: 3px;
-}
-.cc-pop-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 6px 0;
-}
+.cc-pop-title { font-size: 13px; font-weight: 700; color: #f8fafc; margin-bottom: 4px; }
+.cc-pop-row { color: #cbd5e1; font-size: 11px; margin-top: 3px; }
+.cc-pop-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
 .cc-pop-tag {
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(51, 65, 85, 0.85);
-  color: #e2e8f0;
+  background: rgba(127, 29, 29, 0.45);
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  color: #fecaca;
   font-size: 10px;
   font-weight: 600;
 }
-.cc-pop-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 9px;
-}
+.cc-pop-actions { display: flex; gap: 6px; margin-top: 9px; }
 .cc-pop-btn {
   flex: 1;
   padding: 5px 8px;
@@ -556,17 +605,9 @@
   color: #cbd5e1;
 }
 
-/* Responsif layar kecil */
 @media (max-width: 720px) {
-  .cc-loc-btn .cc-loc-lbl {
-    display: none;
-  }
-  .cc-loc-btn {
-    padding: 0 7px;
-  }
-  .cc-al-pill-txt {
-    display: none;
-  }
+  .cc-al-pill-txt { display: none; }
+  .cc-al-toggle-btn { padding: 0 7px 0 8px; gap: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cc-alert-ring,

@@ -1,5 +1,5 @@
-/* Cakrawala Cuaca — Layer Titik Peringatan Bencana & Fitur Lokasi Saya
- * Terpasang non-destruktif di atas peta.html / app.js melalui window.__ccPeta.
+/* Cakrawala Cuaca — Toggle Peringatan Merah Darah & Lokasi Saya (peta.html)
+ * Posisi anti-tumpuk terhadap panel GFS/ECMWF, kontrol zoom/fullscreen, dan panel kanan.
  */
 (function () {
   "use strict";
@@ -150,6 +150,59 @@
     return 1;
   }
 
+  function findParamRect() {
+    let best = null;
+    const els = document.querySelectorAll("div, span, button, p");
+    for (const el of els) {
+      if (el.closest("#cc-alerts-wrap, #cc-alerts-popover, #cc-loc-popover")) continue;
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!/^Parameter\s*:/i.test(txt) || txt.length > 56) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 60 || r.width > 340 || r.height < 14 || r.height > 46) continue;
+      if (r.top < 20 || r.top > 135 || r.left > window.innerWidth * 0.65) continue;
+      if (!best || r.width > best.width) best = r;
+    }
+    return best;
+  }
+
+  function findLeftPanelRect() {
+    const els = document.querySelectorAll("button, div, span, aside, section");
+    for (const el of els) {
+      if (el.closest("#cc-alerts-wrap, #cc-alerts-popover, #cc-loc-popover")) continue;
+      const t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (/^GFS(\s*28\s*km)?$/i.test(t) || /^ECMWF(\s*25\s*km)?$/i.test(t)) {
+        let cur = el;
+        for (let i = 0; i < 6 && cur; i++) {
+          const cr = cur.getBoundingClientRect();
+          if (cr.left < 50 && cr.width >= 150 && cr.width <= 360 && cr.height >= 120) {
+            return cr;
+          }
+          cur = cur.parentElement;
+        }
+      }
+    }
+    return null;
+  }
+
+  function findZoomFsAnchor() {
+    const fsBtn = document.getElementById("fs-btn");
+    const zoomIn = document.getElementById("zoom-in");
+    const ref = fsBtn || zoomIn;
+    if (!ref) return null;
+    const fr = fsBtn ? fsBtn.getBoundingClientRect() : null;
+    const zr = zoomIn ? zoomIn.getBoundingClientRect() : null;
+    const parent = ref.parentElement;
+    if (parent) {
+      const pr = parent.getBoundingClientRect();
+      if (pr.width >= 30 && pr.width <= 260 && pr.height >= 24 && pr.height <= 64) {
+        const left = fr && fr.width > 0 ? Math.min(pr.left, fr.left) : pr.left;
+        return { left, right: pr.right, top: pr.top, bottom: pr.bottom, height: pr.height };
+      }
+    }
+    const r = fr && fr.width > 0 ? fr : zr;
+    return r && r.width > 0 ? r : null;
+  }
+
   function positionPopover(pop, anchor, alignRight) {
     if (!pop || !anchor) return;
     const r = anchor.getBoundingClientRect();
@@ -161,33 +214,10 @@
     pop.style.top = `${Math.round(Math.max(12, top))}px`;
   }
 
-  function findParameterBar() {
-    const candidates = Array.from(document.querySelectorAll("div, span, button"));
-    for (const el of candidates) {
-      if (el.children.length > 3) continue;
-      const txt = (el.textContent || "").trim();
-      if (/^Parameter\s*:/i.test(txt) && txt.length < 48) {
-        let cur = el;
-        for (let i = 0; i < 4 && cur; i++) {
-          const st = window.getComputedStyle(cur);
-          if (st.display.includes("flex") && st.flexDirection !== "column") {
-            const rect = cur.getBoundingClientRect();
-            if (rect.top < 150 && rect.left < 400 && rect.width > 120) {
-              return cur;
-            }
-          }
-          cur = cur.parentElement;
-        }
-      }
-    }
-    return null;
-  }
-
   function setup(map) {
     if (window.__ccAlertsLocInit) return;
     window.__ccAlertsLocInit = true;
 
-    // Pane khusus agar titik peringatan & lokasi selalu jelas di atas raster hujan/angin
     if (!map.getPane("ccAlertsPane")) {
       const p1 = map.createPane("ccAlertsPane");
       p1.style.zIndex = "640";
@@ -210,25 +240,25 @@
     let userLocation = null;
 
     // ---------------------------------------------------------
-    // 1. UI: Pill Peringatan (kiri atas) + Popover Daftar
+    // 1. UI: Pill Split Peringatan (Toggle ON/OFF + Tombol Daftar)
     // ---------------------------------------------------------
-    const alPill = document.createElement("button");
-    alPill.type = "button";
-    alPill.id = "cc-alerts-pill";
-    alPill.className = "cc-al-pill";
-    alPill.setAttribute("title", "Daftar & titik peringatan dini bencana");
-    alPill.innerHTML =
-      '<span class="cc-al-pill-dot" aria-hidden="true"></span>' +
-      '<span class="cc-al-pill-txt">Peringatan</span>' +
-      '<span class="cc-al-pill-count" id="cc-al-count">…</span>';
+    const alWrap = document.createElement("div");
+    alWrap.id = "cc-alerts-wrap";
+    alWrap.className = "cc-al-wrap";
+    alWrap.innerHTML =
+      '<button type="button" id="cc-al-toggle-btn" class="cc-al-toggle-btn" aria-pressed="true" title="Hidupkan / matikan titik peringatan bencana">' +
+        '<span class="cc-al-pill-dot" aria-hidden="true"></span>' +
+        '<span class="cc-al-pill-txt">Peringatan</span>' +
+        '<span class="cc-al-pill-count" id="cc-al-count">…</span>' +
+        '<span class="cc-al-switch" aria-hidden="true"><i class="cc-al-knob"></i></span>' +
+      '</button>' +
+      '<button type="button" id="cc-al-list-btn" class="cc-al-list-btn" aria-label="Buka daftar peringatan bencana" title="Daftar & filter peringatan">' +
+        '<span class="material-symbols-outlined">expand_more</span>' +
+      '</button>';
+    document.body.appendChild(alWrap);
 
-    const paramBar = findParameterBar();
-    if (paramBar) {
-      paramBar.appendChild(alPill);
-    } else {
-      alPill.classList.add("is-fallback");
-      document.body.appendChild(alPill);
-    }
+    const alToggleBtn = alWrap.querySelector("#cc-al-toggle-btn");
+    const alListBtn = alWrap.querySelector("#cc-al-list-btn");
 
     const alPop = document.createElement("div");
     alPop.id = "cc-alerts-popover";
@@ -246,11 +276,11 @@
       </div>
       <div class="cc-al-controls">
         <div class="cc-al-switch-row">
-          <label><input type="checkbox" id="cc-al-layer-chk" checked /> Tampilkan titik di peta</label>
+          <label><input type="checkbox" id="cc-al-layer-chk" /> Tampilkan titik di peta</label>
           <span class="cc-al-legend">
-            <span><i style="background:#ef4444"></i>Awas</span>
-            <span><i style="background:#f97316"></i>Siaga</span>
-            <span><i style="background:#f59e0b"></i>Waspada</span>
+            <span><i style="background:#dc2626"></i>Awas</span>
+            <span><i style="background:#b91c1c"></i>Siaga</span>
+            <span><i style="background:#991b1b"></i>Waspada</span>
           </span>
         </div>
         <div class="cc-al-filters" id="cc-al-filters">
@@ -271,7 +301,7 @@
     layerChk.checked = layerEnabled;
 
     // ---------------------------------------------------------
-    // 2. UI: Tombol Lokasi Saya (kanan atas) + Popover GPS/Manual
+    // 2. UI: Tombol GPS / Lokasi Saya (kanan atas, persegi rapi)
     // ---------------------------------------------------------
     const locBtn = document.createElement("button");
     locBtn.type = "button";
@@ -279,20 +309,8 @@
     locBtn.className = "cc-loc-btn";
     locBtn.setAttribute("aria-label", "Lokasi saya sekarang");
     locBtn.setAttribute("title", "Lokasi saya sekarang (GPS atau koordinat)");
-    locBtn.innerHTML =
-      '<span class="material-symbols-outlined">my_location</span>' +
-      '<span class="cc-loc-lbl">Lokasi</span>';
-
-    const fsBtn = document.getElementById("fs-btn");
-    const zoomIn = document.getElementById("zoom-in");
-    if (fsBtn && fsBtn.parentElement) {
-      fsBtn.parentElement.insertBefore(locBtn, fsBtn);
-    } else if (zoomIn && zoomIn.parentElement) {
-      zoomIn.parentElement.insertBefore(locBtn, zoomIn);
-    } else {
-      locBtn.classList.add("is-fallback");
-      document.body.appendChild(locBtn);
-    }
+    locBtn.innerHTML = '<span class="material-symbols-outlined">my_location</span>';
+    document.body.appendChild(locBtn);
 
     const locPop = document.createElement("div");
     locPop.id = "cc-loc-popover";
@@ -331,6 +349,93 @@
     const locStatus = locPop.querySelector("#cc-loc-status");
     const locClear = locPop.querySelector("#cc-loc-clear");
 
+    // ---------------------------------------------------------
+    // 3. Penempatan dinamis anti-tumpuk
+    // ---------------------------------------------------------
+    function placeControls() {
+      // A. Posisi tombol Lokasi tepat di sebelah kiri [ ] / + / -
+      const zr = findZoomFsAnchor();
+      let locLeft = window.innerWidth - 52;
+      if (zr && zr.width > 0) {
+        const size = Math.max(30, Math.min(38, Math.round(zr.height)));
+        locBtn.style.width = `${size}px`;
+        locBtn.style.height = `${size}px`;
+        const top = Math.round(zr.top + (zr.height - size) / 2);
+        locLeft = Math.max(12, Math.round(zr.left - size - 8));
+        locBtn.style.top = `${top}px`;
+        locBtn.style.left = `${locLeft}px`;
+        locBtn.style.right = "auto";
+      } else {
+        locBtn.style.top = "60px";
+        locBtn.style.left = "auto";
+        locBtn.style.right = "14px";
+        locLeft = window.innerWidth - 56;
+      }
+
+      // B. Posisi pill Peringatan di sebelah kanan "Parameter : ..." (tak pernah menimpa GFS/ECMWF)
+      const pr = findParamRect();
+      const lp = findLeftPanelRect();
+      const wr = alWrap.getBoundingClientRect();
+      const ww = wr.width || 180;
+      const wh = wr.height || 28;
+      const rightLimit = locLeft - 10;
+
+      if (pr) {
+        let left = Math.round(pr.right + 10);
+        let top = Math.round(pr.top + (pr.height - wh) / 2);
+        if (left + ww > rightLimit) {
+          top = Math.round(pr.bottom + 8);
+          left = lp ? Math.round(lp.right + 10) : 16;
+        }
+        left = Math.max(12, Math.min(left, window.innerWidth - ww - 12));
+        // Cegah tumpang tindih dengan kotak GFS/ECMWF
+        if (lp && top + wh > lp.top && top < lp.bottom && left < lp.right + 6) {
+          left = Math.round(lp.right + 10);
+        }
+        alWrap.style.top = `${Math.max(10, top)}px`;
+        alWrap.style.left = `${left}px`;
+      } else {
+        const left = lp ? Math.round(lp.right + 10) : 16;
+        alWrap.style.top = "58px";
+        alWrap.style.left = `${Math.max(12, Math.min(left, window.innerWidth - ww - 12))}px`;
+      }
+
+      if (!alPop.hidden) positionPopover(alPop, alWrap, false);
+      if (!locPop.hidden) positionPopover(locPop, locBtn, true);
+    }
+
+    let posTimer = null;
+    function schedulePlace() {
+      clearTimeout(posTimer);
+      posTimer = setTimeout(placeControls, 80);
+    }
+
+    placeControls();
+    [150, 500, 1200, 2500].forEach((ms) => setTimeout(placeControls, ms));
+    window.addEventListener("resize", schedulePlace);
+    document.addEventListener("click", () => {
+      setTimeout(placeControls, 70);
+      setTimeout(placeControls, 320);
+    }, true);
+
+    if ("MutationObserver" in window) {
+      const mo = new MutationObserver((muts) => {
+        for (const m of muts) {
+          const t = m.target;
+          if (!t || !t.closest) continue;
+          if (t.closest("#cc-alerts-wrap, #cc-alerts-popover, #cc-loc-btn, #cc-loc-popover, .leaflet-marker-pane, .leaflet-tile-pane, .leaflet-overlay-pane")) continue;
+          schedulePlace();
+          return;
+        }
+      });
+      mo.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class", "style", "hidden"]
+      });
+    }
+
     function setLocStatus(text, kind) {
       locStatus.hidden = !text;
       locStatus.textContent = text || "";
@@ -360,6 +465,7 @@
         .setLatLng([a.lat, a.lon])
         .setContent(html)
         .openOn(map);
+      popup._ccIsAlert = true;
       const el = popup.getElement();
       const pickBtn = el ? el.querySelector("[data-cc-pick]") : null;
       if (pickBtn) {
@@ -388,16 +494,19 @@
       alertsGroup.clearLayers();
       const filtered = uniqueAlerts.filter(matchesFilter);
 
-      // Update status pill
-      const countEl = alPill.querySelector("#cc-al-count");
+      const countEl = alWrap.querySelector("#cc-al-count");
       if (countEl) countEl.textContent = alertsPayload ? String(uniqueAlerts.length) : "–";
-      alPill.classList.remove("has-awas", "has-siaga", "has-waspada", "is-layer-off");
-      if (uniqueAlerts.some((a) => a.level === "AWAS")) alPill.classList.add("has-awas");
-      else if (uniqueAlerts.some((a) => a.level === "SIAGA")) alPill.classList.add("has-siaga");
-      else if (uniqueAlerts.some((a) => a.level === "WASPADA")) alPill.classList.add("has-waspada");
-      if (!layerEnabled) alPill.classList.add("is-layer-off");
 
-      // Render markers
+      alWrap.classList.toggle("is-off", !layerEnabled);
+      alToggleBtn.setAttribute("aria-pressed", layerEnabled ? "true" : "false");
+      alToggleBtn.setAttribute(
+        "title",
+        layerEnabled
+          ? "Klik untuk mematikan titik peringatan di peta"
+          : "Klik untuk menampilkan titik merah darah peringatan di peta"
+      );
+      layerChk.checked = layerEnabled;
+
       if (layerEnabled) {
         for (const a of filtered) {
           const lvCls = a.level === "AWAS" ? "awas" : (a.level === "SIAGA" ? "siaga" : "waspada");
@@ -420,24 +529,27 @@
           m.on("click", () => openAlertPopup(a));
           alertsGroup.addLayer(m);
         }
+      } else if (map._popup && map._popup._ccIsAlert) {
+        map.closePopup();
       }
 
-      // Render list popover
       const subEl = alPop.querySelector("#cc-al-sub");
       const listEl = alPop.querySelector("#cc-al-list");
       if (!alertsPayload) {
         subEl.textContent = "alerts.json belum tersedia";
         listEl.innerHTML = '<div class="cc-al-empty">File <code>alerts.json</code> belum terbentuk pada branch aktif. Jalankan workflow pembaruan data di GitHub Actions.</div>';
+        schedulePlace();
         return;
       }
 
       const gen = fmtWib(alertsPayload.generated_at);
-      subEl.textContent = `${uniqueAlerts.length} wilayah aktif${gen ? " · " + gen : ""}`;
+      subEl.textContent = `${uniqueAlerts.length} wilayah aktif${gen ? " · " + gen : ""}${layerEnabled ? "" : " (disembunyikan)"}`;
 
       if (!filtered.length) {
         listEl.innerHTML = uniqueAlerts.length
           ? '<div class="cc-al-empty">Tidak ada wilayah peringatan pada filter ini.</div>'
           : `<div class="cc-al-empty">Tidak ada peringatan potensi bencana aktif pada run saat ini${gen ? " (" + escHtml(gen) + ")" : ""}.</div>`;
+        schedulePlace();
         return;
       }
 
@@ -460,12 +572,7 @@
         btn.addEventListener("click", () => {
           const item = filtered[Number(btn.dataset.idx)];
           if (!item) return;
-          if (!layerEnabled) {
-            layerEnabled = true;
-            layerChk.checked = true;
-            try { localStorage.setItem(LAYER_STORE_KEY, "1"); } catch (_) {}
-            renderAlerts();
-          }
+          if (!layerEnabled) setLayerEnabled(true);
           alPop.hidden = true;
           map.flyTo([item.lat, item.lon], Math.max(map.getZoom(), 8), { duration: 0.9 });
           setTimeout(() => openAlertPopup(item), 350);
@@ -473,6 +580,13 @@
       });
 
       if (userLocation) renderUserLocation(userLocation.lat, userLocation.lon, userLocation.label, userLocation.accuracy, false);
+      schedulePlace();
+    }
+
+    function setLayerEnabled(on) {
+      layerEnabled = !!on;
+      try { localStorage.setItem(LAYER_STORE_KEY, layerEnabled ? "1" : "0"); } catch (_) {}
+      renderAlerts();
     }
 
     function nearestAlertInfo(lat, lon) {
@@ -582,12 +696,17 @@
     }
 
     // Event handlers
-    alPill.addEventListener("click", (e) => {
+    alToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setLayerEnabled(!layerEnabled);
+    });
+
+    alListBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       const willOpen = alPop.hidden;
       locPop.hidden = true;
       alPop.hidden = !willOpen;
-      if (willOpen) positionPopover(alPop, alPill, false);
+      if (willOpen) positionPopover(alPop, alWrap, false);
     });
 
     locBtn.addEventListener("click", (e) => {
@@ -602,9 +721,7 @@
     locPop.querySelector("[data-close]").addEventListener("click", () => { locPop.hidden = true; });
 
     layerChk.addEventListener("change", () => {
-      layerEnabled = layerChk.checked;
-      try { localStorage.setItem(LAYER_STORE_KEY, layerEnabled ? "1" : "0"); } catch (_) {}
-      renderAlerts();
+      setLayerEnabled(layerChk.checked);
     });
 
     alPop.querySelectorAll(".cc-al-chip").forEach((chip) => {
@@ -653,13 +770,8 @@
     locClear.addEventListener("click", clearUserLocation);
 
     document.addEventListener("click", (e) => {
-      if (!alPop.hidden && !alPop.contains(e.target) && !alPill.contains(e.target)) alPop.hidden = true;
+      if (!alPop.hidden && !alPop.contains(e.target) && !alWrap.contains(e.target)) alPop.hidden = true;
       if (!locPop.hidden && !locPop.contains(e.target) && !locBtn.contains(e.target)) locPop.hidden = true;
-    });
-
-    window.addEventListener("resize", () => {
-      if (!alPop.hidden) positionPopover(alPop, alPill, false);
-      if (!locPop.hidden) positionPopover(locPop, locBtn, true);
     });
 
     // Muat & normalisasi alerts.json

@@ -1,61 +1,70 @@
-/* Cakrawala Cuaca — Beranda natural (peta SHP tenang, tanpa ornamen HUD) */
+/* Cakrawala Cuaca — Beranda editorial terang, 2 kolom dengan peta SHP asli */
 (function () {
   "use strict";
 
-  const MAP_SVG_SRC = "img/peta-indonesia-wm.svg?v=20261222-shp1";
+  const MAP_SVG_SRC = "img/peta-indonesia-clean.svg?v=20261222-nat2";
 
   function init() {
     document.body.classList.remove("cc-wm-off");
 
-    // Hapus elemen ornamen/toggle lama jika masih tersisa di DOM
     document.querySelectorAll(
-      "#cc-wm-toggle, .cc-wm-toggle, .cc-wm-canvas, .cc-wm-rose-wrap, .cc-hero-eyebrow, .cc-hero-foot, .cc-wm-svg-wrap"
+      "#cc-wm-toggle, .cc-wm-toggle, .cc-wm-canvas, .cc-wm-rose-wrap, .cc-hero-eyebrow, .cc-hero-foot, .cc-wm-svg-wrap, .cc-nat-map-wrap"
     ).forEach((el) => el.remove());
 
     const intro = document.querySelector("main.wrap > section.intro") || document.querySelector("section.intro");
     if (!intro) return;
 
-    // Jika sebelumnya sempat dibungkus .cc-hero-inner oleh skrip v4, kembalikan ke struktur asal
-    const oldInner = intro.querySelector(":scope > .cc-hero-inner");
-    if (oldInner) {
-      const h1 = oldInner.querySelector("h1");
-      const desc = oldInner.querySelector('p[data-i18n="heroDesc"], p');
-      const actions = oldInner.querySelector(".actions");
-      const spec = oldInner.querySelector("aside.spec-box");
-      const textCol = document.createElement("div");
-      if (h1) textCol.appendChild(h1);
-      if (desc) textCol.appendChild(desc);
-      if (actions) textCol.appendChild(actions);
-      oldInner.replaceWith(textCol);
-      if (spec) intro.appendChild(spec);
-    }
+    // Ambil elemen inti terlepas dari struktur wrapper versi sebelumnya
+    const h1 = intro.querySelector("h1");
+    const desc = intro.querySelector('p[data-i18n="heroDesc"], p');
+    const actions = intro.querySelector(".actions");
+    const spec = intro.querySelector("aside.spec-box");
 
-    // Kelompokkan pasangan <dt>+<dd> menjadi 4 sel datar (tanpa mengubah atribut data-i18n)
-    const dl = intro.querySelector("aside.spec-box dl.spec-list");
-    if (dl && !dl.querySelector(".cc-nat-meta-item")) {
-      const pairs = Array.from(dl.children).filter((el) => el.tagName === "DT" || el.tagName === "DD");
-      if (pairs.length >= 2) {
-        const frag = document.createDocumentFragment();
-        for (let i = 0; i < pairs.length; i += 2) {
-          const item = document.createElement("div");
-          item.className = "cc-nat-meta-item";
-          item.appendChild(pairs[i]);
-          if (pairs[i + 1]) item.appendChild(pairs[i + 1]);
-          frag.appendChild(item);
+    // Kelompokkan pasangan <dt>+<dd> agar tetap 4 kolom rapi tanpa merusak data-i18n
+    if (spec) {
+      const dl = spec.querySelector("dl.spec-list");
+      if (dl) {
+        const terms = Array.from(dl.querySelectorAll("dt, dd"));
+        if (terms.length >= 2) {
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < terms.length; i += 2) {
+            const cell = document.createElement("div");
+            cell.className = "cc-nat-meta-item";
+            cell.appendChild(terms[i]);
+            if (terms[i + 1]) cell.appendChild(terms[i + 1]);
+            frag.appendChild(cell);
+          }
+          dl.innerHTML = "";
+          dl.appendChild(frag);
         }
-        dl.innerHTML = "";
-        dl.appendChild(frag);
       }
     }
 
-    // Pasang peta Indonesia asli (SHP Dukcapil) sebagai latar belakang tenang
-    if (!intro.querySelector(":scope > .cc-nat-map-wrap")) {
-      const wrap = document.createElement("div");
-      wrap.className = "cc-nat-map-wrap";
-      wrap.setAttribute("aria-hidden", "true");
-      wrap.innerHTML = `<img class="cc-wm-map-img" src="${MAP_SVG_SRC}" alt="" aria-hidden="true" decoding="async" />`;
-      intro.insertBefore(wrap, intro.firstChild);
-    }
+    // Bangun ulang struktur 2 kolom bersih
+    const inner = document.createElement("div");
+    inner.className = "cc-ed-inner";
+
+    const grid = document.createElement("div");
+    grid.className = "cc-ed-grid";
+
+    const copyCol = document.createElement("div");
+    copyCol.className = "cc-ed-copy";
+    if (h1) copyCol.appendChild(h1);
+    if (desc) copyCol.appendChild(desc);
+    if (actions) copyCol.appendChild(actions);
+
+    const mapCol = document.createElement("div");
+    mapCol.className = "cc-ed-map";
+    mapCol.setAttribute("aria-hidden", "true");
+    mapCol.innerHTML = `<img class="cc-ed-map-img" src="${MAP_SVG_SRC}" alt="" aria-hidden="true" decoding="async" />`;
+
+    grid.appendChild(copyCol);
+    grid.appendChild(mapCol);
+    inner.appendChild(grid);
+    if (spec) inner.appendChild(spec);
+
+    intro.innerHTML = "";
+    intro.appendChild(inner);
   }
 
   if (document.readyState === "loading") {

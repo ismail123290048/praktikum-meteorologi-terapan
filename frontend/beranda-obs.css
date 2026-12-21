@@ -793,8 +793,30 @@ body.cc-obs footer strong {
   }
 }
 
-/* CC_OBS_LAYOUT_FIX_START */
-body.cc-obs section.intro {
+/* CC_OBS_CLEAN_V4_START */
+#cc-wm-toggle,
+.cc-wm-toggle {
+  display: none !important;
+}
+
+/* Full-bleed aman tanpa bug `100vw` + scrollbar Windows Chrome */
+body.cc-obs main.wrap {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 0 64px !important;
+  box-sizing: border-box !important;
+}
+
+body.cc-obs main.wrap > :not(section.intro) {
+  width: calc(100% - 2 * clamp(16px, 3vw, 32px)) !important;
+  max-width: 1200px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+body.cc-obs main.wrap > section.intro {
   position: relative !important;
   display: flex !important;
   flex-direction: column !important;
@@ -802,27 +824,43 @@ body.cc-obs section.intro {
   align-items: stretch !important;
   grid-template-columns: none !important;
   width: 100% !important;
-  min-height: clamp(540px, calc(100svh - 64px), 780px) !important;
+  max-width: none !important;
+  margin: 0 !important;
+  min-height: clamp(500px, calc(100vh - 64px), 740px) !important;
+  min-height: clamp(500px, calc(100svh - 64px), 740px) !important;
   height: auto !important;
-  max-height: none !important;
-  padding: clamp(32px, 5vh, 64px) clamp(20px, 4vw, 48px) clamp(18px, 2.5vh, 26px) !important;
+  padding: clamp(28px, 4.4vh, 52px) clamp(20px, 4vw, 48px) clamp(16px, 2.2vh, 24px) !important;
+  background:
+    radial-gradient(ellipse 85% 75% at 70% 42%, rgba(30, 58, 82, 0.42) 0%, rgba(18, 35, 50, 0) 70%),
+    linear-gradient(180deg, #122332 0%, #0f1f2d 100%) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(182, 138, 62, 0.55) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
+  gap: 0 !important;
 }
 
-body.cc-obs section.intro > svg.cc-hero-contours {
+/* Vignette tipis sisi kiri agar judul putih kontras tajam tanpa menutupi peta asli */
+body.cc-obs main.wrap > section.intro::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(90deg, rgba(13, 27, 40, 0.58) 0%, rgba(13, 27, 40, 0.24) 55%, rgba(13, 27, 40, 0.14) 100%) !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+body.cc-obs main.wrap > section.intro > svg.cc-hero-contours {
   display: none !important;
 }
 
-/* Kunci canvas & watermark agar mengalahkan aturan `section.intro > *` */
-body.cc-obs section.intro > canvas.cc-wm-canvas,
-body.cc-obs section.intro > div.cc-wm-svg-wrap {
+/* Lapisan watermark dikunci absolute agar mengalahkan `.intro > :not(.cc-hero-contours)` */
+body.cc-obs main.wrap > section.intro > canvas.cc-wm-canvas,
+body.cc-obs main.wrap > section.intro > div.cc-wm-svg-wrap {
   position: absolute !important;
   inset: 0 !important;
-  top: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  left: 0 !important;
   width: 100% !important;
   height: 100% !important;
   min-width: 0 !important;
@@ -832,13 +870,14 @@ body.cc-obs section.intro > div.cc-wm-svg-wrap {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  z-index: 0 !important;
+  display: block !important;
   pointer-events: none !important;
   overflow: hidden !important;
-  display: block !important;
+  z-index: 0 !important;
+  opacity: 1 !important;
 }
 
-body.cc-obs section.intro > div.cc-wm-svg-wrap > img.cc-wm-map-img {
+body.cc-obs main.wrap > section.intro > div.cc-wm-svg-wrap > img.cc-wm-map-img {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
@@ -850,13 +889,11 @@ body.cc-obs section.intro > div.cc-wm-svg-wrap > img.cc-wm-map-img {
   display: block !important;
   object-fit: cover !important;
   object-position: center !important;
+  opacity: 0.96 !important;
   z-index: 0 !important;
-  pointer-events: none !important;
-  opacity: 0.92;
-  transition: opacity .25s ease;
 }
 
-body.cc-obs section.intro > div.cc-wm-svg-wrap > svg {
+body.cc-obs main.wrap > section.intro > div.cc-wm-svg-wrap > svg {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
@@ -867,46 +904,151 @@ body.cc-obs section.intro > div.cc-wm-svg-wrap > svg {
   padding: 0 !important;
   display: block !important;
   z-index: 1 !important;
-  pointer-events: none !important;
 }
 
-body.cc-obs section.intro > canvas.cc-wm-canvas {
+body.cc-obs main.wrap > section.intro > canvas.cc-wm-canvas {
   z-index: 1 !important;
 }
 
-body.cc-obs section.intro > div.cc-hero-inner {
-  position: relative !important;
+/* Mawar Angin 16 arah di sudut kanan atas (selalu utuh, tak pernah terpotong) */
+body.cc-obs main.wrap > section.intro > div.cc-wm-rose-wrap {
+  position: absolute !important;
+  top: clamp(18px, 3vh, 30px) !important;
+  right: clamp(18px, 4vw, 52px) !important;
+  width: clamp(92px, 10vw, 132px) !important;
+  height: clamp(92px, 10vw, 132px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  pointer-events: none !important;
   z-index: 2 !important;
-  width: 100% !important;
-  margin: auto !important;
-  opacity: 1 !important;
-  visibility: visible !important;
+  opacity: 0.92 !important;
 }
 
-body.cc-obs section.intro > div.cc-hero-foot {
-  position: relative !important;
-  z-index: 2 !important;
+body.cc-obs main.wrap > section.intro > div.cc-wm-rose-wrap > svg.cc-wm-rose {
+  display: block !important;
   width: 100% !important;
+  height: 100% !important;
+}
+
+/* Konten utama hero */
+body.cc-obs main.wrap > section.intro > div.cc-hero-inner {
+  position: relative !important;
+  z-index: 3 !important;
+  width: 100% !important;
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: clamp(22px, 4vh, 42px) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+
+body.cc-obs section.intro .cc-hero-lead {
+  max-width: min(920px, calc(100% - 148px)) !important;
+  padding-top: clamp(4px, 1.5vh, 18px) !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+body.cc-obs section.intro h1 {
+  font-family: var(--obs-sans, "IBM Plex Sans", system-ui, sans-serif) !important;
+  font-size: clamp(2rem, 4.4vw, 3.75rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.09 !important;
+  letter-spacing: -0.025em !important;
+  color: #f3f4f1 !important;
+  max-width: 21ch !important;
+  margin: 0 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+
+body.cc-obs section.intro h1::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 2px;
+  background: #b68a3e;
+  margin-top: clamp(14px, 2.2vh, 22px);
+}
+
+body.cc-obs section.intro .cc-hero-deck {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 450px) !important;
+  gap: clamp(20px, 3.5vw, 48px) !important;
+  align-items: end !important;
+  width: 100% !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+body.cc-obs section.intro .cc-hero-copy,
+body.cc-obs section.intro .cc-hero-copy p,
+body.cc-obs section.intro .cc-hero-copy .actions,
+body.cc-obs section.intro aside.spec-box {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+}
+
+/* Strip koordinat + skala barometrik ringkas di dasar hero */
+body.cc-obs main.wrap > section.intro > div.cc-hero-foot {
+  position: relative !important;
+  z-index: 3 !important;
+  width: 100% !important;
+  max-width: 1200px !important;
   margin: clamp(14px, 2.2vh, 22px) auto 0 !important;
+  padding-top: 10px !important;
+  border-top: 1px solid rgba(243, 244, 241, 0.12) !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px 20px !important;
+  font-family: var(--obs-mono, "IBM Plex Mono", monospace) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.08em !important;
+  color: rgba(186, 203, 217, 0.72) !important;
   opacity: 1 !important;
   visibility: visible !important;
 }
 
-body.cc-obs.cc-wm-off section.intro > div.cc-wm-svg-wrap > img.cc-wm-map-img,
-body.cc-obs.cc-wm-off section.intro > div.cc-wm-svg-wrap,
-body.cc-obs.cc-wm-off section.intro > canvas.cc-wm-canvas {
-  opacity: 0 !important;
+body.cc-obs .cc-baro-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
-/* CC_OBS_LAYOUT_FIX_END */
+body.cc-obs .cc-baro-scale i {
+  display: inline-block;
+  width: 68px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(186, 203, 217, 0.25), rgba(212, 177, 112, 0.65));
+}
 
-/* CC_OBS_NO_TOGGLE_START */
-#cc-wm-toggle,
-.cc-wm-toggle {
-  display: none !important;
+/* Responsif tablet & HP */
+@media (max-width: 900px) {
+  body.cc-obs main.wrap > section.intro {
+    min-height: 0 !important;
+    padding: 28px 20px 18px !important;
+  }
+  body.cc-obs section.intro .cc-hero-lead {
+    max-width: 100% !important;
+  }
+  body.cc-obs main.wrap > section.intro > div.cc-wm-rose-wrap {
+    width: 74px !important;
+    height: 74px !important;
+    top: 14px !important;
+    right: 14px !important;
+    opacity: 0.42 !important;
+  }
+  body.cc-obs section.intro .cc-hero-deck {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
 }
-body.cc-obs.cc-wm-off .cc-wm-canvas,
-body.cc-obs.cc-wm-off .cc-wm-svg-wrap,
-body.cc-obs.cc-wm-off section.intro > div.cc-wm-svg-wrap > img.cc-wm-map-img {
-  opacity: 1 !important;
-}
-/* CC_OBS_NO_TOGGLE_END */
+/* CC_OBS_CLEAN_V4_END */

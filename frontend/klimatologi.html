@@ -2690,7 +2690,7 @@
       const [west, south, east, north] = meta.bounds;
       const bounds = [[south, west], [north, east]];
       if (overlayLayer) map.removeLayer(overlayLayer);
-      overlayLayer = L.imageOverlay(`data/klimatologi/${p.image}?v=${meta.total_days || "1"}`, bounds, {
+      overlayLayer = L.imageOverlay(`data/klimatologi/${p.image}?v=${meta.total_days || "1"}-sum10`, bounds, {
         pane: "rasterPane",
         opacity: currentOpacity,
         interactive: false,

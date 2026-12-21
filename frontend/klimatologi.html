@@ -433,7 +433,7 @@
     .legend-bar {
       height: 11px;
       border-radius: 4px;
-      background: linear-gradient(90deg, #1d4ed8, #dc2626);
+      background: linear-gradient(90deg, #facc15, #dc2626);
       border: 1px solid rgba(15, 23, 42, 0.12);
     }
     .legend-ticks {
@@ -2690,7 +2690,7 @@
       const [west, south, east, north] = meta.bounds;
       const bounds = [[south, west], [north, east]];
       if (overlayLayer) map.removeLayer(overlayLayer);
-      overlayLayer = L.imageOverlay(`data/klimatologi/${p.image}?v=${meta.total_days || "1"}-sum10-br`, bounds, {
+      overlayLayer = L.imageOverlay(`data/klimatologi/${p.image}?v=${meta.total_days || "1"}-sum10-yr`, bounds, {
         pane: "rasterPane",
         opacity: currentOpacity,
         interactive: false,

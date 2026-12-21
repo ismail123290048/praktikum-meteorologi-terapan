@@ -1105,7 +1105,7 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
   </style>
 
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="beranda-obs.css?v=20261222-nat2" />
+  <link rel="stylesheet" href="beranda-obs.css?v=20261222-dots1" />
 </head>
 <body class="cc-obs">
   <!-- CC_SPLASH_HTML_START -->
@@ -1585,6 +1585,7 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
           return;
         }
 
+        try { window.__ccAlertsData = payload; document.dispatchEvent(new CustomEvent("cc:alerts-loaded", { detail: payload })); } catch (_) {}
         var s = payload.summary || {};
         var totalReg = payload.total_regions || 514;
         var runInfo = (payload.models && payload.models.gfs && payload.models.gfs.run_time)
@@ -1993,6 +1994,6 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
   </script>
   <!-- CC_SPLASH_JS_END -->
 
-  <script src="beranda-obs.js?v=20261222-nat2" defer></script>
+  <script src="beranda-obs.js?v=20261222-dots1" defer></script>
 </body>
 </html>

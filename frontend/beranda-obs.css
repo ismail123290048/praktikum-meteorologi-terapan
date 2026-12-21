@@ -1062,3 +1062,168 @@ body.cc-obs section.intro .spec-list dd {
   }
 }
 /* CC_OBS_NATURAL_END */
+/* CC_OBS_MAP_DOTS_START */
+body.cc-obs section.intro .cc-ed-map {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  aspect-ratio: auto !important;
+  padding: 12px 14px 9px !important;
+}
+body.cc-obs section.intro .cc-ed-map-stage {
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 1600 / 720 !important;
+  flex: 0 0 auto !important;
+}
+body.cc-obs section.intro .cc-ed-map-img,
+body.cc-obs section.intro .cc-ed-dots-svg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+}
+body.cc-obs section.intro .cc-ed-map-img {
+  object-fit: contain !important;
+  object-position: center center !important;
+  pointer-events: none !important;
+}
+body.cc-obs section.intro .cc-ed-dots-svg {
+  overflow: visible !important;
+}
+body.cc-obs section.intro .cc-ed-dot-g {
+  cursor: pointer !important;
+  outline: none !important;
+}
+body.cc-obs section.intro .cc-ed-dot-g:focus circle:first-of-type {
+  stroke: #0f172a !important;
+  stroke-width: 3.2 !important;
+}
+
+body.cc-obs section.intro .cc-ed-map-legend {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 6px 12px !important;
+  margin-top: 8px !important;
+  padding-top: 7px !important;
+  border-top: 1px solid #d7e1ec !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: 11px !important;
+  color: #475569 !important;
+}
+body.cc-obs section.intro .cc-ed-lg-items {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 4px 10px !important;
+}
+body.cc-obs section.intro .cc-ed-lg-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 2px 5px !important;
+  margin: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  color: #334155 !important;
+  font: inherit !important;
+  font-size: 11px !important;
+  cursor: pointer !important;
+  transition: opacity 0.14s ease, background 0.14s ease, border-color 0.14s ease !important;
+}
+body.cc-obs section.intro .cc-ed-lg-btn:hover {
+  background: #e2ebf4 !important;
+}
+body.cc-obs section.intro .cc-ed-lg-btn.is-on {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+body.cc-obs section.intro .cc-ed-lg-btn.is-dim {
+  opacity: 0.42 !important;
+}
+body.cc-obs section.intro .cc-ed-lg-btn i {
+  display: inline-block !important;
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 50% !important;
+  flex-shrink: 0 !important;
+}
+body.cc-obs section.intro .cc-ed-lg-btn b {
+  font-weight: 600 !important;
+  color: #0f172a !important;
+  font-variant-numeric: tabular-nums !important;
+}
+body.cc-obs section.intro .cc-ed-lg-total {
+  font-size: 11px !important;
+  color: #64748b !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Tooltip natural terang saat hover titik */
+.cc-ed-map-tip {
+  position: fixed !important;
+  z-index: 1200 !important;
+  max-width: 240px !important;
+  padding: 8px 10px !important;
+  border-radius: 6px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: 11.5px !important;
+  line-height: 1.4 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14) !important;
+  pointer-events: none !important;
+}
+.cc-ed-map-tip[hidden] {
+  display: none !important;
+}
+.cc-tip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cc-tip-name {
+  font-weight: 700;
+  font-size: 11.5px;
+  color: #0f172a;
+}
+.cc-tip-lv {
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+.cc-tip-lv.awas { background: #fee2e2; color: #991b1b; }
+.cc-tip-lv.siaga { background: #ffedd5; color: #9a3412; }
+.cc-tip-lv.waspada { background: #fef3c7; color: #92400e; }
+.cc-tip-hz {
+  margin-top: 3px;
+  font-size: 11px;
+  color: #334155;
+}
+.cc-tip-meta {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: #64748b;
+}
+.cc-tip-hint {
+  margin-top: 4px;
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+@media (max-width: 900px) {
+  body.cc-obs section.intro .cc-ed-map {
+    aspect-ratio: auto !important;
+  }
+}
+/* CC_OBS_MAP_DOTS_END */

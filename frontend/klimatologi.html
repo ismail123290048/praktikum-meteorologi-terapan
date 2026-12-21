@@ -3120,6 +3120,18 @@
   "use strict";
   const KEY = "cc_klim_insp_closed";
 
+  function triggerResizeAndRefit(shouldFit) {
+    [40, 180, 420].forEach(function (ms) {
+      setTimeout(function () {
+        window.dispatchEvent(new Event("resize"));
+        if (shouldFit) {
+          const resetBtn = document.getElementById("btn-fit-home");
+          if (resetBtn) resetBtn.click();
+        }
+      }, ms);
+    });
+  }
+
   function init() {
     const aside = document.querySelector("aside.inspector");
     if (!aside || document.getElementById("cc-insp-toggle")) return;
@@ -3134,33 +3146,27 @@
       '<path d="M9 18l6-6-6-6"/></svg>';
     document.body.appendChild(btn);
 
-    function sync(closed, skipResize) {
+    function sync(closed, refit) {
       document.body.classList.toggle("cc-insp-closed", closed);
       btn.setAttribute("aria-expanded", closed ? "false" : "true");
       btn.setAttribute("aria-label", closed ? "Buka panel analisis" : "Tutup panel analisis");
       btn.setAttribute("title", closed ? "Buka panel analisis" : "Tutup panel analisis");
       try { localStorage.setItem(KEY, closed ? "1" : "0"); } catch (_) {}
-      if (!skipResize) {
-        [60, 240].forEach(function (ms) {
-          setTimeout(function () {
-            window.dispatchEvent(new Event("resize"));
-          }, ms);
-        });
-      }
+      if (refit) triggerResizeAndRefit(true);
     }
 
     btn.addEventListener("click", function () {
-      sync(!document.body.classList.contains("cc-insp-closed"), false);
+      sync(!document.body.classList.contains("cc-insp-closed"), true);
     });
 
     try {
       if (window.innerWidth > 960 && localStorage.getItem(KEY) === "1") {
-        sync(true, false);
+        sync(true, true);
       } else {
-        sync(false, true);
+        sync(false, false);
       }
     } catch (_) {
-      sync(false, true);
+      sync(false, false);
     }
   }
 

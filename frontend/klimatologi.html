@@ -1554,6 +1554,16 @@
 }
 
   </style>
+
+  <style>
+    /* cc-no-leaflet-focus */
+    .leaflet-container path.leaflet-interactive:focus,
+    .leaflet-container path.leaflet-interactive:focus-visible,
+    .leaflet-interactive:focus,
+    .leaflet-interactive:focus-visible {
+      outline: none !important;
+    }
+  </style>
 </head>
 <body>
   <!-- CC_SPLASH_HTML_START -->

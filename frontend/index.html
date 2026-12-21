@@ -1105,7 +1105,7 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
   </style>
 
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="beranda-obs.css?v=20261222-dots1" />
+  <link rel="stylesheet" href="beranda-obs.css?v=20261222-wx1" />
 </head>
 <body class="cc-obs">
   <!-- CC_SPLASH_HTML_START -->
@@ -1564,6 +1564,7 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
         if (srch) srch.placeholder = isEn ? "Search city / regency..." : "Cari kota / kabupaten...";
       }
 
+      var activeLevel = "all";
       function renderAlerts() {
         var lang = getLang();
         setStatic(lang);
@@ -1613,6 +1614,7 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
 
         var q = query.trim().toLowerCase();
         var filtered = (payload.alerts || []).filter(function (a) {
+          if (activeLevel !== "all" && String(a.level || "").toUpperCase() !== activeLevel) return false;
           if (activeMod !== "all" && a.model !== activeMod) return false;
           if (activeHaz !== "all" && (a.hazards || []).indexOf(activeHaz) === -1) return false;
           if (q && String(a.region || "").toLowerCase().indexOf(q) === -1) return false;
@@ -1660,6 +1662,23 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
       }
 
       window.__ccRenderAlerts = renderAlerts;
+      window.__ccSetAlertFilter = function (opts) {
+        if (!opts) return;
+        if (opts.level !== undefined) activeLevel = opts.level;
+        if (opts.haz !== undefined) {
+          activeHaz = opts.haz;
+          document.querySelectorAll('#al-haz-filters .tab-btn').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-haz') === activeHaz);
+          });
+        }
+        if (opts.query !== undefined) {
+          query = String(opts.query || '');
+          var si = document.getElementById('al-search');
+          if (si) si.value = query;
+        }
+        if (opts.showAll !== undefined) showAll = !!opts.showAll;
+        renderAlerts();
+      };
 
       document.querySelectorAll("#al-haz-filters .tab-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -1994,6 +2013,6 @@ html.cc-anim.cc-ready #alerts-board    { opacity: 1; transform: none; transition
   </script>
   <!-- CC_SPLASH_JS_END -->
 
-  <script src="beranda-obs.js?v=20261222-dots1" defer></script>
+  <script src="beranda-obs.js?v=20261222-wx1" defer></script>
 </body>
 </html>

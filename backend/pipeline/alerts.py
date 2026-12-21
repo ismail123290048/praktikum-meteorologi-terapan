@@ -119,6 +119,11 @@ def catat_sampel_skalar(
     store = _load_sample_store(model, run_iso)
     store.setdefault("layers", {}).setdefault(kunci, {})[valid_iso] = vals
     _save_sample_store(model, store)
+    try:
+        from .ringkasan import catat_sampel_ibukota
+        catat_sampel_ibukota(SAMPLES_DIR, model, kunci, run_dt, valid_dt, nilai, bounds, scale=scale)
+    except Exception:
+        pass
 
 
 def catat_sampel_angin(
@@ -438,6 +443,12 @@ def bangun_alerts() -> dict:
 
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
     ALERTS_OUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    try:
+        from .ringkasan import bangun_ringkasan_beranda
+        bangun_ringkasan_beranda(places, OUTPUT_ROOT, SAMPLES_DIR)
+        print("Ringkasan beranda (beranda_ringkasan.json) diperbarui.")
+    except Exception as exc:
+        print(f"Ringkasan beranda dilewati: {exc}")
     return payload
 
 

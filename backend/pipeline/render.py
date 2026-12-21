@@ -495,7 +495,7 @@ def tulis_bingkai_skalar(nilai: np.ndarray, kisi: dict, kunci: str, run: dt.date
     if tambahan:
         keterangan.update(tambahan)
     (folder / f"{nama}.json").write_text(json.dumps(keterangan, indent=2))
-    if kunci in ("rain_surface", "rain_accum_surface", "storm_potential") and Path(folder).name == "gfs":
+    if kunci in ("rain_surface", "rain_accum_surface", "storm_potential", "temp_surface", "humidity_surface", "cloud_surface", "pressure_surface") and Path(folder).name == "gfs":
         try:
             from .alerts import catat_sampel_skalar
             catat_sampel_skalar("gfs", kunci, run, valid, nilai, keterangan["bounds"])

@@ -358,6 +358,11 @@ def render_grib(grib_path: Path, used_source: str) -> dict:
             }
             (OUT_DIR / f"{stem}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
             layers["pressure_surface"]["frames"].append(meta)
+            try:
+                from .alerts import catat_sampel_skalar
+                catat_sampel_skalar("ecmwf", "pressure_surface", run_dt, valid_dt, msl_hpa, kisi["bounds"])
+            except Exception:
+                pass
 
         # 5. KELEMBAPAN RELATIF (2t & 2d -> RH %, rumus Magnus)
         if "2t" in d and "2d" in d:

@@ -792,22 +792,7 @@ body.cc-obs footer strong {
     transition: none !important;
   }
 }
-
-/* CC_OBS_CLEAN_V4_START */
-#cc-wm-toggle,
-.cc-wm-toggle {
-  display: none !important;
-}
-
-/* Full-bleed aman tanpa bug `100vw` + scrollbar Windows Chrome */
-body.cc-obs main.wrap {
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 0 64px !important;
-  box-sizing: border-box !important;
-}
-
+/* CC_OBS_NATURAL_START */
 body.cc-obs main.wrap > :not(section.intro) {
   width: calc(100% - 2 * clamp(16px, 3vw, 32px)) !important;
   max-width: 1200px !important;
@@ -816,250 +801,238 @@ body.cc-obs main.wrap > :not(section.intro) {
   box-sizing: border-box !important;
 }
 
-body.cc-obs main.wrap > section.intro {
-  position: relative !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  align-items: stretch !important;
-  grid-template-columns: none !important;
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-  min-height: clamp(500px, calc(100vh - 64px), 740px) !important;
-  min-height: clamp(500px, calc(100svh - 64px), 740px) !important;
-  height: auto !important;
-  padding: clamp(28px, 4.4vh, 52px) clamp(20px, 4vw, 48px) clamp(16px, 2.2vh, 24px) !important;
-  background:
-    radial-gradient(ellipse 85% 75% at 70% 42%, rgba(30, 58, 82, 0.42) 0%, rgba(18, 35, 50, 0) 70%),
-    linear-gradient(180deg, #122332 0%, #0f1f2d 100%) !important;
-  border: 0 !important;
-  border-bottom: 1px solid rgba(182, 138, 62, 0.55) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  overflow: hidden !important;
-  box-sizing: border-box !important;
-  gap: 0 !important;
+/* Tipografi bersih di header & splash (hilangkan kesan font piksel) */
+body.cc-obs .brand-name,
+body.cc-obs .brand-sub,
+body.cc-obs .cc-splash-sub {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  letter-spacing: 0 !important;
+}
+body.cc-obs .brand-sub {
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  color: rgba(203, 213, 225, 0.78) !important;
+  line-height: 1.2 !important;
 }
 
-/* Vignette tipis sisi kiri agar judul putih kontras tajam tanpa menutupi peta asli */
-body.cc-obs main.wrap > section.intro::before {
+/* Sembunyikan seluruh ornamen/HUD lama */
+#cc-wm-toggle,
+.cc-wm-toggle,
+.cc-wm-canvas,
+.cc-wm-rose-wrap,
+.cc-hero-eyebrow,
+.cc-hero-foot,
+body.cc-obs section.intro > svg.cc-hero-contours,
+body.cc-obs section.intro::before,
+body.cc-obs section.intro::after,
+body.cc-obs section.intro h1::after,
+body.cc-obs section.intro .btn-outline::before,
+body.cc-obs section.intro .btn-outline::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Hero natural: ringkas, proporsional, tanpa ruang kosong buatan */
+body.cc-obs main.wrap > section.intro {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: clamp(46px, 5.5vw, 72px) max(24px, calc((100% - 1180px) / 2)) clamp(38px, 4.5vw, 54px) !important;
+  background: var(--obs-navy, #0f2033) !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+
+/* Latar peta SHP asli Sabang-Merauke (tenang & tidak ramai) */
+body.cc-obs main.wrap > section.intro > div.cc-nat-map-wrap {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+body.cc-obs main.wrap > section.intro > div.cc-nat-map-wrap > img.cc-wm-map-img {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  padding: 14px 20px !important;
+  box-sizing: border-box !important;
+  opacity: 0.16 !important;
+  filter: saturate(0.4) brightness(0.95) !important;
+}
+body.cc-obs main.wrap > section.intro > div.cc-nat-map-wrap::after {
   content: "" !important;
   position: absolute !important;
   inset: 0 !important;
-  background: linear-gradient(90deg, rgba(13, 27, 40, 0.58) 0%, rgba(13, 27, 40, 0.24) 55%, rgba(13, 27, 40, 0.14) 100%) !important;
-  pointer-events: none !important;
-  z-index: 1 !important;
+  background: linear-gradient(
+    90deg,
+    rgba(15, 32, 51, 0.90) 0%,
+    rgba(15, 32, 51, 0.72) 45%,
+    rgba(15, 32, 51, 0.25) 100%
+  ) !important;
 }
 
-body.cc-obs main.wrap > section.intro > svg.cc-hero-contours {
+/* Konten teks di kiri, mengalir natural top-to-bottom */
+body.cc-obs main.wrap > section.intro > div:not(.cc-nat-map-wrap) {
+  position: relative !important;
+  z-index: 1 !important;
+  max-width: 640px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.cc-obs section.intro h1 {
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: 22ch !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: clamp(1.75rem, 3vw, 2.45rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em !important;
+  color: #f1f5f9 !important;
+  text-shadow: none !important;
+}
+body.cc-obs section.intro p {
+  margin: 16px 0 0 !important;
+  max-width: 58ch !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: 0.96rem !important;
+  font-weight: 400 !important;
+  line-height: 1.65 !important;
+  color: #cbd5e1 !important;
+}
+body.cc-obs section.intro p strong {
+  font-weight: 600 !important;
+  color: #f1f5f9 !important;
+}
+
+/* Tombol kalem & natural */
+body.cc-obs section.intro .actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin: 24px 0 0 !important;
+}
+body.cc-obs section.intro .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 40px !important;
+  padding: 0 18px !important;
+  border-radius: 6px !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+}
+body.cc-obs section.intro .btn-primary {
+  background: #1d5b8c !important;
+  border: 1px solid #2b6ea3 !important;
+  color: #f8fafc !important;
+}
+body.cc-obs section.intro .btn-primary:hover {
+  background: #246ba3 !important;
+  border-color: #3882bd !important;
+}
+body.cc-obs section.intro .btn-outline {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(203, 213, 225, 0.28) !important;
+  color: #e2e8f0 !important;
+}
+body.cc-obs section.intro .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(226, 232, 240, 0.45) !important;
+  color: #ffffff !important;
+}
+
+/* Baris keterangan datar pengganti kartu Spesifikasi Sistem */
+body.cc-obs main.wrap > section.intro > aside.spec-box {
+  position: relative !important;
+  z-index: 1 !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 820px !important;
+  margin: 36px 0 0 !important;
+  padding: 20px 0 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(226, 232, 240, 0.14) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+}
+body.cc-obs main.wrap > section.intro > aside.spec-box:hover {
+  background: transparent !important;
+  border-top-color: rgba(226, 232, 240, 0.14) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+body.cc-obs section.intro aside.spec-box .spec-title {
   display: none !important;
 }
-
-/* Lapisan watermark dikunci absolute agar mengalahkan `.intro > :not(.cc-hero-contours)` */
-body.cc-obs main.wrap > section.intro > canvas.cc-wm-canvas,
-body.cc-obs main.wrap > section.intro > div.cc-wm-svg-wrap {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  max-width: none !important;
-  max-height: none !important;
+body.cc-obs section.intro aside.spec-box .spec-list {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 14px 24px !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  display: block !important;
-  pointer-events: none !important;
-  overflow: hidden !important;
-  z-index: 0 !important;
-  opacity: 1 !important;
 }
-
-body.cc-obs main.wrap > section.intro > div.cc-wm-svg-wrap > img.cc-wm-map-img {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
+body.cc-obs section.intro .cc-nat-meta-item,
+body.cc-obs section.intro .cc-spec-cell {
   margin: 0 !important;
   padding: 0 !important;
-  display: block !important;
-  object-fit: cover !important;
-  object-position: center !important;
-  opacity: 0.96 !important;
-  z-index: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
 }
-
-body.cc-obs main.wrap > section.intro > div.cc-wm-svg-wrap > svg {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
+body.cc-obs section.intro .spec-list dt {
+  margin: 0 0 4px !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: #94a3b8 !important;
+}
+body.cc-obs section.intro .spec-list dd {
   margin: 0 !important;
-  padding: 0 !important;
-  display: block !important;
-  z-index: 1 !important;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: #e2e8f0 !important;
 }
 
-body.cc-obs main.wrap > section.intro > canvas.cc-wm-canvas {
-  z-index: 1 !important;
-}
-
-/* Mawar Angin 16 arah di sudut kanan atas (selalu utuh, tak pernah terpotong) */
-body.cc-obs main.wrap > section.intro > div.cc-wm-rose-wrap {
-  position: absolute !important;
-  top: clamp(18px, 3vh, 30px) !important;
-  right: clamp(18px, 4vw, 52px) !important;
-  width: clamp(92px, 10vw, 132px) !important;
-  height: clamp(92px, 10vw, 132px) !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  pointer-events: none !important;
-  z-index: 2 !important;
-  opacity: 0.92 !important;
-}
-
-body.cc-obs main.wrap > section.intro > div.cc-wm-rose-wrap > svg.cc-wm-rose {
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-/* Konten utama hero */
-body.cc-obs main.wrap > section.intro > div.cc-hero-inner {
-  position: relative !important;
-  z-index: 3 !important;
-  width: 100% !important;
-  max-width: 1200px !important;
-  margin: 0 auto !important;
-  flex: 1 1 auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  gap: clamp(22px, 4vh, 42px) !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  transform: none !important;
-}
-
-body.cc-obs section.intro .cc-hero-lead {
-  max-width: min(920px, calc(100% - 148px)) !important;
-  padding-top: clamp(4px, 1.5vh, 18px) !important;
-  opacity: 1 !important;
-  transform: none !important;
-}
-
-body.cc-obs section.intro h1 {
-  font-family: var(--obs-sans, "IBM Plex Sans", system-ui, sans-serif) !important;
-  font-size: clamp(2rem, 4.4vw, 3.75rem) !important;
-  font-weight: 600 !important;
-  line-height: 1.09 !important;
-  letter-spacing: -0.025em !important;
-  color: #f3f4f1 !important;
-  max-width: 21ch !important;
-  margin: 0 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  transform: none !important;
-}
-
-body.cc-obs section.intro h1::after {
-  content: "";
-  display: block;
-  width: 72px;
-  height: 2px;
-  background: #b68a3e;
-  margin-top: clamp(14px, 2.2vh, 22px);
-}
-
-body.cc-obs section.intro .cc-hero-deck {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 450px) !important;
-  gap: clamp(20px, 3.5vw, 48px) !important;
-  align-items: end !important;
-  width: 100% !important;
-  opacity: 1 !important;
-  transform: none !important;
-}
-
-body.cc-obs section.intro .cc-hero-copy,
-body.cc-obs section.intro .cc-hero-copy p,
-body.cc-obs section.intro .cc-hero-copy .actions,
-body.cc-obs section.intro aside.spec-box {
-  opacity: 1 !important;
-  visibility: visible !important;
-  transform: none !important;
-}
-
-/* Strip koordinat + skala barometrik ringkas di dasar hero */
-body.cc-obs main.wrap > section.intro > div.cc-hero-foot {
-  position: relative !important;
-  z-index: 3 !important;
-  width: 100% !important;
-  max-width: 1200px !important;
-  margin: clamp(14px, 2.2vh, 22px) auto 0 !important;
-  padding-top: 10px !important;
-  border-top: 1px solid rgba(243, 244, 241, 0.12) !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px 20px !important;
-  font-family: var(--obs-mono, "IBM Plex Mono", monospace) !important;
-  font-size: 10px !important;
-  letter-spacing: 0.08em !important;
-  color: rgba(186, 203, 217, 0.72) !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-
-body.cc-obs .cc-baro-scale {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-body.cc-obs .cc-baro-scale i {
-  display: inline-block;
-  width: 68px;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(186, 203, 217, 0.25), rgba(212, 177, 112, 0.65));
-}
-
-/* Responsif tablet & HP */
-@media (max-width: 900px) {
+@media (max-width: 768px) {
   body.cc-obs main.wrap > section.intro {
-    min-height: 0 !important;
-    padding: 28px 20px 18px !important;
+    padding: 36px 20px 32px !important;
   }
-  body.cc-obs section.intro .cc-hero-lead {
-    max-width: 100% !important;
+  body.cc-obs section.intro h1 {
+    font-size: 1.6rem !important;
   }
-  body.cc-obs main.wrap > section.intro > div.cc-wm-rose-wrap {
-    width: 74px !important;
-    height: 74px !important;
-    top: 14px !important;
-    right: 14px !important;
-    opacity: 0.42 !important;
+  body.cc-obs section.intro aside.spec-box {
+    margin-top: 28px !important;
+    padding-top: 16px !important;
   }
-  body.cc-obs section.intro .cc-hero-deck {
-    grid-template-columns: 1fr !important;
-    gap: 20px !important;
+  body.cc-obs section.intro aside.spec-box .spec-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px 16px !important;
+  }
+  body.cc-obs section.intro .actions .btn {
+    width: 100% !important;
   }
 }
-/* CC_OBS_CLEAN_V4_END */
-
-/* CC_OBS_SHP_FIT_START */
-body.cc-obs main.wrap > section.intro::before {
-  background: linear-gradient(90deg, rgba(13, 27, 40, 0.44) 0%, rgba(13, 27, 40, 0.16) 52%, rgba(13, 27, 40, 0.08) 100%) !important;
-}
-body.cc-obs main.wrap > section.intro > div.cc-wm-svg-wrap > img.cc-wm-map-img {
-  object-fit: contain !important;
-  object-position: center center !important;
-  opacity: 0.96 !important;
-}
-/* CC_OBS_SHP_FIT_END */
+/* CC_OBS_NATURAL_END */

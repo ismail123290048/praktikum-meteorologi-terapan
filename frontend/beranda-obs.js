@@ -614,7 +614,7 @@
       : [
           exCard(
             "ex-rain",
-            lang === "en" ? "Highest 24h Rain" : "Hujan Ekstrem 24 Jam",
+            lang === "en" ? "Highest 24h Rain" : "Hujan Terbesar 24 Jam",
             r24 ? `${fmtNum(r24.value, 1)} <small>mm</small>` : "—",
             r24 ? r24.region : (lang === "en" ? "No rain recorded" : "Belum ada data"),
             r24 ? [r24.window_wib, r24.model_label].filter(Boolean).join(" · ") : "",
@@ -632,7 +632,7 @@
           ),
           exCard(
             "ex-wind",
-            lang === "en" ? "Strongest Wind 24h" : "Angin Terkencang 24 Jam",
+            lang === "en" ? "Strongest Wind 24h" : "Angin Terkencang",
             wm ? `${fmtNum(wm.value, 1)} <small>m/s</small>` : "—",
             wm ? wm.region : "—",
             wm ? [`${fmtNum(wm.knots, 1)} kt`, wm.dir_deg != null ? dirText(wm.dir_deg) : "", wm.time_wib].filter(Boolean).join(" · ") : "",
@@ -640,7 +640,7 @@
             wm && wm.map_url
           ),
           `<article class="cc-ex-card ex-temp">` +
-            `<div class="cc-ex-kicker">${lang === "en" ? "Extreme Temperatures" : "Suhu Ekstrem 24 Jam"}</div>` +
+            `<div class="cc-ex-kicker">${lang === "en" ? "Extreme Temperatures" : "Terpanas &amp; Terdingin"}</div>` +
             `<div class="cc-ex-dual">` +
               `<div><span class="cc-ex-dtag hot">${lang === "en" ? "Max" : "Maks"}</span><strong>${tmax ? fmtNum(tmax.value, 1) + "°C" : "—"}</strong><small>${escHtml(tmax ? tmax.region : "—")}</small></div>` +
               `<div><span class="cc-ex-dtag cool">${lang === "en" ? "Min" : "Min"}</span><strong>${tmin ? fmtNum(tmin.value, 1) + "°C" : "—"}</strong><small>${escHtml(tmin ? tmin.region : "—")}</small></div>` +
@@ -771,7 +771,7 @@
     sec.innerHTML =
       `<div class="cc-wx-head">` +
         `<div>` +
-          `<h2>${lang === "en" ? "24-Hour Weather Highlights &amp; Provincial Capitals" : "Sorotan Ekstrem 24 Jam &amp; Prakiraan 38 Ibu Kota Provinsi"}</h2>` +
+          `<h2>${lang === "en" ? "24-Hour Weather Highlights &amp; Provincial Capitals" : "Rekor &amp; Ekstrem Cuaca 24 Jam"}</h2>` +
           `<div class="cc-wx-sub">${escHtml(subText)}</div>` +
         `</div>` +
         modelSwitchHtml +
@@ -780,7 +780,7 @@
       `<div class="cc-cap-block">` +
         `<div class="cc-cap-head">` +
           `<div class="cc-cap-title-wrap">` +
-            `<h3>${lang === "en" ? "Weather Forecast — 38 Provincial Capitals" : "Prakiraan Cuaca 38 Ibu Kota Provinsi"}</h3>` +
+            `<h3>${lang === "en" ? "Weather Forecast — 38 Provincial Capitals" : "Cuaca di 38 Ibu Kota Provinsi"}</h3>` +
             `<span class="cc-cap-count">${filteredCaps.length} ${lang === "en" ? "capitals" : "ibu kota"}</span>` +
           `</div>` +
         `</div>` +

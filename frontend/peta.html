@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="../ajak.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="peta-theme.css?v=20261220-dark3" />
+  <link rel="stylesheet" href="bento-panel.css?v=20261221-bento3" />
   <style id="cc-splash-style">
 
 #cc-splash, #cc-splash * {
@@ -659,7 +660,7 @@
               <button class="layer-btn" data-layer="pressure_surface" data-tip="Tekanan"><span class="material-symbols-outlined">speed</span> <span class="lb-txt">Tekanan</span></button>
               <button class="layer-btn" data-layer="storm_potential" data-tip="Convective Available Potential Energy, bahan bakar badai"><span class="material-symbols-outlined">thunderstorm</span> <span class="lb-txt">CAPE</span></button>
               <button class="layer-btn" data-layer="cin_surface" data-tip="Convective Inhibition, penahan naiknya udara"><span class="material-symbols-outlined">shield</span> <span class="lb-txt">CIN</span></button>
-              <button class="layer-btn" data-layer="wind_power" data-tip="Potensi Energi Angin (Turbin DIMON DM-1500, W)"><span class="material-symbols-outlined">wind_power</span> <span class="lb-txt">Potensi Angin</span></button>
+              <button class="layer-btn" data-layer="wind_power" data-tip="Estimasi energi angin (Turbin DIMON DM-1500, Daya Turbin, W)"><span class="material-symbols-outlined">wind_power</span> <span class="lb-txt">Estimasi energi angin</span></button>
             </div>
             <!-- Buka-tutup panel kiri (Parameter + Model). Menempel di sisi kontainer
                  Parameter, sejajar tengahnya. Desktop saja; di HP sudah ada dropdown. -->
@@ -802,6 +803,7 @@
   <script src="https://unpkg.com/leaflet-velocity@1.7.0/dist/leaflet-velocity.min.js"></script>
   <script src="sisi.js" defer></script>
   <script src="app.js?v=20261220-dark3"></script>
+  <script src="bento-panel.js?v=20261221-bento3" defer></script>
 
   <script id="cc-search-mover">
     (function () {

@@ -1,0 +1,661 @@
+/* ==========================================================================
+   CAKRAWALA CUACA — KONSEP 3: BENTO MINI-SPEKTRUM
+   Scoped non-destruktif untuk panel kiri (#sisi-model + #sisi-param)
+   ========================================================================== */
+
+:root {
+  --cb-bg-top: rgba(10, 27, 46, 0.90);
+  --cb-bg-bot: rgba(7, 19, 34, 0.94);
+  --cb-border: rgba(56, 189, 248, 0.24);
+  --cb-card: rgba(15, 37, 61, 0.74);
+  --cb-card-hover: rgba(21, 50, 82, 0.90);
+  --cb-card-edge: rgba(148, 163, 184, 0.16);
+  --cb-cyan: #38bdf8;
+  --cb-cyan-soft: rgba(56, 189, 248, 0.18);
+  --cb-amber: #fbbf24;
+  --cb-amber-deep: #d97706;
+  --cb-txt: #f1f5f9;
+  --cb-muted: #94a3b8;
+  --cb-font: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- Header seksi & komponen bersama (Desktop + Mobile) ---------- */
+.cc-bento-sec-lbl {
+  font-family: var(--cb-font);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  margin: 0 0 6px 2px;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.cc-bento-sec-lbl--param {
+  margin-top: 2px;
+}
+
+.cc-bento-models {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cc-model-card {
+  position: relative;
+  appearance: none;
+  border: 1px solid var(--cb-card-edge);
+  background: var(--cb-card);
+  border-radius: 10px;
+  padding: 7px 9px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color .16s ease, background .16s ease, transform .14s ease, box-shadow .18s ease;
+  font-family: var(--cb-font);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.cc-model-card:hover {
+  background: var(--cb-card-hover);
+  border-color: rgba(148, 163, 184, 0.35);
+  transform: translateY(-1px);
+}
+
+.cc-model-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cc-model-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #64748b;
+  transition: box-shadow .18s ease, background .18s ease;
+}
+
+.cc-model-card[data-model-id="gfs"] .cc-model-dot { background: rgba(56, 189, 248, 0.55); }
+.cc-model-card[data-model-id="ecmwf"] .cc-model-dot { background: rgba(251, 191, 36, 0.55); }
+
+.cc-model-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-model-sub {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--cb-muted);
+  line-height: 1.15;
+  padding-left: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-model-card.active[data-model-id="gfs"],
+.cc-model-card.active:not([data-model-id="ecmwf"]) {
+  background: linear-gradient(135deg, rgba(14, 62, 102, 0.94), rgba(10, 41, 72, 0.94));
+  border-color: var(--cb-cyan);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.22), 0 4px 12px rgba(2, 132, 199, 0.24);
+}
+.cc-model-card.active[data-model-id="gfs"] .cc-model-dot,
+.cc-model-card.active:not([data-model-id="ecmwf"]) .cc-model-dot {
+  background: var(--cb-cyan);
+  box-shadow: 0 0 7px rgba(56, 189, 248, 0.9);
+}
+.cc-model-card.active[data-model-id="gfs"] .cc-model-name,
+.cc-model-card.active:not([data-model-id="ecmwf"]) .cc-model-name {
+  color: #ffffff;
+}
+.cc-model-card.active[data-model-id="gfs"] .cc-model-sub,
+.cc-model-card.active:not([data-model-id="ecmwf"]) .cc-model-sub {
+  color: #bae6fd;
+}
+
+.cc-model-card.active[data-model-id="ecmwf"] {
+  background: linear-gradient(135deg, rgba(72, 46, 12, 0.94), rgba(44, 29, 10, 0.94));
+  border-color: var(--cb-amber);
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.22), 0 4px 12px rgba(217, 119, 6, 0.24);
+}
+.cc-model-card.active[data-model-id="ecmwf"] .cc-model-dot {
+  background: var(--cb-amber);
+  box-shadow: 0 0 7px rgba(251, 191, 36, 0.9);
+}
+.cc-model-card.active[data-model-id="ecmwf"] .cc-model-name {
+  color: #fffbeb;
+}
+.cc-model-card.active[data-model-id="ecmwf"] .cc-model-sub {
+  color: #fde68a;
+}
+
+/* ---------- Kartu Parameter (Grid 2 kolom + 2 Hero) ---------- */
+.bento-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  color: #7dd3fc;
+}
+
+.bento-ico svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.bento-txtwrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 1px;
+}
+
+.bento-txtwrap .lb-txt {
+  font-family: var(--cb-font) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: #e2e8f0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.bento-txtwrap[data-sub]::after {
+  content: attr(data-sub);
+  font-family: var(--cb-font);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bento-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+
+/* Warna ikon per parameter */
+.layer-btn[data-layer="rain_surface"] .bento-ico { color: #38bdf8; }
+.layer-btn[data-layer="rain_accum_surface"] .bento-ico { color: #60a5fa; }
+.layer-btn[data-layer="wind_surface"] .bento-ico { color: #22d3ee; }
+.layer-btn[data-layer="temp_surface"] .bento-ico { color: #fb923c; }
+.layer-btn[data-layer="cloud_surface"] .bento-ico { color: #cbd5e1; }
+.layer-btn[data-layer="humidity_surface"] .bento-ico { color: #2dd4bf; }
+.layer-btn[data-layer="pressure_surface"] .bento-ico { color: #a78bfa; }
+.layer-btn[data-layer="storm_potential"] .bento-ico { color: #c084fc; }
+.layer-btn[data-layer="cin_surface"] .bento-ico { color: #818cf8; }
+.layer-btn[data-layer="wind_power"] .bento-ico { color: #fbbf24; }
+
+/* Sembunyikan UI lama di dalam Bento */
+.cc-bento .select-wrap,
+.cc-bento #sisi-model .label-caps,
+.cc-bento .layer-btn > .material-symbols-outlined {
+  display: none !important;
+}
+
+/* Urutan tetap (tanpa loncat saat klik) */
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="rain_surface"]       { order: 1; grid-column: 1 / -1; }
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="rain_accum_surface"] { order: 2; }
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="wind_surface"]       { order: 3; }
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="temp_surface"]       { order: 4; }
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="cloud_surface"]      { order: 5; }
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="humidity_surface"]   { order: 6; }
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="pressure_surface"]   { order: 7; }
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="storm_potential"]    { order: 8; }
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="cin_surface"]        { order: 9; }
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="wind_power"]         { order: 10; grid-column: 1 / -1; }
+
+/* Styling grid Bento (berlaku juga saat panel dibuka di mobile) */
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 18px minmax(0, 1fr) !important;
+  grid-template-rows: 1fr 4px !important;
+  column-gap: 6px !important;
+  row-gap: 4px !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 41px !important;
+  padding: 6px 7px 5px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--cb-card-edge) !important;
+  background: var(--cb-card) !important;
+  box-shadow: none !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+  transition: border-color .16s ease, background .16s ease, box-shadow .18s ease, transform .14s ease !important;
+}
+
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn .bento-ico {
+  grid-column: 1;
+  grid-row: 1;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn .bento-txtwrap {
+  grid-column: 2;
+  grid-row: 1;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn .bento-bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn:hover {
+  background: var(--cb-card-hover) !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Strip kiri lama milik theme harus dihilangkan */
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* Aktif pada kartu 2-kolom tengah: soft cyan glow + titik indikator */
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.active {
+  background: linear-gradient(135deg, rgba(12, 53, 89, 0.96), rgba(9, 39, 68, 0.94)) !important;
+  border-color: var(--cb-cyan) !important;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.22), 0 5px 14px rgba(2, 132, 199, 0.28) !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.active .bento-txtwrap .lb-txt {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.active .bento-txtwrap[data-sub]::after {
+  color: #bae6fd !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.active:not(.bento-hero)::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cb-cyan);
+  box-shadow: 0 0 7px rgba(56, 189, 248, 0.95);
+}
+
+/* Hero #1 (Hujan) & Hero #2 (Estimasi energi angin) */
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.bento-hero {
+  grid-template-columns: 28px minmax(0, 1fr) auto !important;
+  column-gap: 9px !important;
+  min-height: 49px !important;
+  padding: 6px 9px 6px !important;
+  border-radius: 11px !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.bento-hero .bento-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.16);
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.bento-hero .bento-ico svg {
+  width: 16px;
+  height: 16px;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.bento-hero .bento-txtwrap .lb-txt {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.bento-hero .bento-bar {
+  height: 4.5px;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.bento-hero.active::after {
+  content: "AKTIF";
+  grid-column: 3;
+  grid-row: 1;
+  font-family: var(--cb-font);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #7dd3fc;
+  background: rgba(56, 189, 248, 0.20);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-radius: 999px;
+  padding: 2px 7px;
+  line-height: 1.25;
+}
+
+/* Signature highlight untuk Estimasi energi angin */
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wind_power"] {
+  background: linear-gradient(135deg, rgba(36, 31, 24, 0.90), rgba(24, 28, 40, 0.90)) !important;
+  border-color: rgba(217, 119, 6, 0.62) !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wind_power"] .bento-ico {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fbbf24;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wind_power"] .bento-txtwrap .lb-txt {
+  color: #fef3c7 !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wind_power"] .bento-txtwrap[data-sub]::after {
+  color: #fcd34d !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wind_power"].active {
+  background: linear-gradient(135deg, rgba(72, 46, 14, 0.96), rgba(44, 28, 12, 0.96)) !important;
+  border-color: var(--cb-amber) !important;
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.28), 0 6px 16px rgba(217, 119, 6, 0.30) !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wind_power"].active::after {
+  color: #fef08a;
+  background: rgba(251, 191, 36, 0.20);
+  border-color: rgba(251, 191, 36, 0.50);
+}
+
+/* Tombol lipat ke ikon tipis */
+.cc-bento-collapse {
+  display: none;
+  appearance: none;
+  border: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  background: transparent;
+  color: #94a3b8;
+  font-family: var(--cb-font);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 7px 4px 1px;
+  margin-top: 6px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  transition: color .15s ease;
+}
+.cc-bento-collapse:hover {
+  color: #e2e8f0;
+}
+.cc-bento-collapse svg {
+  width: 13px;
+  height: 13px;
+  transition: transform .2s ease;
+}
+
+/* Tooltip melayang khusus mode rail tipis */
+#cc-bento-tip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity .12s ease, transform .12s ease;
+  background: rgba(8, 22, 38, 0.96);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-radius: 9px;
+  padding: 6px 10px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  font-family: var(--cb-font);
+  color: #f8fafc;
+  max-width: 240px;
+}
+#cc-bento-tip.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+#cc-bento-tip .ct-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#cc-bento-tip .ct-sub {
+  font-size: 9.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+  line-height: 1.2;
+}
+
+/* ---------- DESKTOP: Satukan #sisi-model + #sisi-param jadi 1 kartu kaca ---------- */
+@media (min-width: 768px) {
+  body.cc-peta #stage .rel.rel--kiri.cc-bento {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    width: 270px !important;
+    max-width: 270px !important;
+    padding: 10px 10px 8px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(180deg, var(--cb-bg-top) 0%, var(--cb-bg-bot) 100%) !important;
+    border: 1px solid var(--cb-border) !important;
+    box-shadow: 0 14px 36px rgba(2, 8, 20, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    backdrop-filter: blur(14px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+    pointer-events: auto !important;
+    box-sizing: border-box !important;
+    max-height: calc(100vh - 176px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+    transition: width .22s ease, padding .22s ease !important;
+  }
+
+  body.cc-peta #stage .rel.rel--kiri.cc-bento::-webkit-scrollbar { width: 4px; }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.28);
+    border-radius: 99px;
+  }
+
+  /* Sembunyikan spine & cangkang lama */
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .sisi-spine,
+  body.cc-peta #stage .rel.rel--kiri.cc-bento #panel-toggle,
+  body.cc-peta #stage .rel.rel--kiri.cc-bento #param-toggle {
+    display: none !important;
+  }
+
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .sisi {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  /* Model naik ke paling atas */
+  body.cc-peta #stage .rel.rel--kiri.cc-bento #sisi-model {
+    order: 1 !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento #sisi-param {
+    order: 2 !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .cc-bento-collapse {
+    display: flex !important;
+    order: 3 !important;
+  }
+
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .sisi-body,
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .col,
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .col-model,
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .layer-bar,
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .panel.selects,
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .panel.selects .field {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* ----- MODE LIPAT: Rail Ikon Tipis (54px) ----- */
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed {
+    width: 54px !important;
+    max-width: 54px !important;
+    padding: 8px 6px 7px !important;
+    gap: 6px !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .cc-bento-sec-lbl {
+    display: none !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .cc-bento-models {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .cc-model-card {
+    padding: 5px 2px !important;
+    align-items: center !important;
+    border-radius: 8px !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .cc-model-top {
+    gap: 0 !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .cc-model-dot,
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .cc-model-sub {
+    display: none !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .cc-model-name {
+    font-size: 9px !important;
+    letter-spacing: 0.02em;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed #sisi-model {
+    padding-bottom: 6px !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .panel.layers {
+    grid-template-columns: 1fr !important;
+    gap: 4px !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .panel.layers .layer-btn {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-height: 31px !important;
+    height: 31px !important;
+    padding: 3px 4px !important;
+    border-radius: 8px !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .panel.layers .layer-btn .bento-ico {
+    width: 17px !important;
+    height: 17px !important;
+    background: transparent !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .panel.layers .layer-btn .bento-ico svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .panel.layers .layer-btn .bento-txtwrap,
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .panel.layers .layer-btn::after {
+    display: none !important;
+    content: none !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .panel.layers .layer-btn .bento-bar {
+    width: 24px !important;
+    height: 3px !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .cc-bento-collapse span {
+    display: none !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .cc-bento-collapse svg {
+    transform: rotate(180deg);
+  }
+}
+
+/* ---------- Layar laptop tinggi terbatas (<= 759px) ---------- */
+@media (min-width: 768px) and (max-height: 759px) {
+  body.cc-peta #stage .rel.rel--kiri.cc-bento {
+    width: 256px !important;
+    max-width: 256px !important;
+    padding: 8px 9px 6px !important;
+    gap: 6px !important;
+    max-height: calc(100vh - 166px);
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento #sisi-model { padding-bottom: 6px !important; }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .cc-bento-sec-lbl { font-size: 8.5px; margin-bottom: 4px; }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .cc-model-card { padding: 5px 8px; }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .sisi-body .panel.layers { gap: 4px !important; }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .sisi-body .panel.layers .layer-btn {
+    min-height: 36px !important;
+    padding: 4px 6px 4px !important;
+    row-gap: 3px !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .sisi-body .panel.layers .layer-btn.bento-hero {
+    min-height: 43px !important;
+    padding: 5px 8px 5px !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .sisi-body .panel.layers .layer-btn.bento-hero .bento-ico {
+    width: 24px;
+    height: 24px;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .bento-bar { height: 3.5px; }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento .cc-bento-collapse { padding-top: 5px; margin-top: 4px; font-size: 9.5px; }
+}
+
+/* ---------- Mobile (<= 767px): tetap ikuti drawer sisi.js ---------- */
+@media (max-width: 767px) {
+  body.cc-peta #stage .cc-bento .sisi-body .panel.layers {
+    padding: 6px !important;
+  }
+  .cc-bento-models {
+    padding: 2px 0;
+  }
+}

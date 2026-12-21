@@ -1052,3 +1052,14 @@ body.cc-obs .cc-baro-scale i {
   }
 }
 /* CC_OBS_CLEAN_V4_END */
+
+/* CC_OBS_SHP_FIT_START */
+body.cc-obs main.wrap > section.intro::before {
+  background: linear-gradient(90deg, rgba(13, 27, 40, 0.44) 0%, rgba(13, 27, 40, 0.16) 52%, rgba(13, 27, 40, 0.08) 100%) !important;
+}
+body.cc-obs main.wrap > section.intro > div.cc-wm-svg-wrap > img.cc-wm-map-img {
+  object-fit: contain !important;
+  object-position: center center !important;
+  opacity: 0.96 !important;
+}
+/* CC_OBS_SHP_FIT_END */

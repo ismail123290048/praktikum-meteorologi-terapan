@@ -5,19 +5,23 @@
 (function () {
   "use strict";
 
-  const MAP_SVG_SRC = "img/peta-indonesia-wm.svg?v=20261221-obs4";
-  const W = 1440;
-  const H = 820;
-  const LON_MIN = 93.0;
-  const LON_MAX = 143.0;
-  const LAT_MAX = 11.5;
-  const LAT_MIN = -15.5;
+  const MAP_SVG_SRC = "img/peta-indonesia-wm.svg?v=20261222-shp1";
+  const W = 1600;
+  const H = 720;
+  const PAD = 28;
+  const LON_MIN = 94.0;
+  const LON_MAX = 142.0;
+  const LAT_MIN = -12.0;
+  const LAT_MAX = 7.0;
+  const SCALE = Math.min((W - 2 * PAD) / (LON_MAX - LON_MIN), (H - 2 * PAD) / (LAT_MAX - LAT_MIN));
+  const OX = (W - (LON_MAX - LON_MIN) * SCALE) / 2.0;
+  const OY = (H - (LAT_MAX - LAT_MIN) * SCALE) / 2.0;
 
   function px(lon) {
-    return (lon - LON_MIN) / (LON_MAX - LON_MIN) * W;
+    return OX + (lon - LON_MIN) * SCALE;
   }
   function py(lat) {
-    return (LAT_MAX - lat) / (LAT_MAX - LAT_MIN) * H;
+    return OY + (LAT_MAX - lat) * SCALE;
   }
 
   function windBarb(x, y, degFrom, kt) {
@@ -56,64 +60,69 @@
       [6, "6°LU"], [0, "0°"], [-6, "6°LS"], [-11, "11°LS"]
     ];
 
+    const yTop = OY.toFixed(1);
+    const yBot = (H - OY).toFixed(1);
+    const xL = OX.toFixed(1);
+    const xR = (W - OX).toFixed(1);
+
     const vLines = lons.map(([lon]) => {
       const x = px(lon).toFixed(1);
-      return `<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;
+      return `<line x1="${x}" y1="${yTop}" x2="${x}" y2="${yBot}"/>`;
     }).join("");
 
     const hLines = lats.map(([lat]) => {
       const y = py(lat).toFixed(1);
-      const eq = lat === 0 ? ' stroke-opacity="0.16" stroke-dasharray="6 6"' : "";
-      return `<line x1="0" y1="${y}" x2="${W}" y2="${y}"${eq}/>`;
+      const eq = lat === 0 ? ' stroke-opacity="0.18" stroke-dasharray="6 6"' : "";
+      return `<line x1="${xL}" y1="${y}" x2="${xR}" y2="${y}"${eq}/>`;
     }).join("");
 
     const latLabels = lats.map(([lat, txt]) => {
       const y = (py(lat) - 5).toFixed(1);
-      return `<text x="20" y="${y}">${txt}</text>`;
+      return `<text x="${(OX + 8).toFixed(1)}" y="${y}">${txt}</text>`;
     }).join("");
 
-    // Wind barb WMO ditempatkan di area laut terbuka agar bersih
     const barbs = [
-      windBarb(px(97.0), py(-2.6), 245, 15),
+      windBarb(px(96.5), py(-2.4), 245, 15),
       windBarb(px(108.5), py(2.8), 40, 10),
-      windBarb(px(113.5), py(-5.2), 115, 15),
-      windBarb(px(123.5), py(3.2), 55, 10),
-      windBarb(px(127.0), py(-5.6), 125, 20),
-      windBarb(px(136.5), py(2.2), 65, 15)
+      windBarb(px(113.0), py(-4.8), 115, 15),
+      windBarb(px(123.5), py(2.8), 55, 10),
+      windBarb(px(128.0), py(-6.0), 125, 20),
+      windBarb(px(136.5), py(2.0), 65, 15)
     ].join("");
 
     return `
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <g stroke="#9fc3db" stroke-opacity="0.09" stroke-width="0.8">${vLines}${hLines}</g>
-        <g fill="#a9c2d4" fill-opacity="0.28" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="0.06em">${latLabels}</g>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs><clipPath id="cc-geo-clip"><rect x="${xL}" y="${yTop}" width="${(W - 2 * OX).toFixed(1)}" height="${(H - 2 * OY).toFixed(1)}"/></clipPath></defs>
+        <g clip-path="url(#cc-geo-clip)">
+          <g stroke="#9fc3db" stroke-opacity="0.09" stroke-width="0.8">${vLines}${hLines}</g>
+          <g fill="#a9c2d4" fill-opacity="0.30" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="0.06em">${latLabels}</g>
 
-        <g fill="none" stroke="#c3cfd9" stroke-opacity="0.13" stroke-width="0.95">
-          <path d="M0 285 C210 245, 420 305, 640 268 C860 232, 1060 205, 1270 246 L1440 232"/>
-          <path d="M0 432 C220 398, 430 468, 650 438 C870 408, 1065 372, 1270 422 L1440 410"/>
-          <path d="M40 605 C260 558, 490 628, 725 595 C955 562, 1155 520, 1440 572"/>
-          <ellipse cx="${px(114.2).toFixed(0)}" cy="${py(-6.8).toFixed(0)}" rx="126" ry="54" stroke-opacity="0.17"/>
-          <ellipse cx="${px(114.2).toFixed(0)}" cy="${py(-6.8).toFixed(0)}" rx="74" ry="32" stroke-opacity="0.20"/>
-          <ellipse cx="${px(103.5).toFixed(0)}" cy="${py(-11.8).toFixed(0)}" rx="135" ry="48" stroke-opacity="0.11"/>
+          <g fill="none" stroke="#c3cfd9" stroke-opacity="0.12" stroke-width="0.95">
+            <path d="M28 ${py(1.8).toFixed(0)} C360 ${py(3.0).toFixed(0)}, 720 ${py(0.8).toFixed(0)}, 1100 ${py(2.6).toFixed(0)} T1572 ${py(1.4).toFixed(0)}"/>
+            <path d="M28 ${py(-4.0).toFixed(0)} C380 ${py(-2.8).toFixed(0)}, 760 ${py(-5.6).toFixed(0)}, 1140 ${py(-3.6).toFixed(0)} T1572 ${py(-4.6).toFixed(0)}"/>
+            <ellipse cx="${px(126.5).toFixed(0)}" cy="${py(-6.5).toFixed(0)}" rx="124" ry="48" stroke-opacity="0.16"/>
+            <ellipse cx="${px(126.5).toFixed(0)}" cy="${py(-6.5).toFixed(0)}" rx="72" ry="28" stroke-opacity="0.20"/>
+            <ellipse cx="${px(101.5).toFixed(0)}" cy="${py(-9.8).toFixed(0)}" rx="135" ry="44" stroke-opacity="0.11"/>
+          </g>
+
+          <g fill="#c3cfd9" fill-opacity="0.28" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="0.06em">
+            <text x="${px(101.0).toFixed(0)}" y="${(py(2.8) - 8).toFixed(0)}">1010</text>
+            <text x="${px(128.0).toFixed(0)}" y="${(py(2.2) - 8).toFixed(0)}">1012</text>
+            <text x="${px(109.0).toFixed(0)}" y="${(py(-4.5) - 8).toFixed(0)}">1008</text>
+            <text x="${(px(126.5) - 24).toFixed(0)}" y="${(py(-6.5) - 34).toFixed(0)}">1006 hPa</text>
+            <text x="${(px(126.5) - 5).toFixed(0)}" y="${(py(-6.5) + 6).toFixed(0)}" font-size="18" font-weight="600" fill-opacity="0.22" font-family="IBM Plex Sans, sans-serif">L</text>
+            <text x="${(px(101.5) - 6).toFixed(0)}" y="${(py(-9.8) + 6).toFixed(0)}" font-size="18" font-weight="600" fill-opacity="0.18" font-family="IBM Plex Sans, sans-serif">H</text>
+          </g>
+
+          <path d="M28 ${py(1.1).toFixed(0)} C420 ${py(2.2).toFixed(0)}, 820 ${py(-0.2).toFixed(0)}, 1220 ${py(1.6).toFixed(0)} T1572 ${py(0.8).toFixed(0)}"
+                fill="none" stroke="#d4b170" stroke-opacity="0.24" stroke-width="1.15" stroke-dasharray="10 6"/>
+          <text x="${px(121.0).toFixed(0)}" y="${(py(1.8) - 6).toFixed(0)}" fill="#d4b170" fill-opacity="0.34" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="0.12em">ITCZ</text>
+
+          <g stroke="#c3cfd9" stroke-opacity="0.26" stroke-width="1.1" stroke-linecap="round">${barbs}</g>
         </g>
-
-        <g fill="#c3cfd9" fill-opacity="0.28" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="0.06em">
-          <text x="190" y="256">1010</text>
-          <text x="920" y="218">1012</text>
-          <text x="415" y="438">1008</text>
-          <text x="1030" y="388">1010</text>
-          <text x="${(px(114.2) - 24).toFixed(0)}" y="${(py(-6.8) - 36).toFixed(0)}">1006 hPa</text>
-          <text x="860" y="576">1014</text>
-          <text x="${(px(114.2) - 6).toFixed(0)}" y="${(py(-6.8) + 7).toFixed(0)}" font-size="19" font-weight="600" fill-opacity="0.22" font-family="IBM Plex Sans, sans-serif">L</text>
-          <text x="${(px(103.5) - 7).toFixed(0)}" y="${(py(-11.8) + 7).toFixed(0)}" font-size="19" font-weight="600" fill-opacity="0.18" font-family="IBM Plex Sans, sans-serif">H</text>
-        </g>
-
-        <path d="M0 362 C210 342, 415 390, 645 356 C865 326, 1080 356, 1300 322 L1440 316"
-              fill="none" stroke="#d4b170" stroke-opacity="0.24" stroke-width="1.15" stroke-dasharray="10 6"/>
-        <text x="810" y="335" fill="#d4b170" fill-opacity="0.34" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="0.12em">ITCZ</text>
-
-        <g stroke="#c3cfd9" stroke-opacity="0.27" stroke-width="1.1" stroke-linecap="round">${barbs}</g>
       </svg>`;
   }
+
 
   function buildWindRoseSVG() {
     let ticks = "";

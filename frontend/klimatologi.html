@@ -2859,6 +2859,11 @@
 
     document.getElementById("btn-export-csv").addEventListener("click", exportYearlyCsv);
     window.addEventListener("resize", () => map.invalidateSize());
+  window.__ccKlimMap = {
+    map,
+    fitDomain: () => { if (typeof fitDomain === 'function') fitDomain(); },
+    invalidate: () => map.invalidateSize({ animate: false })
+  };
 
     // ---- Muat Data ----
     Promise.all([
@@ -3120,16 +3125,20 @@
   "use strict";
   const KEY = "cc_klim_insp_closed";
 
-  function triggerResizeAndRefit(shouldFit) {
-    [40, 180, 420].forEach(function (ms) {
-      setTimeout(function () {
+  function syncLeaflet(shouldFit, delayMs) {
+    setTimeout(function () {
+      const api = window.__ccKlimMap;
+      if (api) {
+        if (typeof api.invalidate === "function") api.invalidate();
+        if (shouldFit && typeof api.fitDomain === "function") api.fitDomain();
+      } else {
         window.dispatchEvent(new Event("resize"));
         if (shouldFit) {
-          const resetBtn = document.getElementById("btn-fit-home");
-          if (resetBtn) resetBtn.click();
+          const btn = document.getElementById("btn-fit-home");
+          if (btn) btn.click();
         }
-      }, ms);
-    });
+      }
+    }, delayMs);
   }
 
   function init() {
@@ -3146,28 +3155,33 @@
       '<path d="M9 18l6-6-6-6"/></svg>';
     document.body.appendChild(btn);
 
-    function sync(closed, refit) {
+    function setClosed(closed, shouldFit) {
       document.body.classList.toggle("cc-insp-closed", closed);
       btn.setAttribute("aria-expanded", closed ? "false" : "true");
       btn.setAttribute("aria-label", closed ? "Buka panel analisis" : "Tutup panel analisis");
       btn.setAttribute("title", closed ? "Buka panel analisis" : "Tutup panel analisis");
       try { localStorage.setItem(KEY, closed ? "1" : "0"); } catch (_) {}
-      if (refit) triggerResizeAndRefit(true);
+      if (shouldFit) {
+        syncLeaflet(true, 260);
+      } else {
+        syncLeaflet(false, 260);
+      }
     }
 
     btn.addEventListener("click", function () {
-      sync(!document.body.classList.contains("cc-insp-closed"), true);
+      const nextClosed = !document.body.classList.contains("cc-insp-closed");
+      setClosed(nextClosed, true);
     });
 
+    let initiallyClosed = false;
     try {
-      if (window.innerWidth > 960 && localStorage.getItem(KEY) === "1") {
-        sync(true, true);
-      } else {
-        sync(false, false);
-      }
-    } catch (_) {
-      sync(false, false);
-    }
+      initiallyClosed = window.innerWidth > 960 && localStorage.getItem(KEY) === "1";
+    } catch (_) {}
+    setClosed(initiallyClosed, false);
+
+    window.addEventListener("load", function () {
+      syncLeaflet(initiallyClosed, 150);
+    }, { once: true });
   }
 
   if (document.readyState === "loading") {

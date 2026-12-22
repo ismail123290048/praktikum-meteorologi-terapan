@@ -37,8 +37,8 @@
        sendiri oleh ajak.js, jangan ditulis tangan di sini. -->
   <link rel="stylesheet" href="../ajak.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="peta-theme.css?v=20261220-dark3" />
-  <link rel="stylesheet" href="bento-panel.css?v=20261221-flat5" />
+  <link rel="stylesheet" href="peta-theme.css?v=20261222-atlas4" />
+  <link rel="stylesheet" href="bento-panel.css?v=20261222-atlas4" />
   <style id="cc-splash-style">
 
 #cc-splash, #cc-splash * {
@@ -412,7 +412,7 @@
 .cc-splash-svg { display: block; }
 
   </style>
-  <link rel="stylesheet" href="peta-alerts-loc.css?v=20261222-al3" />
+  <link rel="stylesheet" href="peta-alerts-loc.css?v=20261222-atlas4" />
 </head>
 <body class="cc-peta">
   <!-- CC_SPLASH_HTML_START -->
@@ -563,7 +563,7 @@
              Tanpa isian, cuma garis, sebab dua duanya cuma keterangan, bukan
              tombol, dan bidang pekat di sini akan menyaingi identitas tepat
              di atasnya.
-             CATATAN, app.js punya placeFreshBadge() yang MEMINDAHKAN badge ini
+             CATATAN, app.js?v=20261222-atlas4 punya placeFreshBadge() yang MEMINDAHKAN badge ini
              sendiri tiap layar berubah ukuran. Tujuan desktopnya sudah diubah
              ke ".status", kalau tidak dia akan ditarik balik ke bilah bawah. -->
         <div class="status">
@@ -586,7 +586,7 @@
                atas permintaan pemilik, dulu namanya menempel di kepala legenda
                tepat di atas bilah warna. Gayanya sengaja sama persis dengan
                badge Last update di atasnya, dan dia IKUT BERPINDAH bersama
-               badge itu waktu layar menyempit, lihat penempat badge di app.js. -->
+               badge itu waktu layar menyempit, lihat penempat badge di app.js?v=20261222-atlas4. -->
           <div id="par-badge" class="fresh-badge par-badge" hidden>
             <span class="material-symbols-outlined fresh-ico" id="par-badge-ico">tune</span>
             <span id="par-badge-text"></span>
@@ -709,13 +709,13 @@
              menerus, bukan fitur yang sesekali dibuka, jadi tempatnya di luar
              kartu. Kotak carinya langsung bisa diketik, tidak perlu ditekan
              dulu. Tombol cari lamanya tetap ada di markup tapi disembunyikan,
-             app.js masih memasang pendengar di sana. -->
+             app.js?v=20261222-atlas4 masih memasang pendengar di sana. -->
         <div class="alat">
           <div class="alat-baris">
             <!-- Menu header. Dulu dua ikon bulat di sebelah identitas, sekarang
                  tautan berlabel bergaris rambut di atasnya, pola yang sama
                  persis dengan menu di landing. Diminta user.
-                 Kelas dan id LAMA DIPERTAHANKAN, app.js masih memasang
+                 Kelas dan id LAMA DIPERTAHANKAN, app.js?v=20261222-atlas4 masih memasang
                  pendengar di #nav-arrow. Panahnya sendiri sudah tidak menyimpan
                  kartu apa apa lagi, dia langsung menuju Smokewatch. -->
             <div class="search-wrap">
@@ -765,7 +765,7 @@
                dan Esri juga minta alasnya disebut. Sebelum ini atribusinya
                memang sudah ditulis di `attribution:` tileLayer, tapi petanya
                dibuat dengan attributionControl: false sehingga tidak pernah
-               ada satu pun yang dirender. Teksnya diisi app.js, sebab syarat
+               ada satu pun yang dirender. Teksnya diisi app.js?v=20261222-atlas4, sebab syarat
                tiap model berbeda dan ganti model memuat ulang halaman. -->
           <div class="kredit">
             <span id="kredit-data"></span>
@@ -803,7 +803,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet-velocity@1.7.0/dist/leaflet-velocity.min.js"></script>
   <script src="sisi.js" defer></script>
-  <script src="app.js?v=20261220-dark3"></script>
+  <script src="app.js?v=20261222-atlas4"></script>
   <script src="bento-panel.js?v=20261221-flat5" defer></script>
 
   <script id="cc-search-mover">

@@ -858,7 +858,7 @@ const KREDIT_ALAS = PAKAI_CITRA
   ? "Peta dasar \u00a9 Esri, Maxar, Earthstar Geographics"
   : "Peta dasar \u00a9 Esri";
 L.tileLayer(PAKAI_CITRA ? ATAS_SATELIT_URL
-    : "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+    : "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
   // Dinaikkan dari 12 jadi 16. Zoom-in maksimum peta sekarang ikut kerapatan
   // grid model dan bisa lewat 12, dan kalau alasnya berhenti duluan yang
   // kelihatan cuma latar hitam polos. Esri World Dark Gray native sampai 16.
@@ -997,8 +997,8 @@ isobarPane.style.pointerEvents = "none";
 // Dua set label: GELAP (teks terang, utk tema gelap/angin) & TERANG (teks gelap,
 // utk tema terang/hujan). Ditukar oleh applyTheme() sesuai layer aktif.
 const _lblOpts = { pane: "labels", maxNativeZoom: 16, updateWhenZooming: false, keepBuffer: 4 };
-const darkLabels = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", _lblOpts).addTo(map);
-const lightLabels = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", _lblOpts);
+const darkLabels = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", _lblOpts);
+const lightLabels = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", _lblOpts).addTo(map);
 
 // ---- State -------------------------------------------------------------
 let frames = [];
@@ -1164,7 +1164,7 @@ function refreshGeoLabels() {
 
 // Pilih set label CARTO sesuai tema, atau matikan bila zoom sudah melewati ambang.
 function applyLabelTiles() {
-  const light = LAYER_THEME[activeLayer] === "light";
+  const light = !PAKAI_CITRA;
   const pakai = map.getZoom() < LABEL_TILE_MAX_Z ? (light ? lightLabels : darkLabels) : null;
   for (const l of [darkLabels, lightLabels])
     if (l !== pakai && map.hasLayer(l)) map.removeLayer(l);
@@ -1173,11 +1173,11 @@ function applyLabelTiles() {
 
 // Tema per-layer: angin = gelap (latar peta gelap), hujan = terang (latar putih).
 function applyTheme() {
-  const light = LAYER_THEME[activeLayer] === "light";
+  const light = !PAKAI_CITRA;
   applyLabelTiles();
   map.getPane("labels").classList.toggle("lbl-light", light);   // teks gelap di peta terang
   // Batas: override per-layer bila ada, jika tidak ikut tema (gelap/putih).
-  const color = BORDER_COLOR[activeLayer] || (light ? "#1c1b1b" : "#ffffff");
+  const color = light ? "#243b53" : (BORDER_COLOR[activeLayer] || "#ffffff");
   const opacity = light ? 0.7 : 0.85;
   // Di layer Tekanan, batas dibuat lebih redup agar isobar jadi garis dominan.
   const bOpacity = activeLayer === "pressure_surface" ? 0.5 : opacity;
@@ -1188,7 +1188,7 @@ function applyTheme() {
 
 // Warna partikel angin sesuai tema: gelap di latar terang, putih di latar gelap.
 function particleColor() {
-  return LAYER_THEME[activeLayer] === "light" ? "#2b3550" : "#ffffff";
+  return !PAKAI_CITRA ? "#243b53" : "#ffffff";
 }
 
 const $ = (id) => document.getElementById(id);

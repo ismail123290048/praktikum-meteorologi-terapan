@@ -470,3 +470,93 @@ body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wi
     border-radius: 6px !important;
   }
 }
+
+/* === CC-ATLAS-COLOR-START === */
+:root {
+  --cc-surf: rgba(246, 248, 250, 0.96);
+  --cc-line: #d0d7de;
+  --cc-line-soft: #e2e8f0;
+  --cc-row-hover: #e9edf2;
+  --cc-row-active: #e6f0fa;
+  --cc-txt: #1f2933;
+  --cc-txt-dim: #52606d;
+  --cc-unit: #627d98;
+  --cc-wind-accent: #b7791f;
+}
+
+.cc-model-bar { border-bottom-color: var(--cc-line-soft); }
+.cc-model-card + .cc-model-card { border-left-color: var(--cc-line-soft); }
+.cc-model-card:hover:not(.active) { background: var(--cc-row-hover); }
+.cc-model-name { color: var(--cc-txt-dim); }
+.cc-model-sub { color: #627d98; }
+.cc-model-card.active { background: #e6f0fa; }
+.cc-model-card.active .cc-model-name { color: #162c42; }
+.cc-model-card.active .cc-model-sub { color: #2b6cb0; }
+.cc-bento-collapse { border-left-color: var(--cc-line-soft); color: var(--cc-txt-dim); }
+.cc-bento-collapse:hover { color: #162c42; background: var(--cc-row-hover); }
+
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="storm_potential"],
+body.cc-peta #stage .cc-bento .panel.layers .layer-btn[data-layer="wind_power"] {
+  border-top-color: var(--cc-line-soft) !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn > .material-symbols-outlined,
+.cc-turbine-ico { color: #52606d !important; }
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn .lb-txt { color: var(--cc-txt) !important; }
+.cc-sub { color: #627d98; }
+.cc-unit { color: var(--cc-unit); }
+
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn:hover { background: var(--cc-row-hover) !important; }
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn:hover > .material-symbols-outlined,
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn:hover .cc-turbine-ico { color: #162c42 !important; }
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn:hover .cc-unit { color: #3e4c59; }
+
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.active {
+  background: var(--cc-row-active) !important;
+  box-shadow: inset 3px 0 0 #2b6cb0 !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.active .lb-txt { color: #162c42 !important; }
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.active > .material-symbols-outlined { color: #2b6cb0 !important; }
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.active .cc-sub { color: #3e4c59; }
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn.active .cc-unit { color: #2b6cb0; }
+
+/* Aksen okre untuk DM-1500 */
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wind_power"].active {
+  background: #fdf6e7 !important;
+  box-shadow: inset 3px 0 0 var(--cc-wind-accent) !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wind_power"].active .cc-turbine-ico {
+  color: var(--cc-wind-accent) !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wind_power"].active .lb-txt {
+  color: #744210 !important;
+}
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wind_power"].active .cc-sub,
+body.cc-peta #stage .cc-bento .sisi-body .panel.layers .layer-btn[data-layer="wind_power"].active .cc-unit {
+  color: #975a16;
+}
+
+#cc-bento-tip {
+  background: #ffffff;
+  border-color: #d0d7de;
+  color: #1f2933;
+  box-shadow: 0 4px 12px rgba(22, 44, 66, 0.12);
+}
+#cc-bento-tip .ct-sub { color: var(--cc-txt-dim); }
+
+@media (min-width: 768px) {
+  body.cc-peta #stage .rel.rel--kiri.cc-bento {
+    background: var(--cc-surf) !important;
+    border-color: var(--cc-line) !important;
+    box-shadow: 0 2px 6px rgba(22, 44, 66, 0.10) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento::-webkit-scrollbar-thumb { background: rgba(82, 96, 109, 0.30); }
+  body.cc-peta #stage .rel.rel--kiri.cc-bento.cc-bento-collapsed .cc-bento-collapse {
+    border-bottom-color: var(--cc-line-soft);
+  }
+}
+@media (max-width: 767px) {
+  body.cc-peta #stage .cc-bento .sisi-body .panel.layers { background: var(--cc-surf) !important; }
+}
+/* === CC-ATLAS-COLOR-END === */

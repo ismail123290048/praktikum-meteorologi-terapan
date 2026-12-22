@@ -1,0 +1,137 @@
+/* Cakrawala Cuaca — Tema Warna Atlas Meteorologi & Energi (Color-only override) */
+:root {
+  --cc-navy: #162c42;
+  --cc-navy-deep: #102133;
+  --cc-surface: #f6f8fa;
+  --cc-surface-2: #eef2f6;
+  --cc-card: #ffffff;
+  --cc-border: #d0d7de;
+  --cc-border-soft: #e2e8f0;
+  --cc-text: #1f2933;
+  --cc-text-muted: #52606d;
+  --cc-accent: #2b6cb0;
+  --cc-accent-soft: #e6f0fa;
+  --cc-amber: #b7791f;
+  --cc-amber-soft: #fdf6e7;
+  --cc-danger: #c53030;
+  --cc-danger-soft: #fdf2f2;
+}
+
+/* Navbar / Header atas tetap navy arsip */
+header,
+.navbar,
+.topbar,
+.site-header {
+  background-color: var(--cc-navy) !important;
+  border-bottom: 1px solid var(--cc-navy-deep) !important;
+  color: #f8fafc !important;
+}
+
+/* Kotak pencarian di header */
+header input[type="search"],
+header input[type="text"],
+.search-input,
+.search-box input {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+header input::placeholder,
+.search-input::placeholder {
+  color: rgba(226, 232, 240, 0.72) !important;
+}
+
+/* Permukaan panel mengambang, bar status, rail kiri, inspector kanan, timeline bawah */
+.status-bar,
+.telemetry-bar,
+.layer-panel,
+.sidebar,
+.left-panel,
+.inspector,
+.right-panel,
+.coord-panel,
+.timeline,
+.timeline-bar,
+.legend-bar,
+.colorbar-wrap,
+.leaflet-control-zoom,
+.leaflet-bar {
+  background: var(--cc-surface) !important;
+  border-color: var(--cc-border) !important;
+  color: var(--cc-text) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Kartu & blok di dalam panel */
+.panel-card,
+.metric-row,
+.alert-card,
+.forecast-item,
+.hourly-item {
+  background: var(--cc-card) !important;
+  border-color: var(--cc-border-soft) !important;
+  color: var(--cc-text) !important;
+}
+
+/* Teks utama & label sekunder */
+.layer-panel,
+.inspector,
+.timeline,
+.status-bar {
+  color: var(--cc-text) !important;
+}
+.layer-panel small,
+.inspector small,
+.muted,
+.subtext,
+.unit,
+.meta {
+  color: var(--cc-text-muted) !important;
+}
+
+/* Tombol & item layer */
+.layer-btn,
+.param-btn,
+.model-btn,
+.tab-btn,
+.leaflet-bar a {
+  background: var(--cc-card) !important;
+  border-color: var(--cc-border) !important;
+  color: var(--cc-text) !important;
+}
+.layer-btn:hover,
+.param-btn:hover,
+.model-btn:hover,
+.tab-btn:hover,
+.leaflet-bar a:hover {
+  background: var(--cc-surface-2) !important;
+  color: var(--cc-navy) !important;
+}
+
+/* State aktif (biru kobalt redup, bukan neon cyan) */
+.layer-btn.active,
+.param-btn.active,
+.model-btn.active,
+.tab-btn.active,
+button.active,
+[aria-pressed="true"] {
+  background: var(--cc-accent) !important;
+  border-color: var(--cc-accent) !important;
+  color: #ffffff !important;
+}
+
+/* Aksen peringatan & blok energi */
+.alert-box,
+.warning-box,
+.hazard-item {
+  background: var(--cc-amber-soft) !important;
+  border-color: #e6c687 !important;
+  color: #744210 !important;
+}
+
+/* Slider timeline */
+input[type="range"] {
+  accent-color: var(--cc-accent) !important;
+}

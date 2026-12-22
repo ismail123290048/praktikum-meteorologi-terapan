@@ -1563,6 +1563,36 @@
     .leaflet-interactive:focus-visible {
       outline: none !important;
     }
+      /* === CC-KLIM-DOCK-FIX-START === */
+    /* Desktop lebar: sejajar kiri-kanan agar legend tidak menimpa period-dock */
+    @media (min-width: 1180px) {
+      .map-card.period-dock {
+        left: 14px;
+        right: auto;
+        bottom: 36px;
+        transform: none;
+      }
+      .map-card.legend-card {
+        right: 14px;
+        bottom: 36px;
+      }
+    }
+
+    /* Layar menengah (split-screen / tablet landscape): tumpuk vertikal rapi */
+    @media (min-width: 768px) and (max-width: 1179px) {
+      .map-card.period-dock {
+        left: 50%;
+        right: auto;
+        bottom: 34px;
+        transform: translateX(-50%);
+        max-width: calc(100% - 24px);
+      }
+      .map-card.legend-card {
+        right: 12px;
+        bottom: 96px;
+      }
+    }
+    /* === CC-KLIM-DOCK-FIX-END === */
   </style>
 </head>
 <body>
